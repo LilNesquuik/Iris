@@ -135,6 +135,9 @@
   <data name="DialogOk" xml:space="preserve">
     <value>Aceptar</value>
   </data>
+  <data name="DialogOpenProjectTitle" xml:space="preserve">
+    <value>Abrir un proyecto de plugin (carpeta con un .csproj)</value>
+  </data>
   <data name="DialogOpenTitle" xml:space="preserve">
     <value>Abrir una vista</value>
   </data>
@@ -206,6 +209,9 @@
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
     <value>{0} valor(es) convertidos a porcentaje. {1} tamaño(s) siguen en píxeles: su caja se ajusta a su contenido, dale primero un ancho o un alto.</value>
+  </data>
+  <data name="FormatHeadingViews" xml:space="preserve">
+    <value>Vistas de {0}</value>
   </data>
   <data name="FormatMoreProblems" xml:space="preserve">
     <value>{0} ({1} más en la pestaña Código)</value>
@@ -525,6 +531,9 @@
   <data name="StatusExported" xml:space="preserve">
     <value>{0} exportado a {1}</value>
   </data>
+  <data name="StatusExportedAll" xml:space="preserve">
+    <value>{0} vistas de {1} exportadas</value>
+  </data>
   <data name="StatusIndentNeedsBox" xml:space="preserve">
     <value>Coloca primero una caja justo encima de este elemento: solo las cajas pueden contener elementos.</value>
   </data>
@@ -549,6 +558,12 @@
   <data name="StatusNewView" xml:space="preserve">
     <value>Vista nueva. Añade una caja con + Caja (Ctrl+B).</value>
   </data>
+  <data name="StatusNoProject" xml:space="preserve">
+    <value>Ningún .csproj en {0} ni en sus carpetas superiores</value>
+  </data>
+  <data name="StatusNoProjectOpen" xml:space="preserve">
+    <value>Abre primero un proyecto (Archivo &gt; Abrir un proyecto)</value>
+  </data>
   <data name="StatusNotAColor" xml:space="preserve">
     <value>{0}: «{1}» no es un color. {2}</value>
   </data>
@@ -572,6 +587,9 @@
   </data>
   <data name="StatusPlacedFreely" xml:space="preserve">
     <value>{0} se coloca libremente: arrástralo a cualquier sitio de {1}.</value>
+  </data>
+  <data name="StatusProjectOpened" xml:space="preserve">
+    <value>Proyecto {0} abierto: {1} vistas</value>
   </data>
   <data name="StatusReady" xml:space="preserve">
     <value>Listo. Empieza con + Caja y ajusta su estilo a la derecha.</value>
@@ -612,6 +630,9 @@
   <data name="TextEmptyScreen" xml:space="preserve">
     <value>Pantalla vacía
 Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
+  </data>
+  <data name="TextExportAllProblems" xml:space="preserve">
+    <value>Estas vistas no se exportaron:</value>
   </data>
   <data name="TextExposeAsField" xml:space="preserve">
     <value>Exponer como campo</value>
@@ -658,6 +679,9 @@ Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
   <data name="ToolExport" xml:space="preserve">
     <value>Exportar a C#</value>
   </data>
+  <data name="ToolExportAll" xml:space="preserve">
+    <value>Exportar todas las vistas</value>
+  </data>
   <data name="ToolFile" xml:space="preserve">
     <value>Archivo</value>
   </data>
@@ -672,6 +696,9 @@ Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
   </data>
   <data name="ToolOpen" xml:space="preserve">
     <value>Abrir...</value>
+  </data>
+  <data name="ToolOpenProject" xml:space="preserve">
+    <value>Abrir un proyecto...</value>
   </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Sacar de la caja</value>
