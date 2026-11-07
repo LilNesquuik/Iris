@@ -13,6 +13,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        L.Load();
+
         if (args is ["--export", string path])
             return Export(path);
 
