@@ -110,7 +110,7 @@ public abstract class IrisElement
 
         if (Owner == null)
         {
-            foreach (Player player in Player.ReadyList)
+            foreach (Player player in Player.Dictionary.Values)
                 Refresh(player);
 
             return;
@@ -240,10 +240,11 @@ public abstract class IrisElement
     }
 
     // DisplayKit has no per-player despawn: a viewer is spawned on first show, then only toggled.
-    // Only real players view canvases: the host and NPCs are skipped.
+    // Only authenticated real players view canvases: the host, NPCs and players still joining are skipped, since
+    // network messages sent before authentication can softlock the join.
     private void Refresh(Player viewer)
     {
-        if (!viewer.IsPlayer)
+        if (!viewer.IsPlayer || !viewer.IsReady)
             return;
 
         bool spawned = Canvas.Observers.TryGetValue(viewer.Connection.connectionId, out ObserverStatus status);

@@ -80,9 +80,10 @@ public sealed class IrisCollection
 
         Defaults.Add(new KeyValuePair<Type, Func<IrisElement>>(type, factory));
 
-        foreach (Player player in Player.ReadyList)
+        // Same filter as Player.ReadyList, without its LINQ allocation.
+        foreach (Player player in Player.Dictionary.Values)
         {
-            if (!player.IsHost)
+            if (player.IsDummy || player is { IsPlayer: true, IsReady: true })
                 CreateDefault(player, type, factory);
         }
 

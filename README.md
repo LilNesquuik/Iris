@@ -27,7 +27,7 @@ Then, in both cases:
 - `IsVisibleTo(viewer)` filters the remaining viewers.
 - While spectating, a player sees the elements of their target instead of their own, unless an element overrides
   `IsVisibleWhileSpectating` to `true`.
-- Only real players view canvases. The host and NPCs are skipped as viewers, but an NPC can still own elements, which
+- Only authenticated real players view canvases. The host, NPCs and players still joining are skipped as viewers, but an NPC can still own elements, which
   its spectators see.
 
 Visibility is re-evaluated automatically when a player joins, changes role or changes spectated target. Call

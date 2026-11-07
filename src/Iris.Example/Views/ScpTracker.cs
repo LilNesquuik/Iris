@@ -41,7 +41,7 @@ public sealed class ScpTracker : IrisElement
         _nextUpdate = Time.time + Interval;
 
         int count = 0;
-        foreach (Player player in Player.List)
+        foreach (Player player in Player.Dictionary.Values)
         {
             if (player.Team == Team.SCPs)
                 count++;
