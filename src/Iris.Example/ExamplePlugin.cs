@@ -1,16 +1,13 @@
 using System;
 using Iris.Example.Views;
-using LabApi.Events.Arguments.PlayerEvents;
-using LabApi.Events.Handlers;
 using LabApi.Features;
 using LabApi.Loader.Features.Plugins;
-using PlayerRoles;
 
 namespace Iris.Example;
 
 /// <summary>
-/// Sample plugin showing the four kinds of Iris elements: a default per-player HUD, a global element, a global
-/// element filtered by team, and a short-lived per-player element added from an event.
+/// Sample plugin with two global views designed in Iris.Editor: the server branding at the top left and the day
+/// cycle at the top center.
 /// </summary>
 public sealed class ExamplePlugin : Plugin
 {
@@ -29,30 +26,14 @@ public sealed class ExamplePlugin : Plugin
     /// <inheritdoc/>
     public override void Enable()
     {
-        IrisCollection.AddDefault<PlayerHud>();
-        IrisCollection.Global.Add(new RoundInfo());
-        IrisCollection.Global.Add(new ScpTracker());
-
-        PlayerEvents.ChangedRole += OnChangedRole;
+        IrisCollection.Global.Add(new ServerBrand());
+        IrisCollection.Global.Add(new DayCycle());
     }
 
     /// <inheritdoc/>
     public override void Disable()
     {
-        PlayerEvents.ChangedRole -= OnChangedRole;
-
-        IrisCollection.RemoveDefault<PlayerHud>();
-        IrisCollection.RemoveFromAll<RoundInfo>();
-        IrisCollection.RemoveFromAll<ScpTracker>();
-        IrisCollection.RemoveFromAll<RoleToast>();
-    }
-
-    private static void OnChangedRole(PlayerChangedRoleEventArgs ev)
-    {
-        IrisCollection collection = IrisCollection.Get(ev.Player);
-        collection.Remove<RoleToast>();
-
-        if (ev.NewRole.RoleTypeId is not (RoleTypeId.Spectator or RoleTypeId.None))
-            collection.Add(new RoleToast($"You are now {ev.NewRole.RoleName}"));
+        IrisCollection.RemoveFromAll<ServerBrand>();
+        IrisCollection.RemoveFromAll<DayCycle>();
     }
 }

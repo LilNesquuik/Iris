@@ -1,0 +1,143 @@
+{
+  "ClassName": "DayCycle",
+  "Namespace": "Iris.Example.Views",
+  "Root": {
+    "Kind": "Screen",
+    "Name": "",
+    "IsBound": false,
+    "Styles": {},
+    "Children": [
+      {
+        "Kind": "Box",
+        "Name": "layer",
+        "IsBound": false,
+        "Styles": {
+          "Position.Position": "Absolute",
+          "Position.Left": "0",
+          "Position.Top": "3.6%",
+          "Position.Right": "0",
+          "Align.AlignItems": "Center"
+        },
+        "Children": [
+          {
+            "Kind": "Box",
+            "Name": "headerRow",
+            "IsBound": false,
+            "Styles": {
+              "Flex.Direction": "Row",
+              "Align.AlignItems": "Center"
+            },
+            "Children": [
+              {
+                "Kind": "Box",
+                "Name": "ruleLeft",
+                "IsBound": false,
+                "Styles": {
+                  "Size.Width": "195",
+                  "Size.Height": "1",
+                  "Background.Color": "#47FFFFFF"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Text",
+                "Name": "header",
+                "IsBound": true,
+                "Text": "DAY 1",
+                "Styles": {
+                  "Spacing.MarginRight": "20",
+                  "Spacing.MarginLeft": "20",
+                  "Text.FontSize": "20",
+                  "Text.Color": "#FFF2F2F5",
+                  "Text.LetterSpacing": "3",
+                  "Text.FontStyle": "Bold"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Box",
+                "Name": "ruleRight",
+                "IsBound": false,
+                "Styles": {
+                  "Size.Width": "195",
+                  "Size.Height": "1",
+                  "Background.Color": "#47FFFFFF"
+                },
+                "Children": []
+              }
+            ]
+          },
+          {
+            "Kind": "Box",
+            "Name": "banner",
+            "IsBound": true,
+            "Styles": {
+              "Align.AlignItems": "Center",
+              "Size.Width": "398",
+              "Spacing.MarginTop": "26",
+              "Spacing.PaddingTop": "16",
+              "Spacing.PaddingBottom": "16",
+              "Background.Color": "#D90A0A0D",
+              "Border.Color": "#1FFFFFFF",
+              "Border.Width": "1",
+              "Border.Radius": "5"
+            },
+            "Children": [
+              {
+                "Kind": "Text",
+                "Name": "kicker",
+                "IsBound": false,
+                "Text": "NEW DAY",
+                "Styles": {
+                  "Text.FontSize": "14",
+                  "Text.Color": "#FF9EA3AD",
+                  "Text.LetterSpacing": "3.5"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Text",
+                "Name": "bannerDay",
+                "IsBound": true,
+                "Text": "DAY 1",
+                "Styles": {
+                  "Spacing.MarginTop": "4",
+                  "Text.FontSize": "38",
+                  "Text.Color": "#FFF2F2F5",
+                  "Text.LetterSpacing": "2",
+                  "Text.FontStyle": "Bold"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Box",
+                "Name": "separator",
+                "IsBound": false,
+                "Styles": {
+                  "Size.Width": "304",
+                  "Size.Height": "1",
+                  "Spacing.MarginTop": "12",
+                  "Background.Color": "#1FFFFFFF"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Text",
+                "Name": "bannerSubtitle",
+                "IsBound": true,
+                "Text": "",
+                "Styles": {
+                  "Spacing.MarginTop": "10",
+                  "Text.FontSize": "16",
+                  "Text.Color": "#FF9EA3AD",
+                  "Text.FontStyle": "Italic"
+                },
+                "Children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

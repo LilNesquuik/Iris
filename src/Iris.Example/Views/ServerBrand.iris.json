@@ -1,0 +1,152 @@
+{
+  "ClassName": "ServerBrand",
+  "Namespace": "Iris.Example.Views",
+  "Root": {
+    "Kind": "Screen",
+    "Name": "",
+    "IsBound": false,
+    "Styles": {},
+    "Children": [
+      {
+        "Kind": "Box",
+        "Name": "root",
+        "IsBound": false,
+        "Styles": {
+          "Flex.Direction": "Row",
+          "Align.AlignItems": "Center",
+          "Position.Position": "Absolute",
+          "Position.Left": "32",
+          "Position.Top": "20"
+        },
+        "Children": [
+          {
+            "Kind": "Box",
+            "Name": "logo",
+            "IsBound": false,
+            "Styles": {
+              "Flex.Shrink": "0",
+              "Size.Width": "64",
+              "Size.Height": "64",
+              "Background.Color": "#FF14181F",
+              "Border.Radius": "50%",
+              "Display.Overflow": "Hidden"
+            },
+            "Children": [
+              {
+                "Kind": "Box",
+                "Name": "diamondOuter",
+                "IsBound": false,
+                "Styles": {
+                  "Position.Position": "Absolute",
+                  "Position.Left": "14",
+                  "Position.Top": "14",
+                  "Size.Width": "36",
+                  "Size.Height": "36",
+                  "Background.Color": "#594FA3FF",
+                  "Transform.Rotate": "45"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Box",
+                "Name": "diamondInner",
+                "IsBound": false,
+                "Styles": {
+                  "Position.Position": "Absolute",
+                  "Position.Left": "20",
+                  "Position.Top": "20",
+                  "Size.Width": "24",
+                  "Size.Height": "24",
+                  "Background.Color": "#FF4FA3FF",
+                  "Transform.Rotate": "45"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Box",
+                "Name": "diamondHole",
+                "IsBound": false,
+                "Styles": {
+                  "Position.Position": "Absolute",
+                  "Position.Left": "28",
+                  "Position.Top": "28",
+                  "Size.Width": "8",
+                  "Size.Height": "8",
+                  "Background.Color": "#FF14181F",
+                  "Transform.Rotate": "45"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Box",
+                "Name": "ring",
+                "IsBound": false,
+                "Styles": {
+                  "Position.Position": "Absolute",
+                  "Position.Left": "4",
+                  "Position.Top": "4",
+                  "Size.Width": "56",
+                  "Size.Height": "56",
+                  "Border.Color": "#FF4FA3FF",
+                  "Border.Width": "2",
+                  "Border.Radius": "50%"
+                },
+                "Children": []
+              }
+            ]
+          },
+          {
+            "Kind": "Box",
+            "Name": "textColumn",
+            "IsBound": false,
+            "Styles": {
+              "Spacing.MarginTop": "14",
+              "Spacing.MarginLeft": "16",
+              "Size.MinWidth": "300"
+            },
+            "Children": [
+              {
+                "Kind": "Text",
+                "Name": "title",
+                "IsBound": true,
+                "Text": "MY SERVER",
+                "Styles": {
+                  "Text.FontSize": "20",
+                  "Text.Color": "#FFDBDBDB",
+                  "Text.Font": "RobotoMonoBold",
+                  "Text.LetterSpacing": "2"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Text",
+                "Name": "subtitle",
+                "IsBound": true,
+                "Text": "WELCOME",
+                "Styles": {
+                  "Spacing.MarginTop": "2",
+                  "Text.FontSize": "13",
+                  "Text.Color": "#FFB8B8B8",
+                  "Text.Font": "RobotoMonoRegular",
+                  "Text.LetterSpacing": "1"
+                },
+                "Children": []
+              },
+              {
+                "Kind": "Box",
+                "Name": "rule",
+                "IsBound": false,
+                "Styles": {
+                  "Size.Height": "1",
+                  "Spacing.MarginTop": "9",
+                  "Background.Color": "#59FFFFFF"
+                },
+                "Children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
