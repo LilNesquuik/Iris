@@ -3,7 +3,7 @@
 # and pushes the package.
 #
 # Secrets:
-#   SUBMODULES_TOKEN  read access to LilNesquuik/Iris and LilNesquuik/DisplayKit (private submodule). Required.
+#   SUBMODULES_TOKEN  read access to LilNesquuik/DisplayKit (private submodule). Required.
 #   NUGET_API_KEY     nuget.org push key. Optional: without it, the package only goes to GitHub Packages.
 name: Release
 
@@ -69,17 +69,21 @@ jobs:
           SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
         run: |
           if (-not $env:SUBMODULES_TOKEN) {
-            Write-Output "::error::Secret SUBMODULES_TOKEN is missing: a token with read access to LilNesquuik/Iris and LilNesquuik/DisplayKit is needed to clone the submodule."
+            Write-Output "::error::Secret SUBMODULES_TOKEN is missing: a token with read access to LilNesquuik/DisplayKit is needed to clone the submodule."
             exit 1
           }
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          submodules: recursive
-          token: ${{ secrets.SUBMODULES_TOKEN }}
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      # The built-in token only reads this repository: the private submodule is fetched with its own token.
+      - name: Check out DisplayKit
+        env:
+          SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
+        run: git -c "url.https://x-access-token:$($env:SUBMODULES_TOKEN)@github.com/.insteadOf=https://github.com/" submodule update --init --recursive
+
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -103,7 +107,7 @@ jobs:
       - name: Collect the plugin
         run: Copy-Item src/Iris/bin/Release/Iris.dll artifacts/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: plugin
           path: artifacts/
@@ -134,11 +138,11 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -163,7 +167,7 @@ jobs:
             tar -czf "artifacts/$name.tar.gz" -C publish .
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: editor-${{ matrix.rid }}
           path: artifacts/
@@ -180,7 +184,7 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
@@ -189,7 +193,7 @@ jobs:
         working-directory: artifacts
         run: sha256sum * > SHA256SUMS.txt
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}

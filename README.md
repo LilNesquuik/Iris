@@ -276,4 +276,4 @@ git push origin v1.0.0
 ```
 
 Both need the `SUBMODULES_TOKEN` secret to clone the private submodule: a fine-grained token with **Contents: read**
-on `LilNesquuik/Iris` and `LilNesquuik/DisplayKit` (checkout uses it for both).
+on `LilNesquuik/DisplayKit`. The repository itself is checked out with the built-in token.
