@@ -265,7 +265,7 @@ Two workflows in `.github/workflows`:
 - `release.yml`, on a `v1.2.3` tag push, or run by hand with a version: builds and publishes everything, then creates
   the GitHub release (prerelease for `1.2.3-beta.1`) with:
   - `Iris.dll`, the plugin for servers;
-  - `IrisUI.<version>.nupkg`, also pushed to GitHub Packages, and to nuget.org when `NUGET_API_KEY` is set;
+  - `IrisUI.<version>.nupkg`, also pushed to GitHub Packages and to nuget.org (trusted publishing, no key);
   - `iris-editor-<version>-<platform>`, the self-contained editor for `win-x64`, `win-arm64`, `linux-x64`,
     `linux-arm64`, `osx-x64` and `osx-arm64`;
   - `SHA256SUMS.txt`.

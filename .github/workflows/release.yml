@@ -4,7 +4,7 @@
 #
 # Secrets:
 #   SUBMODULES_TOKEN  read access to LilNesquuik/DisplayKit (private submodule). Required.
-#   NUGET_API_KEY     nuget.org push key. Optional: without it, the package only goes to GitHub Packages.
+# nuget.org uses trusted publishing: a policy for this repository and release.yml on the LilNesquuik account, no key.
 name: Release
 
 on:
@@ -181,6 +181,8 @@ jobs:
     permissions:
       contents: write
       packages: write
+      # OIDC token exchanged for a short-lived nuget.org key (trusted publishing).
+      id-token: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -215,14 +217,15 @@ jobs:
           dotnet nuget push "artifacts/*.nupkg" --skip-duplicate \
             --source "https://nuget.pkg.github.com/$OWNER/index.json" --api-key "$GITHUB_TOKEN"
 
+      - name: Log in to nuget.org
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: LilNesquuik
+
       - name: Push to nuget.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::notice::NUGET_API_KEY is not set: skipped nuget.org."
-            exit 0
-          fi
-
           dotnet nuget push "artifacts/*.nupkg" --skip-duplicate \
             --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
