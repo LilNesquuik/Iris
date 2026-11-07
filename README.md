@@ -35,8 +35,9 @@ Visibility is re-evaluated automatically when a player joins, changes role or ch
 
 ## Quick start
 
-Reference `Iris.dll` and `DisplayKit.LabApi.dll` from your plugin. Iris loads with `LoadPriority.High`, so it is
-enabled before plugins with a lower priority.
+Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and DisplayKit like the other game
+assemblies: neither the package nor the releases ship it. On the server, put `Iris.dll` from a release (see
+[Releases](#releases)) in `LabAPI/plugins/global`. Iris loads with `LoadPriority.High`, so it is enabled before plugins with a lower priority.
 
 ### A per-player element
 
@@ -245,8 +246,34 @@ Everything runs on the Unity main thread. Do not call Iris from tasks or other t
 ## Building
 
 ```
-dotnet build src/Iris/Iris.csproj -c Release -p:CustomBeforeMicrosoftCommonProps=C:\Coding\C#\Pro\MSBuild.props
+dotnet build Iris.slnx -c Release
 ```
 
-DisplayKit is a git submodule in `external/DisplayKit`. Clone with `git clone --recursive`, or run
-`git submodule update --init` after a plain clone.
+The game assemblies are read from `SL_REFERENCES`, else `EXILED_REFERENCES`, else the dedicated server installed by
+Steam (`Directory.Build.props`). The SDK is pinned to .NET 10 by `global.json`.
+
+DisplayKit is a game assembly that the game does not ship yet: until it does, Iris compiles against the git
+submodule in `external/DisplayKit`, as a reference only (never copied, packed or released). Clone with
+`git clone --recursive`, or run `git submodule update --init` after a plain clone.
+
+## Releases
+
+Two workflows in `.github/workflows`:
+
+- `build.yml`, on every push to `main` and every pull request: builds the plugins and the package on Windows, builds
+  Iris.Editor on Linux, and fails when an exported view (`.g.cs`) no longer matches its `.iris.json`.
+- `release.yml`, on a `v1.2.3` tag push, or run by hand with a version: builds and publishes everything, then creates
+  the GitHub release (prerelease for `1.2.3-beta.1`) with:
+  - `Iris.dll`, the plugin for servers;
+  - `IrisUI.<version>.nupkg`, also pushed to GitHub Packages, and to nuget.org when `NUGET_API_KEY` is set;
+  - `iris-editor-<version>-<platform>`, the self-contained editor for `win-x64`, `win-arm64`, `linux-x64`,
+    `linux-arm64`, `osx-x64` and `osx-arm64`;
+  - `SHA256SUMS.txt`.
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Both need the `SUBMODULES_TOKEN` secret to clone the private submodule: a fine-grained token with **Contents: read**
+on `LilNesquuik/Iris` and `LilNesquuik/DisplayKit` (checkout uses it for both).

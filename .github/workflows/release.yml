@@ -1,0 +1,224 @@
+# Publishes a version: pushing a tag v1.2.3 (or running the workflow with a version) builds the plugin, packs the
+# NuGet package, publishes Iris.Editor for Windows, Linux and macOS, then creates the GitHub release with all of them
+# and pushes the package.
+#
+# Secrets:
+#   SUBMODULES_TOKEN  read access to LilNesquuik/Iris and LilNesquuik/DisplayKit (private submodule). Required.
+#   NUGET_API_KEY     nuget.org push key. Optional: without it, the package only goes to GitHub Packages.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v (1.2.3 or 1.2.3-beta.1). Tags the current commit.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  SL_REFERENCES_URL: https://lilnesquuik.github.io/SLReferences.zip
+
+jobs:
+  version:
+    name: Resolve the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - id: version
+        env:
+          INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+        run: |
+          version="${INPUT#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$INPUT' is not a version: expected 1.2.3 or 1.2.3-beta.1."
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          [[ "$version" == *-* ]] && prerelease=true || prerelease=false
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+  plugin:
+    name: Plugin and NuGet package
+    needs: version
+    # The plugins compile against the game's own mscorlib and netstandard, which fails on Linux runners.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      SL_REFERENCES: ${{ github.workspace }}/.references
+    steps:
+      - name: Check the submodule token
+        env:
+          SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
+        run: |
+          if (-not $env:SUBMODULES_TOKEN) {
+            Write-Output "::error::Secret SUBMODULES_TOKEN is missing: a token with read access to LilNesquuik/Iris and LilNesquuik/DisplayKit is needed to clone the submodule."
+            exit 1
+          }
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULES_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Download the game references
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'SLReferences.zip'
+          Invoke-WebRequest -Uri $env:SL_REFERENCES_URL -OutFile $zip -UseBasicParsing
+          Expand-Archive -Path $zip -DestinationPath $env:SL_REFERENCES -Force
+
+      - name: Restore
+        run: dotnet restore src/Iris/Iris.csproj
+
+      - name: Build
+        run: dotnet build src/Iris/Iris.csproj -c Release --no-restore -p:Version=$env:VERSION
+
+      - name: Pack
+        run: dotnet pack src/Iris/Iris.csproj -c Release --no-build -p:Version=$env:VERSION -o artifacts
+
+      # Laid out like the LabAPI folder: extract it in LabAPI/ and the files land in place.
+      # Iris.dll only: DisplayKit is a game assembly.
+      - name: Collect the plugin
+        run: Copy-Item src/Iris/bin/Release/Iris.dll artifacts/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: artifacts/
+          if-no-files-found: error
+
+  editor:
+    name: Iris.Editor ${{ matrix.rid }}
+    needs: version
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: win-arm64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-latest
+          # Published on macOS: the SDK signs the executable there, which Apple Silicon requires.
+          - rid: osx-x64
+            os: macos-latest
+          - rid: osx-arm64
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Publish
+        shell: bash
+        run: |
+          dotnet publish tools/Iris.Editor/Iris.Editor.csproj -c Release -r ${{ matrix.rid }} --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+            -p:DebugType=None -p:Version="$VERSION" -o publish
+          # Native debug symbols shipped by SkiaSharp and HarfBuzzSharp.
+          rm -f publish/*.pdb
+
+      - name: Archive
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          name="iris-editor-$VERSION-${{ matrix.rid }}"
+          if [[ "${{ matrix.rid }}" == win-* ]]; then
+            pwsh -NoProfile -Command "Compress-Archive -Path publish/* -DestinationPath artifacts/$name.zip"
+          else
+            # tar keeps the executable bit.
+            tar -czf "artifacts/$name.tar.gz" -C publish .
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editor-${{ matrix.rid }}
+          path: artifacts/
+          if-no-files-found: error
+
+  release:
+    name: GitHub release and packages
+    needs: [version, plugin, editor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: artifacts
+        run: sha256sum * > SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Iris ${{ env.VERSION }}
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            - `Iris.dll`: the plugin for servers, in `LabAPI/plugins/global`.
+            - `IrisUI.${{ env.VERSION }}.nupkg`: the package to reference Iris from a plugin (`dotnet add package IrisUI`).
+            - `iris-editor-${{ env.VERSION }}-<platform>`: the view editor, self-contained. On macOS, remove the quarantine flag once: `xattr -d com.apple.quarantine iris-editor`.
+          files: artifacts/*
+
+      - name: Push to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate \
+            --source "https://nuget.pkg.github.com/$OWNER/index.json" --api-key "$GITHUB_TOKEN"
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::notice::NUGET_API_KEY is not set: skipped nuget.org."
+            exit 0
+          fi
+
+          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"

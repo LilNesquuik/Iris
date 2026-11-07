@@ -1,0 +1,16 @@
+<Project>
+  <!-- Also imported by the DisplayKit submodule: keep it to shared paths and CI settings. -->
+  <PropertyGroup>
+    <RepositoryUrl>https://github.com/LilNesquuik/Iris</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- Deterministic paths in CI, so a published assembly can be rebuilt from its tag. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!-- Game assemblies: SL_REFERENCES (set by CI), else EXILED_REFERENCES, else the dedicated server installed by
+       Steam. -->
+  <PropertyGroup>
+    <SL_REFERENCES Condition="'$(SL_REFERENCES)' == ''">$(EXILED_REFERENCES)</SL_REFERENCES>
+    <SL_REFERENCES Condition="'$(SL_REFERENCES)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed</SL_REFERENCES>
+  </PropertyGroup>
+</Project>

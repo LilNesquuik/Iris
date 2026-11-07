@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Version>1.0.0</Version>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,16 +15,20 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Iris\Iris.csproj" />
+    <!-- DisplayKit is a game assembly: referenced, never copied. Iris keeps it private, so reference it here too. -->
+    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit.LabApi\DisplayKit.LabApi.csproj" Private="false" />
+    <!-- Direct too: otherwise DisplayKit.dll is copied as a dependency of DisplayKit.LabApi.dll. -->
+    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit\DisplayKit.csproj" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Assembly-CSharp" HintPath="$(EXILED_REFERENCES)\Assembly-CSharp.dll" Private="false" />
-    <Reference Include="CommandSystem.Core" HintPath="$(EXILED_REFERENCES)\CommandSystem.Core.dll" Private="false" />
-    <Reference Include="Mirror" HintPath="$(EXILED_REFERENCES)\Mirror.dll" Private="false" />
-    <Reference Include="mscorlib" HintPath="$(EXILED_REFERENCES)\mscorlib.dll" Private="false" />
-    <Reference Include="netstandard" HintPath="$(EXILED_REFERENCES)\netstandard.dll" Private="false" />
-    <Reference Include="UnityEngine.CoreModule" HintPath="$(EXILED_REFERENCES)\UnityEngine.CoreModule.dll" Private="false" />
-    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(EXILED_REFERENCES)\UnityEngine.TextRenderingModule.dll" Private="false" />
-    <Reference Include="UnityEngine.UIElementsModule" HintPath="$(EXILED_REFERENCES)\UnityEngine.UIElementsModule.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(SL_REFERENCES)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="CommandSystem.Core" HintPath="$(SL_REFERENCES)\CommandSystem.Core.dll" Private="false" />
+    <Reference Include="Mirror" HintPath="$(SL_REFERENCES)\Mirror.dll" Private="false" />
+    <Reference Include="mscorlib" HintPath="$(SL_REFERENCES)\mscorlib.dll" Private="false" />
+    <Reference Include="netstandard" HintPath="$(SL_REFERENCES)\netstandard.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(SL_REFERENCES)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(SL_REFERENCES)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UIElementsModule" HintPath="$(SL_REFERENCES)\UnityEngine.UIElementsModule.dll" Private="false" />
   </ItemGroup>
 </Project>

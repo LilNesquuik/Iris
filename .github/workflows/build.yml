@@ -1,0 +1,102 @@
+# Builds everything on every push to main and every pull request, and checks that the exported views are up to date.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  SL_REFERENCES_URL: https://lilnesquuik.github.io/SLReferences.zip
+
+jobs:
+  plugin:
+    name: Iris and sample plugin
+    # The plugins compile against the game's own mscorlib and netstandard, which fails on Linux runners.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SL_REFERENCES: ${{ github.workspace }}/.references
+    steps:
+      - name: Check the submodule token
+        env:
+          SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
+        run: |
+          if (-not $env:SUBMODULES_TOKEN) {
+            Write-Output "::error::Secret SUBMODULES_TOKEN is missing: a token with read access to LilNesquuik/Iris and LilNesquuik/DisplayKit is needed to clone the submodule."
+            exit 1
+          }
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULES_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Download the game references
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'SLReferences.zip'
+          Invoke-WebRequest -Uri $env:SL_REFERENCES_URL -OutFile $zip -UseBasicParsing
+          Expand-Archive -Path $zip -DestinationPath $env:SL_REFERENCES -Force
+
+      - name: Restore
+        run: dotnet restore src/Iris.Example/Iris.Example.csproj
+
+      - name: Build
+        run: dotnet build src/Iris.Example/Iris.Example.csproj -c Release --no-restore
+
+      - name: Pack
+        run: dotnet pack src/Iris/Iris.csproj -c Release --no-build -o artifacts/nupkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: artifacts/nupkg/*.nupkg
+          if-no-files-found: error
+          retention-days: 7
+
+  editor:
+    name: Iris.Editor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build tools/Iris.Editor/Iris.Editor.csproj -c Release
+
+      # A view's .g.cs must match its .iris.json: export them all again and fail on any difference.
+      - name: Check the exported views
+        run: |
+          find src -name '*.iris.json' -print0 | while IFS= read -r -d '' view; do
+            dotnet tools/Iris.Editor/bin/Release/net10.0/iris-editor.dll --export "$view"
+          done
+
+          if ! git diff --exit-code -- src || [ -n "$(git status --porcelain -- src)" ]; then
+            echo "::error::Generated views are out of date: open them in Iris.Editor and export again."
+            git status --short -- src
+            exit 1
+          fi
