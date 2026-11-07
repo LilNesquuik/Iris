@@ -1,0 +1,3 @@
+[submodule "external/DisplayKit"]
+	path = external/DisplayKit
+	url = https://github.com/LilNesquuik/DisplayKit.git

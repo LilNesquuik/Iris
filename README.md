@@ -186,4 +186,5 @@ Everything runs on the Unity main thread. Do not call Iris from tasks or other t
 dotnet build src/Iris/Iris.csproj -c Release -p:CustomBeforeMicrosoftCommonProps=C:\Coding\C#\Pro\MSBuild.props
 ```
 
-DisplayKit is expected next to this repository, in `../DisplayKit`.
+DisplayKit is a git submodule in `external/DisplayKit`. Clone with `git clone --recursive`, or run
+`git submodule update --init` after a plain clone.

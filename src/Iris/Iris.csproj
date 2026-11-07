@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\DisplayKit\DisplayKit.LabApi\DisplayKit.LabApi.csproj" />
+    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit.LabApi\DisplayKit.LabApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>
