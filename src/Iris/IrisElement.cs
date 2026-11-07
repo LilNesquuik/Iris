@@ -1,0 +1,268 @@
+﻿using System;
+using System.Collections.Generic;
+using DisplayKit.Elements;
+using DisplayKit.Enums;
+using LabApi.Features.Console;
+using LabApi.Features.Wrappers;
+
+namespace Iris;
+
+/// <summary>
+/// A UI element on its own <see cref="DisplayCanvas"/>, added with <see cref="IrisCollection.Add{T}"/> or
+/// <see cref="IrisCollection.GetOrAdd{T}()"/>.
+/// <para>
+/// In a player's collection, it is shown to that player and to those spectating them. In
+/// <see cref="IrisCollection.Global"/>, it is shown to everyone. In both cases, <see cref="IsVisibleTo"/> filters who
+/// sees it.
+/// </para>
+/// <para>An instance belongs to one collection only and cannot be added again once removed.</para>
+/// </summary>
+public abstract class IrisElement
+{
+    private static readonly List<IrisElement> Active = new(16);
+
+    /// <summary>
+    /// The player who owns this element. Null for an element of <see cref="IrisCollection.Global"/>.
+    /// </summary>
+    public Player? Owner { get; private set; }
+
+    /// <summary>
+    /// The canvas holding the element. Edit it from <see cref="Build"/> or later: DisplayKit sends the changes on its
+    /// own.
+    /// </summary>
+    public DisplayCanvas Canvas { get; private set; } = null!;
+
+    /// <summary>
+    /// True on creation. False hides the element from everyone, whatever <see cref="IsVisibleTo"/> says. Changed with
+    /// <see cref="Show"/>, <see cref="Hide"/> and <see cref="SetVisible"/>.
+    /// </summary>
+    public bool IsVisible { get; private set; } = true;
+
+    /// <summary>
+    /// True once the element is removed or its owner left. It no longer receives <see cref="OnUpdate"/>.
+    /// </summary>
+    public bool IsDestroyed { get; private set; }
+
+    /// <summary>
+    /// True to keep the element shown to its owner while they spectate someone. False by default: they then see the
+    /// elements of the spectated player instead of their own.
+    /// </summary>
+    public virtual bool IsVisibleWhileSpectating => false;
+
+    /// <summary>
+    /// Sort order of the canvas, read once on creation. Null lets DisplayKit decide.
+    /// </summary>
+    public virtual int? SortOrder => null;
+
+    /// <summary>
+    /// Filters who sees the element, among those who would already see it. Re-evaluated when the viewer joins,
+    /// changes role or spectated target, and on every <see cref="SetVisible"/>. Call <see cref="Refresh()"/> when any
+    /// other data read here changes. Must stay cheap.
+    /// <para>Example, to keep an element private: <c>viewer == Owner</c>.</para>
+    /// </summary>
+    public virtual bool IsVisibleTo(Player viewer) => true;
+
+    /// <summary>
+    /// Builds the canvas content. Called once, before the canvas is sent to anyone.
+    /// </summary>
+    protected abstract void Build(DisplayCanvas canvas);
+
+    /// <summary>
+    /// Called right before the canvas is destroyed, when the element is removed or its owner leaves.
+    /// </summary>
+    protected virtual void OnDestroyed()
+    {
+    }
+
+    /// <summary>
+    /// Called every frame, visible or not. Can safely add or remove elements.
+    /// </summary>
+    protected virtual void OnUpdate()
+    {
+    }
+
+    /// <summary>
+    /// Shows the element to those who can see it.
+    /// </summary>
+    public void Show() => SetVisible(true);
+
+    /// <summary>
+    /// Hides the element from everyone.
+    /// </summary>
+    public void Hide() => SetVisible(false);
+
+    /// <summary>
+    /// Shows or hides the element for everyone, then re-evaluates <see cref="IsVisibleTo"/>.
+    /// </summary>
+    public void SetVisible(bool visible)
+    {
+        IsVisible = visible;
+        Refresh();
+    }
+
+    /// <summary>
+    /// Re-evaluates who sees the element: its owner and their spectators, or every player for a global element.
+    /// </summary>
+    public void Refresh()
+    {
+        if (IsDestroyed)
+            return;
+
+        if (Owner == null)
+        {
+            foreach (Player player in Player.ReadyList)
+                Refresh(player);
+
+            return;
+        }
+
+        Refresh(Owner);
+
+        foreach (KeyValuePair<Player, Player> pair in IrisPlugin.SpectatorTargets)
+        {
+            if (pair.Value == Owner)
+                Refresh(pair.Key);
+        }
+    }
+
+    // --- Lifecycle ---
+
+    internal void Initialize(Player? owner)
+    {
+        if (Canvas != null)
+            throw new InvalidOperationException($"{GetType().Name} was already added to a collection");
+
+        Owner = owner;
+        Canvas = DisplayCanvas.Create();
+        Canvas.SortOrder = SortOrder;
+
+        try
+        {
+            Build(Canvas);
+        }
+        catch
+        {
+            IsDestroyed = true;
+            Canvas.Destroy();
+            throw;
+        }
+
+        // Viewers are only spawned to be shown, so spawning alone makes them visible.
+        Canvas.DefaultVisibility = CanvasVisibility.Visible;
+
+        Refresh();
+        Active.Add(this);
+    }
+
+    internal void Destroy()
+    {
+        IsDestroyed = true;
+
+        try
+        {
+            OnDestroyed();
+        }
+        catch (Exception exception)
+        {
+            LogError(nameof(OnDestroyed), exception);
+        }
+
+        Canvas.Destroy();
+    }
+
+    // Compacts in place: elements added during the loop tick this frame, destroyed ones are dropped.
+    internal static void UpdateAll()
+    {
+        int alive = 0;
+
+        for (int i = 0; i < Active.Count; i++)
+        {
+            IrisElement element = Active[i];
+            if (element.IsDestroyed)
+                continue;
+
+            Active[alive++] = element;
+
+            try
+            {
+                element.OnUpdate();
+            }
+            catch (Exception exception)
+            {
+                element.LogError(nameof(OnUpdate), exception);
+            }
+        }
+
+        Active.RemoveRange(alive, Active.Count - alive);
+    }
+
+    internal static void ClearActive()
+    {
+        Active.Clear();
+    }
+
+    // Everything a player sees can change on join, role change or spectated target change.
+    internal static void RefreshViewer(Player viewer)
+    {
+        for (int i = 0; i < Active.Count; i++)
+        {
+            IrisElement element = Active[i];
+            if (!element.IsDestroyed)
+                element.Refresh(viewer);
+        }
+    }
+
+    // --- Visibility ---
+
+    // Routing is checked before IsVisibleTo, which is user code.
+    private bool ShouldShow(Player viewer)
+    {
+        if (!IsVisible)
+            return false;
+
+        if (Owner != null)
+        {
+            Player? target = IrisPlugin.TargetOf(viewer);
+            bool routed = viewer == Owner ? IsVisibleWhileSpectating || target == null : target == Owner;
+            if (!routed)
+                return false;
+        }
+
+        try
+        {
+            return IsVisibleTo(viewer);
+        }
+        catch (Exception exception)
+        {
+            LogError(nameof(IsVisibleTo), exception);
+            return false;
+        }
+    }
+
+    // DisplayKit has no per-player despawn: a viewer is spawned on first show, then only toggled.
+    // Only real players view canvases: the host and NPCs are skipped.
+    private void Refresh(Player viewer)
+    {
+        if (!viewer.IsPlayer)
+            return;
+
+        bool spawned = Canvas.Observers.TryGetValue(viewer.Connection.connectionId, out ObserverStatus status);
+
+        if (ShouldShow(viewer))
+        {
+            if (!spawned)
+                Canvas.Spawn(viewer);
+            else if (status != ObserverStatus.Visible)
+                Canvas.Show(viewer);
+        }
+        else if (spawned && status == ObserverStatus.Visible)
+        {
+            Canvas.Hide(viewer);
+        }
+    }
+
+    private void LogError(string member, Exception exception)
+    {
+        Logger.Error($"{GetType().Name}.{member} ({Owner?.Nickname ?? "global"}): {exception}");
+    }
+}

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Iris/Iris.csproj" />
+    <Project Path="src/Iris.Example/Iris.Example.csproj" />
+  </Folder>
+  <Folder Name="/DisplayKit/">
+    <Project Path="../DisplayKit/DisplayKit/DisplayKit.csproj" />
+    <Project Path="../DisplayKit/DisplayKit.LabApi/DisplayKit.LabApi.csproj" />
+  </Folder>
+</Solution>
