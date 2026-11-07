@@ -15,10 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Iris\Iris.csproj" />
-    <!-- DisplayKit is a game assembly: referenced, never copied. Iris keeps it private, so reference it here too. -->
-    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit.LabApi\DisplayKit.LabApi.csproj" Private="false" />
-    <!-- Direct too: otherwise DisplayKit.dll is copied as a dependency of DisplayKit.LabApi.dll. -->
-    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit\DisplayKit.csproj" Private="false" />
   </ItemGroup>
 
   <ItemGroup>

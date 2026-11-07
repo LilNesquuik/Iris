@@ -9,7 +9,7 @@
     <Version>1.0.0</Version>
   </PropertyGroup>
 
-  <!-- NuGet package: Iris.dll only. DisplayKit is a game assembly, like Assembly-CSharp: never shipped. -->
+  <!-- NuGet package: Iris.dll only. DisplayKit comes with the game, in Assembly-CSharp. -->
   <PropertyGroup>
     <PackageId>IrisUI</PackageId>
     <Authors>LilNesquuik</Authors>
@@ -24,19 +24,16 @@
     <PackageReference Include="Northwood.LabAPI" Version="1.1.7" />
   </ItemGroup>
 
-  <!-- Compiled from the submodule until the game ships DisplayKit: referenced, never copied nor packed. -->
-  <ItemGroup>
-    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit.LabApi\DisplayKit.LabApi.csproj" Private="false" PrivateAssets="all" />
-    <!-- Direct too: otherwise DisplayKit.dll is copied as a dependency of DisplayKit.LabApi.dll. -->
-    <ProjectReference Include="..\..\external\DisplayKit\DisplayKit\DisplayKit.csproj" Private="false" PrivateAssets="all" />
-  </ItemGroup>
-
+  <!-- DisplayKit lives in Assembly-CSharp. Its styles expose UI Toolkit types, built against netstandard 2.1. -->
   <ItemGroup>
     <Reference Include="Assembly-CSharp" HintPath="$(SL_REFERENCES)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="CommandSystem.Core" HintPath="$(SL_REFERENCES)\CommandSystem.Core.dll" Private="false" />
     <Reference Include="Mirror" HintPath="$(SL_REFERENCES)\Mirror.dll" Private="false" />
     <Reference Include="mscorlib" HintPath="$(SL_REFERENCES)\mscorlib.dll" Private="false" />
+    <Reference Include="netstandard" HintPath="$(SL_REFERENCES)\netstandard.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(SL_REFERENCES)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(SL_REFERENCES)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UIElementsModule" HintPath="$(SL_REFERENCES)\UnityEngine.UIElementsModule.dll" Private="false" />
   </ItemGroup>
 
   <ItemGroup>

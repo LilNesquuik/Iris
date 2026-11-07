@@ -35,8 +35,8 @@ Visibility is re-evaluated automatically when a player joins, changes role or ch
 
 ## Quick start
 
-Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and DisplayKit like the other game
-assemblies: neither the package nor the releases ship it. On the server, put `Iris.dll` from a release (see
+Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and `Assembly-CSharp`, which holds
+DisplayKit, like for any plugin. On the server, put `Iris.dll` from a release (see
 [Releases](#releases)) in `LabAPI/plugins/global`. Iris loads with `LoadPriority.High`, so it is enabled before plugins with a lower priority.
 
 ### A per-player element
@@ -252,9 +252,7 @@ dotnet build Iris.slnx -c Release
 The game assemblies are read from `SL_REFERENCES`, else `EXILED_REFERENCES`, else the dedicated server installed by
 Steam (`Directory.Build.props`). The SDK is pinned to .NET 10 by `global.json`.
 
-DisplayKit is a game assembly that the game does not ship yet: until it does, Iris compiles against the git
-submodule in `external/DisplayKit`, as a reference only (never copied, packed or released). Clone with
-`git clone --recursive`, or run `git submodule update --init` after a plain clone.
+DisplayKit comes with the game, in `Assembly-CSharp`.
 
 ## Releases
 
@@ -274,9 +272,6 @@ Two workflows in `.github/workflows`:
 git tag v1.0.0
 git push origin v1.0.0
 ```
-
-Both need the `SUBMODULES_TOKEN` secret to clone the private submodule: a fine-grained token with **Contents: read**
-on `LilNesquuik/DisplayKit`. The repository itself is checked out with the built-in token.
 
 ## License
 

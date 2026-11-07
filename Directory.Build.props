@@ -1,5 +1,4 @@
 <Project>
-  <!-- Also imported by the DisplayKit submodule: keep it to shared paths and CI settings. -->
   <PropertyGroup>
     <RepositoryUrl>https://github.com/LilNesquuik/Iris</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
