@@ -277,3 +277,7 @@ git push origin v1.0.0
 
 Both need the `SUBMODULES_TOKEN` secret to clone the private submodule: a fine-grained token with **Contents: read**
 on `LilNesquuik/DisplayKit`. The repository itself is checked out with the built-in token.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -17,6 +17,7 @@
     <PackageTags>scpsl;labapi;ui;displaykit;uitoolkit</PackageTags>
     <PackageProjectUrl>https://github.com/LilNesquuik/Iris</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>
