@@ -1,0 +1,147 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Iris.Editor;
+
+/// <summary>
+/// A view being designed: the class it generates and its element tree. Saved as JSON in a <c>.iris.json</c> file,
+/// next to the generated code.
+/// </summary>
+internal sealed class ViewDocument
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    /// <summary>
+    /// Name of the generated class.
+    /// </summary>
+    public string ClassName { get; set; } = "NewView";
+
+    /// <summary>
+    /// Namespace of the generated class.
+    /// </summary>
+    public string Namespace { get; set; } = "MyPlugin.Views";
+
+    /// <summary>
+    /// The screen: the DisplayKit canvas, parent of every element.
+    /// </summary>
+    public ViewNode Root { get; set; } = new() { Kind = NodeKind.Screen };
+
+    public static ViewDocument Load(string path)
+    {
+        return Parse(File.ReadAllText(path));
+    }
+
+    public static ViewDocument Parse(string json)
+    {
+        ViewDocument document = JsonSerializer.Deserialize<ViewDocument>(json, Json) ?? throw new InvalidDataException("The view file is empty");
+        if (document.Root.Kind != NodeKind.Screen)
+            throw new InvalidDataException("The root of a view must be its screen");
+
+        return document;
+    }
+
+    public static ViewNode Clone(ViewNode node)
+    {
+        return JsonSerializer.Deserialize<ViewNode>(JsonSerializer.Serialize(node, Json), Json)!;
+    }
+
+    public string ToJson()
+    {
+        return JsonSerializer.Serialize(this, Json);
+    }
+
+    public void Save(string path)
+    {
+        File.WriteAllText(path, ToJson());
+    }
+
+    /// <summary>
+    /// Child indices from the root to <paramref name="node"/>, stable across a save and reload.
+    /// </summary>
+    public int[] PathOf(ViewNode node)
+    {
+        List<int> path = [];
+
+        for (ViewNode current = node; Root.FindParent(current) is ViewNode parent; current = parent)
+            path.Insert(0, parent.Children.IndexOf(current));
+
+        return [.. path];
+    }
+
+    public ViewNode? NodeAt(int[] path)
+    {
+        ViewNode node = Root;
+
+        foreach (int index in path)
+        {
+            if (index < 0 || index >= node.Children.Count)
+                return null;
+
+            node = node.Children[index];
+        }
+
+        return node;
+    }
+}
+
+/// <summary>
+/// The kind of a node, which decides the DisplayKit element it becomes.
+/// </summary>
+internal enum NodeKind
+{
+    Screen = 0,
+    Box = 1,
+    Text = 2,
+}
+
+/// <summary>
+/// One element of a view. <see cref="Styles"/> maps DisplayKit members (<c>Flex.Direction</c>) to raw values, as
+/// described by <see cref="StyleCatalog"/>.
+/// </summary>
+internal sealed class ViewNode
+{
+    public NodeKind Kind { get; set; } = NodeKind.Box;
+
+    public string Name { get; set; } = "";
+
+    /// <summary>
+    /// True to expose the element as a field of the generated class.
+    /// </summary>
+    public bool IsBound { get; set; }
+
+    public string? Text { get; set; }
+
+    public Dictionary<string, string> Styles { get; set; } = [];
+
+    public List<ViewNode> Children { get; set; } = [];
+
+    public ViewNode? FindParent(ViewNode child)
+    {
+        foreach (ViewNode node in Children)
+        {
+            if (node == child)
+                return this;
+
+            if (node.FindParent(child) is ViewNode parent)
+                return parent;
+        }
+
+        return null;
+    }
+
+    public IEnumerable<ViewNode> Descendants()
+    {
+        foreach (ViewNode child in Children)
+        {
+            yield return child;
+
+            foreach (ViewNode descendant in child.Descendants())
+                yield return descendant;
+        }
+    }
+}

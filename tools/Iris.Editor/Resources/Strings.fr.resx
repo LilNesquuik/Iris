@@ -1,0 +1,739 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BackdropCorridor" xml:space="preserve">
+    <value>Couloir rouge</value>
+  </data>
+  <data name="BackdropHall" xml:space="preserve">
+    <value>Hall HS-01</value>
+  </data>
+  <data name="BackdropMachinery" xml:space="preserve">
+    <value>Machinerie</value>
+  </data>
+  <data name="BackdropNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="BackdropOffice" xml:space="preserve">
+    <value>Bureau</value>
+  </data>
+  <data name="BackdropSurface" xml:space="preserve">
+    <value>Surface</value>
+  </data>
+  <data name="ChoiceAbsolute" xml:space="preserve">
+    <value>Absolu</value>
+  </data>
+  <data name="ChoiceAuto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="ChoiceBold" xml:space="preserve">
+    <value>Gras</value>
+  </data>
+  <data name="ChoiceBoldAndItalic" xml:space="preserve">
+    <value>Gras et italique</value>
+  </data>
+  <data name="ChoiceCenter" xml:space="preserve">
+    <value>Centre</value>
+  </data>
+  <data name="ChoiceColumn" xml:space="preserve">
+    <value>Colonne</value>
+  </data>
+  <data name="ChoiceDefault" xml:space="preserve">
+    <value>Par défaut</value>
+  </data>
+  <data name="ChoiceFlexEnd" xml:space="preserve">
+    <value>Fin</value>
+  </data>
+  <data name="ChoiceFlexStart" xml:space="preserve">
+    <value>Début</value>
+  </data>
+  <data name="ChoiceHidden" xml:space="preserve">
+    <value>Masqué</value>
+  </data>
+  <data name="ChoiceItalic" xml:space="preserve">
+    <value>Italique</value>
+  </data>
+  <data name="ChoiceLowerCenter" xml:space="preserve">
+    <value>En bas au centre</value>
+  </data>
+  <data name="ChoiceLowerLeft" xml:space="preserve">
+    <value>En bas à gauche</value>
+  </data>
+  <data name="ChoiceLowerRight" xml:space="preserve">
+    <value>En bas à droite</value>
+  </data>
+  <data name="ChoiceMiddleCenter" xml:space="preserve">
+    <value>Au milieu au centre</value>
+  </data>
+  <data name="ChoiceMiddleLeft" xml:space="preserve">
+    <value>Au milieu à gauche</value>
+  </data>
+  <data name="ChoiceMiddleRight" xml:space="preserve">
+    <value>Au milieu à droite</value>
+  </data>
+  <data name="ChoiceNoWrap" xml:space="preserve">
+    <value>Sans retour</value>
+  </data>
+  <data name="ChoiceNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="ChoiceRelative" xml:space="preserve">
+    <value>Relatif</value>
+  </data>
+  <data name="ChoiceRow" xml:space="preserve">
+    <value>Ligne</value>
+  </data>
+  <data name="ChoiceSpaceAround" xml:space="preserve">
+    <value>Espace autour</value>
+  </data>
+  <data name="ChoiceSpaceBetween" xml:space="preserve">
+    <value>Espace entre</value>
+  </data>
+  <data name="ChoiceStretch" xml:space="preserve">
+    <value>Étirer</value>
+  </data>
+  <data name="ChoiceUnset" xml:space="preserve">
+    <value>(par défaut)</value>
+  </data>
+  <data name="ChoiceUpperCenter" xml:space="preserve">
+    <value>En haut au centre</value>
+  </data>
+  <data name="ChoiceUpperLeft" xml:space="preserve">
+    <value>En haut à gauche</value>
+  </data>
+  <data name="ChoiceUpperRight" xml:space="preserve">
+    <value>En haut à droite</value>
+  </data>
+  <data name="ChoiceVisible" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="DescriptionBox" xml:space="preserve">
+    <value>Un conteneur. Il empile ses enfants avec Disposition, et dessine un fond et une bordure avec Apparence.</value>
+  </data>
+  <data name="DescriptionScreen" xml:space="preserve">
+    <value>L'écran du joueur, qui contient tous les éléments. Sa disposition place les boîtes de premier niveau : pour un panneau sur le bord droit, réglez Axe secondaire sur Fin.</value>
+  </data>
+  <data name="DescriptionText" xml:space="preserve">
+    <value>Une ligne ou un paragraphe de texte. Sa taille suit le contenu, sauf si vous fixez une largeur.</value>
+  </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="DialogDontSave" xml:space="preserve">
+    <value>Ne pas enregistrer</value>
+  </data>
+  <data name="DialogOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DialogOpenTitle" xml:space="preserve">
+    <value>Ouvrir une vue</value>
+  </data>
+  <data name="DialogSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="DialogSaveTitle" xml:space="preserve">
+    <value>Enregistrer la vue à côté du code de votre plugin</value>
+  </data>
+  <data name="ErrorClassName" xml:space="preserve">
+    <value>Le nom de classe « {0} » doit être un nom C# : lettres, chiffres et _, sans commencer par un chiffre.</value>
+  </data>
+  <data name="ErrorDuplicateField" xml:space="preserve">
+    <value>Deux éléments exposés en champ s'appellent tous deux « {0} » : renommez-en un.</value>
+  </data>
+  <data name="ErrorFieldWithoutName" xml:space="preserve">
+    <value>Un élément exposé en champ doit avoir un nom.</value>
+  </data>
+  <data name="ErrorInvalidValue" xml:space="preserve">
+    <value>{0} : {1} « {2} » n'est pas valide.</value>
+  </data>
+  <data name="ErrorNamespace" xml:space="preserve">
+    <value>L'espace de noms « {0} » doit être des noms C# séparés par des points, par exemple MyPlugin.Views.</value>
+  </data>
+  <data name="ExpectedChoice" xml:space="preserve">
+    <value>Choisissez une valeur dans la liste.</value>
+  </data>
+  <data name="ExpectedColor" xml:space="preserve">
+    <value>Utilisez #RRGGBB ou #AARRGGBB.</value>
+  </data>
+  <data name="ExpectedLength" xml:space="preserve">
+    <value>Utilisez des pixels (24), un pourcentage (50%) ou auto.</value>
+  </data>
+  <data name="ExpectedNumber" xml:space="preserve">
+    <value>Utilisez un nombre, par exemple 1 ou 0.5.</value>
+  </data>
+  <data name="FieldClass" xml:space="preserve">
+    <value>Classe</value>
+  </data>
+  <data name="FieldClassTip" xml:space="preserve">
+    <value>Nom de la classe C# générée, par exemple ObjectivePanel. Il nomme aussi les fichiers exportés.</value>
+  </data>
+  <data name="FieldCodeTip" xml:space="preserve">
+    <value>Crée un champ au nom de l'élément (_nom) dans la classe générée, pour que votre code le modifie en jeu : son texte, sa largeur, sa couleur... Laissez décoché pour une décoration fixe.</value>
+  </data>
+  <data name="FieldContent" xml:space="preserve">
+    <value>Contenu</value>
+  </data>
+  <data name="FieldContentTip" xml:space="preserve">
+    <value>Le texte affiché en jeu. Pour une valeur qui change, comme un minuteur, exposez le texte en champ et changez son Content depuis le code.</value>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="FieldNameTip" xml:space="preserve">
+    <value>Nom de l'élément dans l'arbre et dans le code généré. Obligatoire quand l'élément est exposé en champ.</value>
+  </data>
+  <data name="FieldNamespace" xml:space="preserve">
+    <value>Espace de noms</value>
+  </data>
+  <data name="FieldNamespaceTip" xml:space="preserve">
+    <value>Espace de noms de la classe générée, en général celui des vues de votre plugin, par exemple MyPlugin.Views.</value>
+  </data>
+  <data name="FileTypeView" xml:space="preserve">
+    <value>Vue Iris</value>
+  </data>
+  <data name="FormatConverted" xml:space="preserve">
+    <value>{0} valeur(s) converties en pourcentage.</value>
+  </data>
+  <data name="FormatConvertedKept" xml:space="preserve">
+    <value>{0} valeur(s) converties en pourcentage. {1} taille(s) restent en pixels : leur boîte s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
+  </data>
+  <data name="FormatMoreProblems" xml:space="preserve">
+    <value>{0} ({1} de plus dans l'onglet Code)</value>
+  </data>
+  <data name="FormatNothingToConvertKept" xml:space="preserve">
+    <value>Rien à convertir. {0} taille(s) restent en pixels : leur boîte s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
+  </data>
+  <data name="FormatSaveChanges" xml:space="preserve">
+    <value>Enregistrer les modifications de {0} ?</value>
+  </data>
+  <data name="FormatUiScale" xml:space="preserve">
+    <value>Échelle de l'interface x{0:0.##} ({1} x {2} unités)</value>
+  </data>
+  <data name="HeadingElements" xml:space="preserve">
+    <value>Éléments</value>
+  </data>
+  <data name="HintAlignAlignItems" xml:space="preserve">
+    <value>Où se placent les enfants en travers de la direction. Étirer (par défaut) les rend aussi larges qu'une colonne, ou aussi hauts qu'une ligne. Les autres gardent leur taille.</value>
+  </data>
+  <data name="HintAlignAlignSelf" xml:space="preserve">
+    <value>Remplace l'Axe secondaire du parent pour cet élément seulement.</value>
+  </data>
+  <data name="HintAlignJustifyContent" xml:space="preserve">
+    <value>Où se placent les enfants dans la direction : au début (par défaut), au centre, à la fin, ou répartis avec un espace égal entre eux (Espace entre) ou autour d'eux (Espace autour).</value>
+  </data>
+  <data name="HintBackgroundColor" xml:space="preserve">
+    <value>Couleur de remplissage. Choisissez-en une, ou tapez #RRGGBB ou #AARRGGBB (alpha en premier : #80000000 est un noir à moitié transparent). Vide : transparent.</value>
+  </data>
+  <data name="HintBorderColor" xml:space="preserve">
+    <value>Couleur de la bordure sur tous les côtés. Il faut une Épaisseur de bordure pour la voir.</value>
+  </data>
+  <data name="HintBorderRadius" xml:space="preserve">
+    <value>Arrondit les coins. Pixels, ou 50% pour un cercle ou une pilule.</value>
+  </data>
+  <data name="HintBorderWidth" xml:space="preserve">
+    <value>Épaisseur de la bordure en pixels, sur tous les côtés. Elle est dessinée à l'intérieur de l'élément.</value>
+  </data>
+  <data name="HintDisplayOpacity" xml:space="preserve">
+    <value>De 0 (invisible) à 1 (par défaut, opaque). S'applique aussi aux enfants.</value>
+  </data>
+  <data name="HintDisplayOverflow" xml:space="preserve">
+    <value>Masqué coupe les enfants qui dépassent les bords de cet élément, pour les barres de progression ou les listes défilantes.</value>
+  </data>
+  <data name="HintFlexDirection" xml:space="preserve">
+    <value>Comment les enfants sont empilés. Colonne (par défaut) : de haut en bas. Ligne : de gauche à droite.</value>
+  </data>
+  <data name="HintFlexGrow" xml:space="preserve">
+    <value>Part de l'espace libre du parent que prend cet élément dans la direction. 1 remplit ce qui reste ; deux voisins à 1 se le partagent. 0 (par défaut) garde sa propre taille.</value>
+  </data>
+  <data name="HintFlexShrink" xml:space="preserve">
+    <value>Ce que cet élément cède quand son parent est trop petit. 1 (par défaut) rétrécit comme ses voisins ; 0 ne rétrécit jamais.</value>
+  </data>
+  <data name="HintMargin" xml:space="preserve">
+    <value>Espace extérieur autour de l'élément, qui l'éloigne de ses voisins et des bords de son parent. Pixels, ou pourcentage de la largeur du parent. Les valeurs négatives le rapprochent.</value>
+  </data>
+  <data name="HintOffset" xml:space="preserve">
+    <value>Utilisé seulement quand Placement vaut Absolu : distance entre ce bord et le même bord du parent. Un pourcentage du parent garde l'élément à la même place à toutes les résolutions ; glisser dans l'aperçu écrit des pourcentages et ancre l'élément au bord le plus proche. Réglez Gauche et Droite (ou Haut et Bas) ensemble pour étirer.</value>
+  </data>
+  <data name="HintPadding" xml:space="preserve">
+    <value>Espace intérieur entre les bords de cet élément et ses enfants ou son texte. Pixels, ou pourcentage de la largeur.</value>
+  </data>
+  <data name="HintPositionPosition" xml:space="preserve">
+    <value>Relatif (par défaut) : placé par la disposition du parent, après ses voisins précédents. Absolu : sorti de la disposition et ancré aux bords du parent avec Gauche, Haut, Droite et Bas.</value>
+  </data>
+  <data name="HintScrub" xml:space="preserve">
+    <value>Faites glisser le libellé à gauche ou à droite pour changer la valeur ; maintenez Maj pour des pas plus fins.</value>
+  </data>
+  <data name="HintSizeHeight" xml:space="preserve">
+    <value>Pixels (40), pourcentage du parent (100%) ou auto. Le pourcentage suit l'écran ; les poignées écrivent des pourcentages quand le parent a une taille fixée. Vide : aussi haut que le contenu, ou étiré par le parent.</value>
+  </data>
+  <data name="HintSizeMinWidth" xml:space="preserve">
+    <value>L'élément n'est jamais plus étroit que cette valeur, même si son contenu l'est. Pixels ou pourcentage du parent.</value>
+  </data>
+  <data name="HintSizeWidth" xml:space="preserve">
+    <value>Pixels (240), pourcentage du parent (50%) ou auto. Le pourcentage suit l'écran ; les poignées écrivent des pourcentages quand le parent a une taille fixée. Vide : aussi large que le contenu, ou étiré par le parent.</value>
+  </data>
+  <data name="HintTextAlign" xml:space="preserve">
+    <value>Où le texte se place dans sa propre boîte. Visible seulement quand la boîte est plus grande que le texte, par exemple avec une largeur fixe.</value>
+  </data>
+  <data name="HintTextColor" xml:space="preserve">
+    <value>Couleur du texte. Vide : la couleur par défaut du jeu.</value>
+  </data>
+  <data name="HintTextFont" xml:space="preserve">
+    <value>Polices fournies avec le jeu. Choisissez la graisse et le style dans le nom, par exemple Roboto Bold, ou Roboto Mono Medium pour des chiffres alignés.</value>
+  </data>
+  <data name="HintTextFontSize" xml:space="preserve">
+    <value>Taille de police en pixels. Vide : la taille par défaut du jeu.</value>
+  </data>
+  <data name="HintTextFontStyle" xml:space="preserve">
+    <value>Gras ou italique en plus de la police. Les polices qui ont déjà une graisse, comme Roboto Bold, n'en ont pas besoin.</value>
+  </data>
+  <data name="HintTextLetterSpacing" xml:space="preserve">
+    <value>Espace supplémentaire entre les lettres, en pixels. De petites valeurs (1 ou 2) conviennent aux titres en majuscules.</value>
+  </data>
+  <data name="HintTextOutlineColor" xml:space="preserve">
+    <value>Couleur du contour des lettres. Il faut une Épaisseur du contour.</value>
+  </data>
+  <data name="HintTextOutlineWidth" xml:space="preserve">
+    <value>Épaisseur du contour autour de chaque lettre, pour rester lisible sur les scènes claires. Essayez 0.2.</value>
+  </data>
+  <data name="HintTextWrap" xml:space="preserve">
+    <value>Normal (par défaut) coupe les textes longs en lignes quand la largeur est limitée. Sans retour garde une seule ligne.</value>
+  </data>
+  <data name="HintTransformRotate" xml:space="preserve">
+    <value>Fait tourner l'élément et son contenu autour de son centre, en degrés, dans le sens horaire. La disposition autour ne change pas.</value>
+  </data>
+  <data name="LabelAlignAlignItems" xml:space="preserve">
+    <value>Axe secondaire</value>
+  </data>
+  <data name="LabelAlignAlignSelf" xml:space="preserve">
+    <value>Alignement propre</value>
+  </data>
+  <data name="LabelAlignJustifyContent" xml:space="preserve">
+    <value>Axe principal</value>
+  </data>
+  <data name="LabelBackgroundColor" xml:space="preserve">
+    <value>Fond</value>
+  </data>
+  <data name="LabelBorderColor" xml:space="preserve">
+    <value>Couleur de bordure</value>
+  </data>
+  <data name="LabelBorderRadius" xml:space="preserve">
+    <value>Arrondi des coins</value>
+  </data>
+  <data name="LabelBorderWidth" xml:space="preserve">
+    <value>Épaisseur de bordure</value>
+  </data>
+  <data name="LabelBottom" xml:space="preserve">
+    <value>Bas</value>
+  </data>
+  <data name="LabelDisplayOpacity" xml:space="preserve">
+    <value>Opacité</value>
+  </data>
+  <data name="LabelDisplayOverflow" xml:space="preserve">
+    <value>Débordement</value>
+  </data>
+  <data name="LabelFlexDirection" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="LabelFlexGrow" xml:space="preserve">
+    <value>Croissance</value>
+  </data>
+  <data name="LabelFlexShrink" xml:space="preserve">
+    <value>Rétrécissement</value>
+  </data>
+  <data name="LabelLeft" xml:space="preserve">
+    <value>Gauche</value>
+  </data>
+  <data name="LabelPositionPosition" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="LabelRight" xml:space="preserve">
+    <value>Droite</value>
+  </data>
+  <data name="LabelSizeHeight" xml:space="preserve">
+    <value>Hauteur</value>
+  </data>
+  <data name="LabelSizeMinWidth" xml:space="preserve">
+    <value>Largeur min.</value>
+  </data>
+  <data name="LabelSizeWidth" xml:space="preserve">
+    <value>Largeur</value>
+  </data>
+  <data name="LabelTextAlign" xml:space="preserve">
+    <value>Alignement</value>
+  </data>
+  <data name="LabelTextColor" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="LabelTextFont" xml:space="preserve">
+    <value>Police</value>
+  </data>
+  <data name="LabelTextFontSize" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="LabelTextFontStyle" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="LabelTextLetterSpacing" xml:space="preserve">
+    <value>Espacement des lettres</value>
+  </data>
+  <data name="LabelTextOutlineColor" xml:space="preserve">
+    <value>Couleur du contour</value>
+  </data>
+  <data name="LabelTextOutlineWidth" xml:space="preserve">
+    <value>Épaisseur du contour</value>
+  </data>
+  <data name="LabelTextWrap" xml:space="preserve">
+    <value>Retour à la ligne</value>
+  </data>
+  <data name="LabelTop" xml:space="preserve">
+    <value>Haut</value>
+  </data>
+  <data name="LabelTransformRotate" xml:space="preserve">
+    <value>Rotation</value>
+  </data>
+  <data name="MenuAddBoxAfter" xml:space="preserve">
+    <value>Ajouter une boîte après</value>
+  </data>
+  <data name="MenuAddBoxInside" xml:space="preserve">
+    <value>Ajouter une boîte dedans</value>
+  </data>
+  <data name="MenuAddTextAfter" xml:space="preserve">
+    <value>Ajouter un texte après</value>
+  </data>
+  <data name="MenuAddTextInside" xml:space="preserve">
+    <value>Ajouter un texte dedans</value>
+  </data>
+  <data name="MenuBackIntoTheLayout" xml:space="preserve">
+    <value>Remettre dans la disposition</value>
+  </data>
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="MenuMoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="MenuMoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="MenuPlaceFreely" xml:space="preserve">
+    <value>Placer librement</value>
+  </data>
+  <data name="MenuStopExposingAsField" xml:space="preserve">
+    <value>Ne plus exposer en champ</value>
+  </data>
+  <data name="NameBox" xml:space="preserve">
+    <value>boîte</value>
+  </data>
+  <data name="NameScreen" xml:space="preserve">
+    <value>Écran</value>
+  </data>
+  <data name="NameText" xml:space="preserve">
+    <value>texte</value>
+  </data>
+  <data name="PlacementFree" xml:space="preserve">
+    <value>Libre</value>
+  </data>
+  <data name="PlacementLayout" xml:space="preserve">
+    <value>Dans la disposition</value>
+  </data>
+  <data name="SectionAppearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="SectionCode" xml:space="preserve">
+    <value>Code généré</value>
+  </data>
+  <data name="SectionLayout" xml:space="preserve">
+    <value>Disposition</value>
+  </data>
+  <data name="SectionMargin" xml:space="preserve">
+    <value>Marge</value>
+  </data>
+  <data name="SectionMore" xml:space="preserve">
+    <value>Plus d'options</value>
+  </data>
+  <data name="SectionPadding" xml:space="preserve">
+    <value>Marge intérieure</value>
+  </data>
+  <data name="SectionPlacement" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="SectionSize" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="SectionText" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="StatusAdded" xml:space="preserve">
+    <value>{0} ajouté à {1}. Réglez son style à droite.</value>
+  </data>
+  <data name="StatusAlreadyFirst" xml:space="preserve">
+    <value>Déjà en premier dans sa boîte.</value>
+  </data>
+  <data name="StatusAlreadyLast" xml:space="preserve">
+    <value>Déjà en dernier dans sa boîte.</value>
+  </data>
+  <data name="StatusAlreadyOnScreen" xml:space="preserve">
+    <value>Cet élément est déjà directement sur l'écran.</value>
+  </data>
+  <data name="StatusBackInLayout" xml:space="preserve">
+    <value>{0} est de retour dans la disposition de son parent.</value>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Annulé.</value>
+  </data>
+  <data name="StatusDeleted" xml:space="preserve">
+    <value>{0} supprimé. Ctrl+Z le rétablit.</value>
+  </data>
+  <data name="StatusDragging" xml:space="preserve">
+    <value>{0} : {1}. Maj par pas, Échap annule.</value>
+  </data>
+  <data name="StatusDropAfter" xml:space="preserve">
+    <value>Relâchez pour placer {0} après {1}.</value>
+  </data>
+  <data name="StatusDropAtPosition" xml:space="preserve">
+    <value>Relâchez pour placer {0} en position {1} dans {2}. Pour le placer n'importe où : clic droit &gt; Placer librement.</value>
+  </data>
+  <data name="StatusDropBefore" xml:space="preserve">
+    <value>Relâchez pour placer {0} avant {1}.</value>
+  </data>
+  <data name="StatusDropInsideItself" xml:space="preserve">
+    <value>Un élément ne peut pas aller dans lui-même.</value>
+  </data>
+  <data name="StatusDropInto" xml:space="preserve">
+    <value>Relâchez pour placer {0} dans {1}.</value>
+  </data>
+  <data name="StatusDropOnTree" xml:space="preserve">
+    <value>Déposez sur un élément de l'arbre.</value>
+  </data>
+  <data name="StatusDuplicated" xml:space="preserve">
+    <value>Dupliqué sous le nom {0}.</value>
+  </data>
+  <data name="StatusExportFailed" xml:space="preserve">
+    <value>Impossible d'exporter dans {0} : {1}</value>
+  </data>
+  <data name="StatusExported" xml:space="preserve">
+    <value>{0} exporté dans {1}</value>
+  </data>
+  <data name="StatusIndentNeedsBox" xml:space="preserve">
+    <value>Placez d'abord une boîte juste au-dessus de cet élément : seules les boîtes peuvent contenir des éléments.</value>
+  </data>
+  <data name="StatusIndented" xml:space="preserve">
+    <value>{0} déplacé dans {1}.</value>
+  </data>
+  <data name="StatusInvalidValue" xml:space="preserve">
+    <value>{0} : « {1} » n'est pas valide. {2}</value>
+  </data>
+  <data name="StatusMoved" xml:space="preserve">
+    <value>{0} déplacé. Ctrl+Z l'annule.</value>
+  </data>
+  <data name="StatusMovedAfter" xml:space="preserve">
+    <value>{0} placé après {1}. Ctrl+Z l'annule.</value>
+  </data>
+  <data name="StatusMovedBefore" xml:space="preserve">
+    <value>{0} placé avant {1}. Ctrl+Z l'annule.</value>
+  </data>
+  <data name="StatusMovedInto" xml:space="preserve">
+    <value>{0} placé dans {1}. Ctrl+Z l'annule.</value>
+  </data>
+  <data name="StatusNewView" xml:space="preserve">
+    <value>Nouvelle vue. Ajoutez une boîte avec + Boîte (Ctrl+B).</value>
+  </data>
+  <data name="StatusNotAColor" xml:space="preserve">
+    <value>{0} : « {1} » n'est pas une couleur. {2}</value>
+  </data>
+  <data name="StatusNothingToConvert" xml:space="preserve">
+    <value>Rien à convertir : tout est déjà en pourcentage.</value>
+  </data>
+  <data name="StatusNothingToRedo" xml:space="preserve">
+    <value>Rien à rétablir.</value>
+  </data>
+  <data name="StatusNothingToUndo" xml:space="preserve">
+    <value>Rien à annuler.</value>
+  </data>
+  <data name="StatusOpenFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir {0} : {1}</value>
+  </data>
+  <data name="StatusOpened" xml:space="preserve">
+    <value>{0} ouvert</value>
+  </data>
+  <data name="StatusOutdented" xml:space="preserve">
+    <value>{0} sorti de {1}.</value>
+  </data>
+  <data name="StatusPlacedFreely" xml:space="preserve">
+    <value>{0} est placé librement : glissez-le n'importe où dans {1}.</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Prêt. Commencez par + Boîte, puis réglez son style à droite.</value>
+  </data>
+  <data name="StatusRedone" xml:space="preserve">
+    <value>Rétabli.</value>
+  </data>
+  <data name="StatusSamePlace" xml:space="preserve">
+    <value>Même place : rien n'a changé.</value>
+  </data>
+  <data name="StatusSaveFailed" xml:space="preserve">
+    <value>Impossible d'enregistrer {0} : {1}</value>
+  </data>
+  <data name="StatusSaved" xml:space="preserve">
+    <value>{0} enregistré</value>
+  </data>
+  <data name="StatusScreenNotDeletable" xml:space="preserve">
+    <value>L'écran ne peut pas être supprimé : c'est le canvas qui contient tous les éléments.</value>
+  </data>
+  <data name="StatusScreenNotDuplicable" xml:space="preserve">
+    <value>L'écran ne peut pas être dupliqué.</value>
+  </data>
+  <data name="StatusUndone" xml:space="preserve">
+    <value>Annulé.</value>
+  </data>
+  <data name="StatusUpdated" xml:space="preserve">
+    <value>{0} modifié. Ctrl+Z l'annule.</value>
+  </data>
+  <data name="TextBackdrop" xml:space="preserve">
+    <value>Fond</value>
+  </data>
+  <data name="TextCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="TextContentPlaceholder" xml:space="preserve">
+    <value>Texte affiché en jeu</value>
+  </data>
+  <data name="TextEmptyScreen" xml:space="preserve">
+    <value>Écran vide
+Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</value>
+  </data>
+  <data name="TextExposeAsField" xml:space="preserve">
+    <value>Exposer en champ</value>
+  </data>
+  <data name="TextFixBeforeExport" xml:space="preserve">
+    <value>Corrigez ces problèmes avant d'exporter :</value>
+  </data>
+  <data name="TextGameHud" xml:space="preserve">
+    <value>HUD du jeu</value>
+  </data>
+  <data name="TextGuides" xml:space="preserve">
+    <value>Guides</value>
+  </data>
+  <data name="TextNewText" xml:space="preserve">
+    <value>Nouveau texte</value>
+  </data>
+  <data name="TextPreview" xml:space="preserve">
+    <value>Aperçu</value>
+  </data>
+  <data name="TextResolution" xml:space="preserve">
+    <value>Résolution</value>
+  </data>
+  <data name="TextSnap" xml:space="preserve">
+    <value>Aimanter</value>
+  </data>
+  <data name="TextThisView" xml:space="preserve">
+    <value>cette vue</value>
+  </data>
+  <data name="ToolAddBox" xml:space="preserve">
+    <value>+ Boîte</value>
+  </data>
+  <data name="ToolAddText" xml:space="preserve">
+    <value>+ Texte</value>
+  </data>
+  <data name="ToolConvertToPercent" xml:space="preserve">
+    <value>Convertir en %</value>
+  </data>
+  <data name="ToolDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="ToolDuplicate" xml:space="preserve">
+    <value>Dupliquer</value>
+  </data>
+  <data name="ToolExport" xml:space="preserve">
+    <value>Exporter en C#</value>
+  </data>
+  <data name="ToolFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="ToolHelp" xml:space="preserve">
+    <value>Aide et langue</value>
+  </data>
+  <data name="ToolIntoBoxAbove" xml:space="preserve">
+    <value>Dans la boîte au-dessus</value>
+  </data>
+  <data name="ToolNew" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="ToolOpen" xml:space="preserve">
+    <value>Ouvrir...</value>
+  </data>
+  <data name="ToolOutOfBox" xml:space="preserve">
+    <value>Sortir de la boîte</value>
+  </data>
+  <data name="ToolRedo" xml:space="preserve">
+    <value>Rétablir</value>
+  </data>
+  <data name="ToolTutorial" xml:space="preserve">
+    <value>Didacticiel</value>
+  </data>
+  <data name="ToolUndo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="TutorialBack" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="TutorialDone" xml:space="preserve">
+    <value>Commencer</value>
+  </data>
+  <data name="TutorialExportText" xml:space="preserve">
+    <value>Enregistre la vue, puis écrit ClassName.g.cs à côté du fichier .iris.json (Ctrl+E). ClassName.cs, pour votre propre code, n'est créé qu'une fois. L'onglet Code montre le résultat.</value>
+  </data>
+  <data name="TutorialExportTitle" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="TutorialInspectorText" xml:space="preserve">
+    <value>Les styles de l'élément sélectionné. Glissez le libellé d'un nombre de côté pour le modifier. Survolez un champ pour savoir à quoi il sert. Les réglages rares sont dans Plus d'options.</value>
+  </data>
+  <data name="TutorialInspectorTitle" xml:space="preserve">
+    <value>Inspecteur</value>
+  </data>
+  <data name="TutorialNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="TutorialPreviewText" xml:space="preserve">
+    <value>Cliquez pour sélectionner, glissez pour déplacer, tirez les poignées pour redimensionner. Les bords s'aimantent ; maintenez Ctrl pour bouger librement. Changez de résolution pour vérifier la vue sur d'autres écrans.</value>
+  </data>
+  <data name="TutorialPreviewTitle" xml:space="preserve">
+    <value>Aperçu</value>
+  </data>
+  <data name="TutorialSkip" xml:space="preserve">
+    <value>Passer</value>
+  </data>
+  <data name="TutorialToolbarText" xml:space="preserve">
+    <value>Ajoutez une boîte (Ctrl+B) ou un texte (Ctrl+T) dans la boîte sélectionnée. Les boîtes contiennent d'autres éléments et leur donnent un fond, une bordure et une disposition.</value>
+  </data>
+  <data name="TutorialToolbarTitle" xml:space="preserve">
+    <value>Ajouter des éléments</value>
+  </data>
+  <data name="TutorialTreeText" xml:space="preserve">
+    <value>L'arbre donne l'ordre de disposition : glissez les éléments pour les réordonner ou les déposer dans une boîte. Clic droit pour plus d'actions. Sélectionnez Écran pour nommer la classe générée.</value>
+  </data>
+  <data name="TutorialTreeTitle" xml:space="preserve">
+    <value>Arbre des éléments</value>
+  </data>
+  <data name="TutorialWelcomeText" xml:space="preserve">
+    <value>Composez une vue DisplayKit avec des boîtes et des textes, puis exportez-la en code C#. Le menu ? en surbrillance relance ce guide et change la langue de l'éditeur. Passer ferme ce guide à tout moment.</value>
+  </data>
+  <data name="TutorialWelcomeTitle" xml:space="preserve">
+    <value>Bienvenue dans Iris Editor</value>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Sans titre</value>
+  </data>
+</root>
