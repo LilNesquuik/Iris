@@ -2,6 +2,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
@@ -70,6 +71,9 @@ internal sealed partial class MainWindow : Window
     ];
 
     private readonly TreeView _tree = new();
+    private readonly ListBox _views = new() { MaxHeight = 240, Background = Brushes.Transparent };
+    private readonly TextBlock _viewsHeading = Heading("");
+    private readonly Border _projectPanel = new() { IsVisible = false, BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 0, 0, 1) };
     private readonly StackPanel _inspector = new() { Margin = new Thickness(0, 0, 0, 16) };
     private readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _scale = new() { VerticalAlignment = VerticalAlignment.Center, Foreground = MutedBrush, Margin = new Thickness(16, 0, 0, 0) };
@@ -98,6 +102,8 @@ internal sealed partial class MainWindow : Window
     private ViewNode _selected;
     private NodeView? _rootView;
     private string? _path;
+    // The project of the current view, or the last one opened when the view is outside any project.
+    private IrisProject? _project;
     private string _message = Strings.StatusReady;
     private bool _messageIsError;
     private bool _dirty;
@@ -160,10 +166,19 @@ internal sealed partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
         _surface.LayoutUpdated += (_, _) => UpdateSelectionOverlay();
 
-        if (path != null)
-            Load(path);
-        else
+        if (path != null && Directory.Exists(path))
+        {
             Reset(new ViewDocument(), null);
+            OpenProject(path);
+        }
+        else if (path != null)
+        {
+            Load(path);
+        }
+        else
+        {
+            Reset(new ViewDocument(), null);
+        }
     }
 
     // Same work in a new window: the whole interface is rebuilt in the new language.
@@ -171,6 +186,7 @@ internal sealed partial class MainWindow : Window
     {
         _document = previous._document;
         _path = previous._path;
+        _project = previous._project;
         _dirty = previous._dirty;
         _selected = _document.NodeAt(previous._document.PathOf(previous._selected)) ?? _document.Root;
 
@@ -190,6 +206,7 @@ internal sealed partial class MainWindow : Window
         RebuildTree();
         BuildInspector();
         RefreshViews();
+        RefreshProjectViews();
     }
 
     private void SwitchLanguage(Language language)
@@ -226,7 +243,10 @@ internal sealed partial class MainWindow : Window
                 {
                     MenuEntry(Strings.ToolNew, "Ctrl+N", () => _ = NewAsync()),
                     MenuEntry(Strings.ToolOpen, "Ctrl+O", () => _ = OpenAsync()),
+                    MenuEntry(Strings.ToolOpenProject, "Ctrl+Shift+O", () => _ = OpenProjectAsync()),
                     MenuEntry(Strings.DialogSave, "Ctrl+S", () => _ = SaveAsync()),
+                    new Separator(),
+                    MenuEntry(Strings.ToolExportAll, "Ctrl+Shift+E", () => _ = ExportAllAsync()),
                 },
             },
         };
@@ -294,8 +314,33 @@ internal sealed partial class MainWindow : Window
         TextBlock heading = Heading(Strings.HeadingElements);
         heading.Margin = new Thickness(16, 14, 16, 6);
 
+        _views.ItemTemplate = new FuncDataTemplate<string>((path, _) =>
+        {
+            string file = Path.GetFileName(path ?? "");
+            TextBlock name = new() { Text = file.EndsWith(".iris.json", StringComparison.OrdinalIgnoreCase) ? file[..^".iris.json".Length] : file, TextTrimming = TextTrimming.CharacterEllipsis };
+            ToolTip.SetTip(name, _project == null || path == null ? path : Path.GetRelativePath(_project.Root, path));
+            return name;
+        });
+
+        _views.SelectionChanged += (_, _) =>
+        {
+            if (!_syncing && _views.SelectedItem is string view)
+                _ = OpenViewAsync(view);
+        };
+
+        _views.Styles.Add(new Style(selector => selector.OfType<ListBoxItem>().Class(":selected").Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        {
+            Setters = { new Setter(ContentPresenter.BackgroundProperty, Brush("#2A4562")), new Setter(ContentPresenter.ForegroundProperty, Brushes.White) },
+        });
+
+        _viewsHeading.Margin = new Thickness(16, 14, 16, 6);
+        _viewsHeading.TextTrimming = TextTrimming.CharacterEllipsis;
+        _projectPanel.Child = new StackPanel { Margin = new Thickness(0, 0, 0, 6), Children = { _viewsHeading, _views } };
+
         DockPanel panel = new() { Background = PanelBrush };
+        DockPanel.SetDock(_projectPanel, Dock.Top);
         DockPanel.SetDock(heading, Dock.Top);
+        panel.Children.Add(_projectPanel);
         panel.Children.Add(heading);
         panel.Children.Add(_tree);
         return new Border { BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 0, 1, 0), Child = panel };
@@ -394,7 +439,7 @@ internal sealed partial class MainWindow : Window
         RefreshPreview();
         _code.Text = CodeText();
         RefreshStatus();
-        Title = $"Iris Editor - {(_path == null ? Strings.Untitled : Path.GetFileName(_path))}{(_dirty ? " *" : "")}";
+        Title = $"Iris Editor - {(_project == null ? "" : $"{_project.Name} - ")}{(_path == null ? Strings.Untitled : Path.GetFileName(_path))}{(_dirty ? " *" : "")}";
     }
 
     // UI Toolkit's Scale With Screen Size (Match Width Or Height): the panel scale is 2^lerp(log2 of the width
@@ -1199,8 +1244,95 @@ internal sealed partial class MainWindow : Window
         if (!await ConfirmDiscardAsync())
             return;
 
-        Reset(new ViewDocument(), null);
+        Reset(NewDocument(), null);
         Status(Strings.StatusNewView);
+    }
+
+    private ViewDocument NewDocument()
+    {
+        ViewDocument document = new();
+
+        if (_project != null)
+            document.Namespace = _project.Namespace;
+
+        return document;
+    }
+
+    private async Task OpenProjectAsync()
+    {
+        if (!await ConfirmDiscardAsync())
+            return;
+
+        IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = Strings.DialogOpenProjectTitle,
+        });
+
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is string path)
+            OpenProject(path);
+    }
+
+    // Opens the first view of the project, or a new view in its namespace when it has none yet.
+    private void OpenProject(string directory)
+    {
+        if (IrisProject.Find(directory) is not IrisProject project)
+        {
+            Status(L.F(Strings.StatusNoProject, directory), true);
+            return;
+        }
+
+        _project = project;
+        List<string> views = RefreshProjectViews();
+
+        if (views.Count > 0)
+            Load(views[0]);
+        else
+            Reset(NewDocument(), null);
+
+        // A view that failed to load keeps its error in the status bar.
+        if (views.Count == 0 || _path != null)
+            Status(L.F(Strings.StatusProjectOpened, project.Name, views.Count));
+    }
+
+    private async Task OpenViewAsync(string path)
+    {
+        if (_path != null && SamePath(path, _path))
+            return;
+
+        if (await ConfirmDiscardAsync())
+            Load(path);
+        else
+            RefreshProjectViews();
+    }
+
+    // Lists the project's views and selects the current one. Returns the list.
+    private List<string> RefreshProjectViews()
+    {
+        _projectPanel.IsVisible = _project != null;
+        if (_project == null)
+            return [];
+
+        List<string> views;
+        try
+        {
+            views = _project.Views();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            views = [];
+        }
+
+        _viewsHeading.Text = L.F(Strings.FormatHeadingViews, _project.Name);
+        _syncing = true;
+        _views.ItemsSource = views;
+        _views.SelectedItem = views.FirstOrDefault(view => _path != null && SamePath(view, _path));
+        _syncing = false;
+        return views;
+    }
+
+    private static bool SamePath(string a, string b)
+    {
+        return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task OpenAsync()
@@ -1222,12 +1354,14 @@ internal sealed partial class MainWindow : Window
     {
         try
         {
-            Reset(ViewDocument.Load(path), path);
+            ViewDocument document = ViewDocument.Load(path);
+            _project = IrisProject.Find(Path.GetDirectoryName(Path.GetFullPath(path))!) ?? _project;
+            Reset(document, path);
             Status(L.F(Strings.StatusOpened, path));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
         {
-            Reset(new ViewDocument(), null);
+            Reset(NewDocument(), null);
             Status(L.F(Strings.StatusOpenFailed, path, exception.Message), true);
         }
     }
@@ -1245,11 +1379,16 @@ internal sealed partial class MainWindow : Window
         RebuildTree();
         BuildInspector();
         RefreshViews();
+        RefreshProjectViews();
     }
 
+    // A new view of a project goes to its Views folder without asking, unless that file already exists.
     private async Task<bool> SaveAsync()
     {
         string? path = _path;
+
+        if (path == null && _project != null && CodeGenerator.IsClassName(_document.ClassName) && !File.Exists(_project.PathFor(_document.ClassName)))
+            path = _project.PathFor(_document.ClassName);
 
         if (path == null)
         {
@@ -1257,6 +1396,7 @@ internal sealed partial class MainWindow : Window
             {
                 Title = Strings.DialogSaveTitle,
                 SuggestedFileName = $"{_document.ClassName}.iris.json",
+                SuggestedStartLocation = _project == null ? null : await StorageProvider.TryGetFolderFromPathAsync(_project.Root),
                 FileTypeChoices = [ViewFileType],
             });
 
@@ -1270,6 +1410,7 @@ internal sealed partial class MainWindow : Window
 
         try
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
             _document.Save(path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -1280,7 +1421,9 @@ internal sealed partial class MainWindow : Window
 
         _path = path;
         _dirty = false;
+        _project = IrisProject.Find(Path.GetDirectoryName(Path.GetFullPath(path))!) ?? _project;
         RefreshViews();
+        RefreshProjectViews();
         Status(L.F(Strings.StatusSaved, path));
         return true;
     }
@@ -1308,6 +1451,37 @@ internal sealed partial class MainWindow : Window
         {
             Status(L.F(Strings.StatusExportFailed, directory, exception.Message), true);
         }
+    }
+
+    private async Task ExportAllAsync()
+    {
+        if (_project == null)
+        {
+            Status(Strings.StatusNoProjectOpen, true);
+            return;
+        }
+
+        if (_dirty && !await SaveAsync())
+            return;
+
+        IrisProject project = _project;
+        List<string> problems = [];
+        List<string> written;
+
+        try
+        {
+            written = project.ExportAll(problems);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Status(L.F(Strings.StatusExportFailed, project.Root, exception.Message), true);
+            return;
+        }
+
+        Status(L.F(Strings.StatusExportedAll, written.Count(file => file.EndsWith(".g.cs", StringComparison.Ordinal)), project.Name), problems.Count > 0);
+
+        if (problems.Count > 0)
+            await AskAsync($"{Strings.TextExportAllProblems}\n\n- {string.Join("\n- ", problems)}", Strings.DialogOk);
     }
 
     private async Task<bool> ConfirmDiscardAsync()
@@ -1381,6 +1555,7 @@ internal sealed partial class MainWindow : Window
     {
         bool ctrl = e.KeyModifiers == KeyModifiers.Control;
         bool alt = e.KeyModifiers == KeyModifiers.Alt;
+        bool ctrlShift = e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift);
         bool typing = FocusManager?.GetFocusedElement() is TextBox;
 
         if (_tutorial.IsVisible && !typing && TutorialKey(e.Key))
@@ -1395,6 +1570,8 @@ internal sealed partial class MainWindow : Window
             Key.O when ctrl => () => _ = OpenAsync(),
             Key.S when ctrl => () => _ = SaveAsync(),
             Key.E when ctrl => () => _ = ExportAsync(),
+            Key.O when ctrlShift => () => _ = OpenProjectAsync(),
+            Key.E when ctrlShift => () => _ = ExportAllAsync(),
             Key.B when ctrl => () => AddNode(NodeKind.Box),
             Key.T when ctrl => () => AddNode(NodeKind.Text),
             Key.D when ctrl => Duplicate,

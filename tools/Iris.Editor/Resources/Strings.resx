@@ -135,6 +135,9 @@
   <data name="DialogOk" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="DialogOpenProjectTitle" xml:space="preserve">
+    <value>Open a plugin project (folder with a .csproj)</value>
+  </data>
   <data name="DialogOpenTitle" xml:space="preserve">
     <value>Open a view</value>
   </data>
@@ -206,6 +209,9 @@
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
     <value>Converted {0} value(s) to percent. {1} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first.</value>
+  </data>
+  <data name="FormatHeadingViews" xml:space="preserve">
+    <value>Views of {0}</value>
   </data>
   <data name="FormatMoreProblems" xml:space="preserve">
     <value>{0} ({1} more in the Code tab)</value>
@@ -525,6 +531,9 @@
   <data name="StatusExported" xml:space="preserve">
     <value>Exported {0} to {1}</value>
   </data>
+  <data name="StatusExportedAll" xml:space="preserve">
+    <value>Exported {0} views of {1}</value>
+  </data>
   <data name="StatusIndentNeedsBox" xml:space="preserve">
     <value>Put a box just above this element first: only boxes can hold elements.</value>
   </data>
@@ -549,6 +558,12 @@
   <data name="StatusNewView" xml:space="preserve">
     <value>New view. Add a box with + Box (Ctrl+B).</value>
   </data>
+  <data name="StatusNoProject" xml:space="preserve">
+    <value>No .csproj in {0} or its parent folders</value>
+  </data>
+  <data name="StatusNoProjectOpen" xml:space="preserve">
+    <value>Open a project first (File &gt; Open project)</value>
+  </data>
   <data name="StatusNotAColor" xml:space="preserve">
     <value>{0}: "{1}" is not a color. {2}</value>
   </data>
@@ -572,6 +587,9 @@
   </data>
   <data name="StatusPlacedFreely" xml:space="preserve">
     <value>{0} is placed freely: drag it anywhere in {1}.</value>
+  </data>
+  <data name="StatusProjectOpened" xml:space="preserve">
+    <value>Opened project {0}: {1} views</value>
   </data>
   <data name="StatusReady" xml:space="preserve">
     <value>Ready. Start with + Box, then style it on the right.</value>
@@ -612,6 +630,9 @@
   <data name="TextEmptyScreen" xml:space="preserve">
     <value>Empty screen
 Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
+  </data>
+  <data name="TextExportAllProblems" xml:space="preserve">
+    <value>These views were not exported:</value>
   </data>
   <data name="TextExposeAsField" xml:space="preserve">
     <value>Expose as field</value>
@@ -658,6 +679,9 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   <data name="ToolExport" xml:space="preserve">
     <value>Export C#</value>
   </data>
+  <data name="ToolExportAll" xml:space="preserve">
+    <value>Export all views</value>
+  </data>
   <data name="ToolFile" xml:space="preserve">
     <value>File</value>
   </data>
@@ -672,6 +696,9 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   </data>
   <data name="ToolOpen" xml:space="preserve">
     <value>Open...</value>
+  </data>
+  <data name="ToolOpenProject" xml:space="preserve">
+    <value>Open project...</value>
   </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Out of box</value>

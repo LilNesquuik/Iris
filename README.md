@@ -125,11 +125,17 @@ layout in `.iris.json`, exported to `.g.cs`, and only its behavior in the `.cs` 
 ```
 dotnet run --project tools/Iris.Editor
 dotnet run --project tools/Iris.Editor -- src/MyPlugin/Views/MyView.iris.json
+dotnet run --project tools/Iris.Editor -- src/MyPlugin
 ```
 
-- **Toolbar**: the **File** menu (New, Open, Save), `+ Box` (Ctrl+B) and `+ Text` (Ctrl+T), undo and redo,
+- **Toolbar**: the **File** menu (New, Open, Open project, Save, Export all views), `+ Box` (Ctrl+B) and `+ Text` (Ctrl+T), undo and redo,
   **Export C#**, and the **?** menu (tutorial, language). Element actions (duplicate, delete, reorder, nest,
   convert to %) are in the right-click menu and on the shortcuts.
+- **Project** (Ctrl+Shift+O): pick a plugin folder, the one holding its `.csproj` (or any folder below it). The left
+  panel then lists every `.iris.json` of the project; click one to switch to it. Opening a view also opens its
+  project. A new view takes the `<RootNamespace>.Views` namespace and is saved as `Views/<Class>.iris.json` without
+  asking. **Export all views** (Ctrl+Shift+E) exports each view next to its `.iris.json`; views with problems are
+  listed and skipped.
 - **Elements** (left): the tree of the view. The Screen is the DisplayKit canvas; reorder with Alt+Up/Down, nest
   with Alt+Right/Left. `{ }` marks an element exposed as a field.
 - **Preview** (center): the view drawn over in-game screenshots (with or without the vanilla HUD), with the same flexbox rules as UI Toolkit. Click an
@@ -177,6 +183,8 @@ To regenerate without opening the editor, for example in a script:
 ```
 dotnet run --project tools/Iris.Editor -- --export src/MyPlugin/Views/MyView.iris.json
 ```
+
+Pass the project folder instead of a view to export every view of the project; the exit code is 1 if one fails.
 
 `src/Iris.Example/Views/DayCycle.iris.json` and `ServerBrand.iris.json` are complete examples.
 
