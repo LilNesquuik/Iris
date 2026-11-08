@@ -34,7 +34,8 @@ public sealed partial class ServerBrand(string title = ServerBrand.DefaultTitle,
         _brandTitle = title;
         _brandSubtitle = subtitle;
 
-        // Before Build, OnBuilt shows them.
+        // Before Build, OnBuilt shows them. The generated field is declared null! but stays null until Build.
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (_title == null)
             return;
 

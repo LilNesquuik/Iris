@@ -316,9 +316,9 @@ internal sealed partial class MainWindow : Window
 
         _views.ItemTemplate = new FuncDataTemplate<string>((path, _) =>
         {
-            string file = Path.GetFileName(path ?? "");
+            string file = Path.GetFileName(path);
             TextBlock name = new() { Text = file.EndsWith(".iris.json", StringComparison.OrdinalIgnoreCase) ? file[..^".iris.json".Length] : file, TextTrimming = TextTrimming.CharacterEllipsis };
-            ToolTip.SetTip(name, _project == null || path == null ? path : Path.GetRelativePath(_project.Root, path));
+            ToolTip.SetTip(name, _project == null ? path : Path.GetRelativePath(_project.Root, path));
             return name;
         });
 
@@ -612,7 +612,7 @@ internal sealed partial class MainWindow : Window
 
     private void Delete()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
         {
             Status(Strings.StatusScreenNotDeletable, true);
             return;
@@ -632,7 +632,7 @@ internal sealed partial class MainWindow : Window
 
     private void Duplicate()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
         {
             Status(Strings.StatusScreenNotDuplicable, true);
             return;
@@ -659,7 +659,7 @@ internal sealed partial class MainWindow : Window
 
     private void Move(int delta)
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
             return;
 
         ViewNode node = _selected;
@@ -681,7 +681,7 @@ internal sealed partial class MainWindow : Window
 
     private void Indent()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
             return;
 
         ViewNode node = _selected;
@@ -705,7 +705,7 @@ internal sealed partial class MainWindow : Window
 
     private void Outdent()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent || _document.Root.FindParent(parent) is not ViewNode grandparent)
+        if (_document.Root.FindParent(_selected) is not { } parent || _document.Root.FindParent(parent) is not { } grandparent)
         {
             Status(Strings.StatusAlreadyOnScreen);
             return;
@@ -852,6 +852,7 @@ internal sealed partial class MainWindow : Window
             switch (section.Key)
             {
                 case "Placement":
+                {
                     // Switching goes through ToggleAbsolute, which keeps the element where it is on screen.
                     bool free = node.Styles.GetValueOrDefault("Position.Position") == "Absolute";
                     rows.Children.Add(Segment([Strings.PlacementLayout, Strings.PlacementFree], free ? 1 : 0, false, index =>
@@ -864,6 +865,7 @@ internal sealed partial class MainWindow : Window
                         rows.Children.Add(Sides(node, ["Position.Top", "Position.Right", "Position.Bottom", "Position.Left"]));
 
                     break;
+                }
                 case "Size" or "Margin" or "Padding":
                     rows.Children.Add(Sides(node, [.. common.Select(p => p.Member)]));
                     break;
@@ -1268,14 +1270,14 @@ internal sealed partial class MainWindow : Window
             Title = Strings.DialogOpenProjectTitle,
         });
 
-        if (folders.Count > 0 && folders[0].TryGetLocalPath() is string path)
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
             OpenProject(path);
     }
 
     // Opens the first view of the project, or a new view in its namespace when it has none yet.
     private void OpenProject(string directory)
     {
-        if (IrisProject.Find(directory) is not IrisProject project)
+        if (IrisProject.Find(directory) is not { } project)
         {
             Status(L.F(Strings.StatusNoProject, directory), true);
             return;
@@ -1346,7 +1348,7 @@ internal sealed partial class MainWindow : Window
             FileTypeFilter = [ViewFileType],
         });
 
-        if (files.Count > 0 && files[0].TryGetLocalPath() is string path)
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
             Load(path);
     }
 
@@ -1556,7 +1558,7 @@ internal sealed partial class MainWindow : Window
         bool ctrl = e.KeyModifiers == KeyModifiers.Control;
         bool alt = e.KeyModifiers == KeyModifiers.Alt;
         bool ctrlShift = e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift);
-        bool typing = FocusManager?.GetFocusedElement() is TextBox;
+        bool typing = FocusManager.GetFocusedElement() is TextBox;
 
         if (_tutorial.IsVisible && !typing && TutorialKey(e.Key))
         {

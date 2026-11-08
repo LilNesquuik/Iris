@@ -30,7 +30,7 @@ internal static class L
     /// </summary>
     public static void Load()
     {
-        Settings? saved = Read();
+        EditorSettings? saved = Read();
         TutorialSeen = saved?.TutorialSeen ?? false;
         Current = Enum.TryParse(saved?.Language, out Language language) ? language : SystemLanguage();
     }
@@ -89,7 +89,7 @@ internal static class L
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings(Current.ToString(), TutorialSeen)));
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new EditorSettings(Current.ToString(), TutorialSeen)));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -97,11 +97,11 @@ internal static class L
         }
     }
 
-    private static Settings? Read()
+    private static EditorSettings? Read()
     {
         try
         {
-            return File.Exists(SettingsPath) ? JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath)) : null;
+            return File.Exists(SettingsPath) ? JsonSerializer.Deserialize<EditorSettings>(File.ReadAllText(SettingsPath)) : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -119,5 +119,9 @@ internal static class L
         };
     }
 
-    private sealed record Settings(string? Language, bool TutorialSeen = false);
 }
+
+/// <summary>
+/// Saved in <c>%APPDATA%\Iris.Editor\settings.json</c>.
+/// </summary>
+internal sealed record EditorSettings(string? Language, bool TutorialSeen = false);

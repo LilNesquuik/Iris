@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace Iris.Editor;
@@ -18,11 +17,11 @@ internal sealed class NodeView : Control
     {
         Node = node;
 
-        Opacity = Number("Display.Opacity") is float opacity ? Math.Clamp(opacity, 0, 1) : 1;
+        Opacity = Number("Display.Opacity") is { } opacity ? Math.Clamp(opacity, 0, 1) : 1;
         ClipToBounds = Style("Display.Overflow") == "Hidden";
 
         // Around the center, like UI Toolkit's default transform origin; the layout ignores it.
-        if (Number("Transform.Rotate") is float angle && angle != 0)
+        if (Number("Transform.Rotate") is { } angle && angle != 0)
             RenderTransform = new RotateTransform(angle);
 
         if (node.Kind == NodeKind.Text)
@@ -82,7 +81,7 @@ internal sealed class NodeView : Control
 
         foreach (NodeView child in _children)
         {
-            if (child.Find(node) is NodeView view)
+            if (child.Find(node) is { } view)
                 return view;
         }
 
@@ -109,7 +108,7 @@ internal sealed class NodeView : Control
         }
 
         double width = FixedWidth ?? content.Width + inset.Left + inset.Right;
-        if (Length("Size.MinWidth", ParentWidth ?? availableSize.Width) is double minWidth)
+        if (Length("Size.MinWidth", ParentWidth ?? availableSize.Width) is { } minWidth)
             width = Math.Max(width, minWidth);
 
         return new Size(width, FixedHeight ?? content.Height + inset.Top + inset.Bottom);
@@ -147,11 +146,11 @@ internal sealed class NodeView : Control
         context.DrawRectangle(Brushes.Transparent, null, bounds);
         double radius = Math.Min(Length("Border.Radius", Math.Min(bounds.Width, bounds.Height)) ?? 0, Math.Min(bounds.Width, bounds.Height) / 2);
 
-        if (ColorOf("Background.Color") is Color fill)
+        if (ColorOf("Background.Color") is { } fill)
             context.DrawRectangle(new SolidColorBrush(fill), null, bounds, radius, radius);
 
         double border = BorderWidth;
-        if (border > 0 && ColorOf("Border.Color") is Color stroke)
+        if (border > 0 && ColorOf("Border.Color") is { } stroke)
             context.DrawRectangle(null, new Pen(new SolidColorBrush(stroke), border), bounds.Deflate(border / 2), radius, radius);
     }
 
@@ -279,7 +278,7 @@ internal sealed class NodeView : Control
             Thickness margin = child.MarginOf(inner.Width);
             double crossStart = row ? margin.Top : margin.Left;
             double crossEnd = row ? margin.Bottom : margin.Right;
-            string align = child.Style("Align.AlignSelf") is string self && self != "Auto" ? self : alignItems;
+            string align = child.Style("Align.AlignSelf") is { } self && self != "Auto" ? self : alignItems;
             bool crossFixed = (row ? child.FixedHeight : child.FixedWidth) != null;
 
             double crossSize = align == "Stretch" && !crossFixed
@@ -360,7 +359,7 @@ internal sealed class NodeView : Control
         TextBlock text = new()
         {
             Text = Node.Text ?? "",
-            FontSize = Length("Text.FontSize", 0) is double size && size > 0 ? size : 18,
+            FontSize = Length("Text.FontSize", 0) is { } size && size > 0 ? size : 18,
             Foreground = new SolidColorBrush(ColorOf("Text.Color") ?? Colors.White),
             TextWrapping = Style("Text.Wrap") == "NoWrap" ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextAlignment = anchor.EndsWith("Center") ? TextAlignment.Center : anchor.EndsWith("Right") ? TextAlignment.Right : TextAlignment.Left,
@@ -388,13 +387,13 @@ internal sealed class NodeView : Control
 
     private float? Number(string member)
     {
-        return Style(member) is string raw && StyleCatalog.TryParseNumber(raw, out float value) ? value : null;
+        return Style(member) is { } raw && StyleCatalog.TryParseNumber(raw, out float value) ? value : null;
     }
 
     // Null when unset, auto, invalid, or a percent of an unknown size.
     private double? Length(string member, double basis)
     {
-        if (Style(member) is not string raw || !StyleCatalog.TryParseLength(raw, out LengthValue length) || length.IsAuto)
+        if (Style(member) is not { } raw || !StyleCatalog.TryParseLength(raw, out LengthValue length) || length.IsAuto)
             return null;
 
         if (!length.IsPercent)
@@ -405,7 +404,7 @@ internal sealed class NodeView : Control
 
     private Color? ColorOf(string member)
     {
-        return Style(member) is string raw && Color.TryParse(raw, out Color color) ? color : null;
+        return Style(member) is { } raw && Color.TryParse(raw, out Color color) ? color : null;
     }
 }
 
@@ -427,7 +426,7 @@ internal sealed class GuideGrid : Control
     public override void Render(DrawingContext context)
     {
         // Lines stay one screen pixel thin whatever the preview zoom.
-        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is Matrix matrix && matrix.M11 > 0 ? matrix.M11 : 1;
+        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is { } matrix && matrix.M11 > 0 ? matrix.M11 : 1;
         Pen minor = new(Minor, 1 / scale);
         Pen center = new(Center, 1.5 / scale);
         double width = Bounds.Width;

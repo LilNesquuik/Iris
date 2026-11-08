@@ -51,7 +51,7 @@ internal sealed partial class MainWindow
     private Control? _dropAdorned;
     private TextBox? _contentBox;
 
-    private double PreviewScale => _surface.TransformToVisual(this) is Matrix matrix && matrix.M11 > 0 ? matrix.M11 : 1;
+    private double PreviewScale => _surface.TransformToVisual(this) is { } matrix && matrix.M11 > 0 ? matrix.M11 : 1;
 
     private void InitializeMouse()
     {
@@ -108,13 +108,15 @@ internal sealed partial class MainWindow
         _overlayState = state;
         _selection.IsVisible = visible;
 
-        if (state is not (Rect rect, double scale, bool isAbsolute))
+        if (state is not { } overlay)
         {
             foreach (Border handle in _handles)
                 handle.IsVisible = false;
 
             return;
         }
+
+        (Rect rect, double scale, bool isAbsolute) = overlay;
 
         PlaceOnOverlay(_selection, rect);
         _selection.BorderThickness = new Thickness(2 / scale);
@@ -174,7 +176,7 @@ internal sealed partial class MainWindow
 
             for (int i = view.ChildViews.Count - 1; i >= 0; i--)
             {
-                if (Deepest(view.ChildViews[i]) is NodeView hit)
+                if (Deepest(view.ChildViews[i]) is { } hit)
                     return hit;
             }
 
@@ -188,7 +190,7 @@ internal sealed partial class MainWindow
 
     private void OnSurfacePressed(object? sender, PointerPressedEventArgs e)
     {
-        if (ViewAt(e.GetPosition(_surface)) is not NodeView view)
+        if (ViewAt(e.GetPosition(_surface)) is not { } view)
             return;
 
         PointerPointProperties buttons = e.GetCurrentPoint(_surface).Properties;
@@ -220,9 +222,9 @@ internal sealed partial class MainWindow
 
     private void StartDrag(ViewNode node, int handleX, int handleY, PointerPressedEventArgs e)
     {
-        if (_rootView?.Find(node) is not NodeView view
-            || _document.Root.FindParent(node) is not ViewNode parent
-            || _rootView.Find(parent) is not NodeView parentView)
+        if (_rootView?.Find(node) is not { } view
+            || _document.Root.FindParent(node) is not { } parent
+            || _rootView.Find(parent) is not { } parentView)
         {
             return;
         }
@@ -252,7 +254,7 @@ internal sealed partial class MainWindow
 
     private void OnSurfaceMoved(object? sender, PointerEventArgs e)
     {
-        if (_drag is not DragSession drag)
+        if (_drag is not { } drag)
         {
             ShowHover(ViewAt(e.GetPosition(_surface)));
             return;
@@ -309,7 +311,7 @@ internal sealed partial class MainWindow
 
     private void OnSurfaceReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_drag is not DragSession drag)
+        if (_drag is not { } drag)
             return;
 
         _drag = null;
@@ -415,10 +417,10 @@ internal sealed partial class MainWindow
         _snapX.IsVisible = guideX != null;
         _snapY.IsVisible = guideY != null;
 
-        if (guideX is double lineX)
+        if (guideX is { } lineX)
             PlaceOnOverlay(_snapX, new Rect(lineX - thickness / 2, 0, thickness, _height));
 
-        if (guideY is double lineY)
+        if (guideY is { } lineY)
             PlaceOnOverlay(_snapY, new Rect(0, lineY - thickness / 2, _width, thickness));
 
         return delta;
@@ -511,7 +513,7 @@ internal sealed partial class MainWindow
 
     private void ShowDropLine(DragSession drag, Point position)
     {
-        if (_rootView?.Find(drag.Parent) is not NodeView parentView)
+        if (_rootView?.Find(drag.Parent) is not { } parentView)
             return;
 
         List<Rect> siblings = [.. parentView.ChildViews.Where(view => !view.IsAbsolute && view.Node != drag.Node).Select(SurfaceRect)];
@@ -596,16 +598,16 @@ internal sealed partial class MainWindow
             {
                 MenuEntry(isContainer ? Strings.MenuAddBoxInside : Strings.MenuAddBoxAfter, "Ctrl+B", () => AddNode(NodeKind.Box)),
                 MenuEntry(isContainer ? Strings.MenuAddTextInside : Strings.MenuAddTextAfter, "Ctrl+T", () => AddNode(NodeKind.Text)),
-                new Avalonia.Controls.Separator(),
+                new Separator(),
                 MenuEntry(isAbsolute ? Strings.MenuBackIntoTheLayout : Strings.MenuPlaceFreely, null, ToggleAbsolute, isElement),
                 MenuEntry(node.IsBound ? Strings.MenuStopExposingAsField : Strings.TextExposeAsField, null, ToggleBound, isElement),
                 MenuEntry(Strings.ToolConvertToPercent, null, ConvertToPercent),
-                new Avalonia.Controls.Separator(),
+                new Separator(),
                 MenuEntry(Strings.MenuMoveUp, "Alt+Up", () => Move(-1), isElement),
                 MenuEntry(Strings.MenuMoveDown, "Alt+Down", () => Move(1), isElement),
                 MenuEntry(Strings.ToolIntoBoxAbove, "Alt+Right", Indent, isElement),
                 MenuEntry(Strings.ToolOutOfBox, "Alt+Left", Outdent, isElement),
-                new Avalonia.Controls.Separator(),
+                new Separator(),
                 MenuEntry(Strings.ToolDuplicate, "Ctrl+D", Duplicate, isElement),
                 MenuEntry(Strings.ToolDelete, "Delete", Delete, isElement),
             },
@@ -643,9 +645,9 @@ internal sealed partial class MainWindow
             return;
         }
 
-        if (_rootView?.Find(node) is not NodeView view
-            || _document.Root.FindParent(node) is not ViewNode parent
-            || _rootView.Find(parent) is not NodeView parentView)
+        if (_rootView?.Find(node) is not { } view
+            || _document.Root.FindParent(node) is not { } parent
+            || _rootView.Find(parent) is not { } parentView)
         {
             return;
         }
@@ -686,12 +688,12 @@ internal sealed partial class MainWindow
 
         void Visit(ViewNode node, ViewNode? parent)
         {
-            if (_rootView.Find(node) is not NodeView view)
+            if (_rootView.Find(node) is not { } view)
                 return;
 
             Dictionary<string, string> styles = new(node.Styles);
 
-            if (parent != null && _rootView.Find(parent) is NodeView parentView)
+            if (parent != null && _rootView.Find(parent) is { } parentView)
             {
                 Rect padding = parentView.PaddingRect;
                 Rect content = parentView.ContentRect;
@@ -787,7 +789,7 @@ internal sealed partial class MainWindow
 
     private void OnTreeMoved(object? sender, PointerEventArgs e)
     {
-        if (_treeDrag is not TreeDrag drag || !e.GetCurrentPoint(_tree).Properties.IsLeftButtonPressed)
+        if (_treeDrag is not { } drag || !e.GetCurrentPoint(_tree).Properties.IsLeftButtonPressed)
             return;
 
         Point position = e.GetPosition(_tree);
@@ -815,7 +817,7 @@ internal sealed partial class MainWindow
         e.Pointer.Capture(null);
         e.Handled = true;
 
-        if (drag.Target is ViewNode target)
+        if (drag.Target is { } target)
             DropInTree(drag.Node, target, drag.Zone);
     }
 
@@ -828,7 +830,7 @@ internal sealed partial class MainWindow
         if (_tree.InputHitTest(position) is not Visual hit
             || hit.FindAncestorOfType<TreeViewItem>(includeSelf: true)?.DataContext is not ViewNode target
             || !_labels.TryGetValue(target, out Control? label)
-            || _tree.TranslatePoint(position, label) is not Point local)
+            || _tree.TranslatePoint(position, label) is not { } local)
         {
             Status(Strings.StatusDropOnTree);
             return;
