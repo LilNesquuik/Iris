@@ -1,0 +1,15 @@
+root = true
+
+[*.cs]
+# Explicit types, never var.
+csharp_style_var_for_built_in_types = false:error
+csharp_style_var_when_type_is_apparent = false:error
+csharp_style_var_elsewhere = false:error
+dotnet_diagnostic.IDE0008.severity = error
+
+# Braces of a case block line up with the case label.
+csharp_indent_case_contents_when_block = false
+
+# Separate repository with its own conventions.
+[external/**.cs]
+dotnet_diagnostic.IDE0008.severity = none
