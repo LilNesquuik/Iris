@@ -228,7 +228,7 @@ internal sealed partial class MainWindow : Window
 
     // --- Layout of the window ---
 
-    private Control BuildToolbar()
+    private Border BuildToolbar()
     {
         // Element actions (duplicate, delete, reorder, nest, convert) live in the context menu, the shortcuts and
         // the tree's drag and drop: the bar keeps only what has no other entry point.
@@ -290,7 +290,7 @@ internal sealed partial class MainWindow : Window
         return new Border { Background = PanelBrush, BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 0, 0, 1), Child = bar };
     }
 
-    private Control BuildLeftPanel()
+    private Border BuildLeftPanel()
     {
         _tree.ItemTemplate = new FuncTreeDataTemplate<ViewNode>((node, _) => TreeLabel(node), node => node.Children);
         _tree.Styles.Add(new Style(selector => selector.OfType<TreeViewItem>())
@@ -346,7 +346,7 @@ internal sealed partial class MainWindow : Window
         return new Border { BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 0, 1, 0), Child = panel };
     }
 
-    private Control BuildCenter()
+    private DockPanel BuildCenter()
     {
         void ShowScale(int index)
         {
@@ -414,7 +414,7 @@ internal sealed partial class MainWindow : Window
         return center;
     }
 
-    private Control BuildRightPanel()
+    private Border BuildRightPanel()
     {
         return new Border
         {
@@ -1018,10 +1018,10 @@ internal sealed partial class MainWindow : Window
         return combo;
     }
 
-    private Control ColorEditor(StyleProperty property, string? value, Action<string?> set)
+    private Grid ColorEditor(StyleProperty property, string? value, Action<string?> set)
     {
         bool syncing = false;
-        Color.TryParse(value ?? "", out Color color);
+        _ = Color.TryParse(value ?? "", out Color color);
 
         ColorPicker picker = new() { Color = color, IsAlphaEnabled = true };
         TextBox hex = Field(value ?? "", "none");
@@ -1595,7 +1595,7 @@ internal sealed partial class MainWindow : Window
 
     // --- Small builders ---
 
-    private Control TreeLabel(ViewNode node)
+    private StackPanel TreeLabel(ViewNode node)
     {
         StackPanel label = new() { Orientation = Orientation.Horizontal, Spacing = 8, Background = Brushes.Transparent };
         _labels[node] = label;
@@ -1704,7 +1704,7 @@ internal sealed partial class MainWindow : Window
         return line.Length <= length ? line : line[..length] + "...";
     }
 
-    private static IBrush Brush(string color)
+    private static SolidColorBrush Brush(string color)
     {
         return new SolidColorBrush(Color.Parse(color));
     }
