@@ -187,7 +187,7 @@
     <value>Contenu</value>
   </data>
   <data name="FieldContentTip" xml:space="preserve">
-    <value>Le texte affiché en jeu. Pour une valeur qui change, comme un minuteur, exposez le texte en champ et changez son Content depuis le code.</value>
+    <value>Le texte affiché en jeu. Pour une valeur qui change, comme un minuteur, exposez le texte en champ et changez son Content depuis le code. Les balises rich text de Unity fonctionnent : &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;...</value>
   </data>
   <data name="FieldName" xml:space="preserve">
     <value>Nom</value>

@@ -580,7 +580,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code..
+        ///   Looks up a localized string similar to The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code. Unity rich text tags work: &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;....
         /// </summary>
         internal static string FieldContentTip {
             get {
