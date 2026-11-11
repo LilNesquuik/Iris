@@ -9,7 +9,7 @@
     <Version>1.0.0</Version>
   </PropertyGroup>
 
-  <!-- NuGet package: Iris.dll only. DisplayKit comes with the game, in Assembly-CSharp. -->
+  <!-- NuGet package: Iris.dll only. DisplayKit comes with the game, in Northwood.SCPSL. -->
   <PropertyGroup>
     <PackageId>IrisUI</PackageId>
     <Authors>LilNesquuik</Authors>
@@ -20,13 +20,10 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
+  <!-- DisplayKit lives in Northwood.SCPSL. Its styles expose UI Toolkit types, built against netstandard 2.1. -->
   <ItemGroup>
-    <PackageReference Include="Northwood.LabAPI" Version="1.1.7" />
-  </ItemGroup>
-
-  <!-- DisplayKit lives in Assembly-CSharp. Its styles expose UI Toolkit types, built against netstandard 2.1. -->
-  <ItemGroup>
-    <Reference Include="Assembly-CSharp" HintPath="$(SL_REFERENCES)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Northwood.SCPSL" HintPath="$(SL_REFERENCES)\Northwood.SCPSL.dll" Private="false" />
+    <Reference Include="LabApi" HintPath="$(SL_REFERENCES)\LabApi.dll" Private="false" />
     <Reference Include="CommandSystem.Core" HintPath="$(SL_REFERENCES)\CommandSystem.Core.dll" Private="false" />
     <Reference Include="Mirror" HintPath="$(SL_REFERENCES)\Mirror.dll" Private="false" />
     <Reference Include="mscorlib" HintPath="$(SL_REFERENCES)\mscorlib.dll" Private="false" />

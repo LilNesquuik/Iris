@@ -34,8 +34,8 @@ public sealed partial class ServerBrand : IrisElement
         logo.Size.Width = 64f;
         logo.Size.Height = 64f;
         logo.Background.Color = new Color(0.078f, 0.094f, 0.122f, 1f);
-        logo.Border.Radius = Length.Percent(50f);
         logo.Display.Overflow = Overflow.Hidden;
+        logo.Border.Radius = Length.Percent(50f);
 
         DisplayElement diamondOuter = logo.AddElement();
         diamondOuter.Position.Position = Position.Absolute;

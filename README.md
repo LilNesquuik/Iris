@@ -35,7 +35,7 @@ Visibility is re-evaluated automatically when a player joins, changes role or ch
 
 ## Quick start
 
-Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and `Assembly-CSharp`, which holds
+Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and `Northwood.SCPSL`, which holds
 DisplayKit, like for any plugin. On the server, put `Iris.dll` from a release (see
 [Releases](#releases)) in `LabAPI/plugins/global`. Iris loads with `LoadPriority.High`, so it is enabled before plugins with a lower priority.
 
@@ -134,9 +134,10 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin/Views/MyView.iris.json
   with Alt+Right/Left. `{ }` marks an element exposed as a field.
 - **Preview** (center): the view drawn over in-game screenshots (with or without the vanilla HUD), with the same flexbox rules as UI Toolkit. Click an
   element to select it, switch the resolution to check anchoring. **Code**, next to **Preview**, shows what is exported.
-- **Inspector** (right): every DisplayKit style of the selection, grouped by Layout, Placement, Size, Margin,
-  Padding, Appearance and Text; rarely needed ones (grow, shrink, min width, opacity, rotation, outline...) are folded under **More
-  options**. Select the Screen to name the generated class and its namespace. Hover a field for its explanation;
+- **Inspector** (right): every DisplayKit style the game sends to the client, grouped by Layout, Placement, Size,
+  Margin, Padding, Appearance, Border and Text; rarely needed ones (wrapping, grow, shrink, basis, min and max sizes,
+  opacity, visibility, shift, rotation, scale, pivot, side colors, spacings, text shadow...) are folded under **More
+  options**. Text styles set on a box or the Screen are inherited by the texts inside, as in UI Toolkit. Select the Screen to name the generated class and its namespace. Hover a field for its explanation;
   invalid values are outlined in red and explained in the status bar.
 - Mouse: in the preview, drag an element to move it (a layout child changes place among its siblings, an absolute
   one moves freely), drag the handles to resize, Esc cancels. Edges and centers stick to the parent, the screen and the other
@@ -209,9 +210,10 @@ dotnet run --project tools/Iris.Editor -- --export src/MyPlugin/Views/MyView.iri
 | `Build(canvas)` | Required. Fills the canvas once, before it is sent to anyone. |
 | `OnUpdate()` | Called every frame, visible or not. May add or remove elements. |
 | `OnDestroyed()` | Called before the canvas is destroyed. |
+| `OnViewerReady(viewer)` | Called when a viewer's client has built the canvas, right before it is shown to them. Set again the state changed at runtime. |
 | `IsVisibleTo(viewer)` | Per-viewer filter. Must stay cheap. |
 | `IsVisibleWhileSpectating` | Keep showing the element to its owner while they spectate. |
-| `SortOrder` | Canvas sort order, read once on creation. |
+| `SortOrder` | Canvas sort order, read once on creation. The current game client ignores it. |
 | `Show()` / `Hide()` / `SetVisible(bool)` | Global visibility switch. |
 | `Refresh()` | Re-evaluates visibility for every potential viewer. |
 | `Owner`, `Canvas`, `IsVisible`, `IsDestroyed` | State. |
@@ -228,6 +230,17 @@ An element instance belongs to one collection. Once destroyed, create a new inst
 Exceptions thrown by `OnUpdate`, `OnDestroyed`, `IsVisibleTo` and default factories are logged and isolated: they never
 break other elements or the event that triggered them. An exception in `Build` destroys the canvas and propagates to
 the caller of `Add`.
+
+## DisplayKit limits
+
+What the game's DisplayKit does, and how Iris and its views deal with it:
+
+- A canvas is sent to a viewer as it is when they are spawned. Changes made while their client builds it never reach
+  them: `OnViewerReady` is the place to set them again (see `DayCycle`).
+- Elements added once the canvas is spawned are not sent: add every child in `Build`, hide the optional ones.
+- Setting a text to `""` after the canvas is spawned breaks the update message. Use `null` for an empty text.
+- `SortOrder` is sent but not applied by the client.
+- `Text.OutlineWidth` is never sent, so the editor offers `Text.TextShadow` instead.
 
 ## Performance
 
@@ -252,7 +265,7 @@ dotnet build Iris.slnx -c Release
 The game assemblies are read from `SL_REFERENCES`, else `EXILED_REFERENCES`, else the dedicated server installed by
 Steam (`Directory.Build.props`). The SDK is pinned to .NET 10 by `global.json`.
 
-DisplayKit comes with the game, in `Assembly-CSharp`.
+DisplayKit comes with the game, in `Northwood.SCPSL`.
 
 ## Releases
 

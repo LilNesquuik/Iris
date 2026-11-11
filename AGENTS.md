@@ -1,7 +1,7 @@
 # Iris
 
 Lightweight UI framework for SCP:SL LabAPI plugins, built on DisplayKit, which ships with the game in
-`Assembly-CSharp`.
+`Northwood.SCPSL`.
 
 - `src/Iris`: the framework (`IrisElement`, `IrisCollection`). net48.
 - `src/Iris.Example`: sample plugin, views in `Views/`.

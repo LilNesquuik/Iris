@@ -1,3 +1,4 @@
+using DisplayKit.Elements;
 using LabApi.Features.Wrappers;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -60,7 +61,9 @@ public sealed partial class DayCycle
         _bannerStart = Time.time;
         _holdSeconds = holdSeconds;
         _bannerDay.Content = "DAY " + day;
-        _bannerSubtitle.Content = subtitle;
+
+        // DisplayKit breaks the update message of an empty string: null shows an empty text.
+        _bannerSubtitle.Content = subtitle.Length == 0 ? null : subtitle;
         _banner.Display.Display = DisplayStyle.Flex;
         SetOpacity(0f);
     }
@@ -77,6 +80,23 @@ public sealed partial class DayCycle
         SetOpacity(0f);
         SetDay(_announcedDay);
         _announcedDay = 0;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnViewerReady(Player viewer)
+    {
+        // Sent again for the viewer whose client was building the canvas when they changed.
+        Resend(_header);
+        Resend(_bannerDay);
+        Resend(_bannerSubtitle);
+        _banner.Display.Display = _banner.Display.Display;
+        _banner.Display.Opacity = _banner.Display.Opacity;
+    }
+
+    // Empty texts are sent as null, see Announce.
+    private static void Resend(DisplayText text)
+    {
+        text.Content = text.Content is { Length: > 0 } content ? content : null;
     }
 
     /// <inheritdoc/>
