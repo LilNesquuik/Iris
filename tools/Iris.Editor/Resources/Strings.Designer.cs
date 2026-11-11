@@ -706,6 +706,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Recent projects.
+        /// </summary>
+        internal static string HeadingRecentProjects {
+            get {
+                return ResourceManager.GetString("HeadingRecentProjects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Where children sit across the direction. Stretch (default) makes them as wide as a column, or as tall as a row. The others keep their own size..
         /// </summary>
         internal static string HintAlignAlignItems {
@@ -2021,6 +2030,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Clear recent projects.
+        /// </summary>
+        internal static string ToolClearRecent {
+            get {
+                return ResourceManager.GetString("ToolClearRecent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Convert to %.
         /// </summary>
         internal static string ToolConvertToPercent {
@@ -2120,6 +2138,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open recent.
+        /// </summary>
+        internal static string ToolOpenRecent {
+            get {
+                return ResourceManager.GetString("ToolOpenRecent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Out of box.
         /// </summary>
         internal static string ToolOutOfBox {
@@ -2134,6 +2161,15 @@ namespace Iris.Editor {
         internal static string ToolRedo {
             get {
                 return ResourceManager.GetString("ToolRedo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from the list.
+        /// </summary>
+        internal static string ToolRemoveRecent {
+            get {
+                return ResourceManager.GetString("ToolRemoveRecent", resourceCulture);
             }
         }
         

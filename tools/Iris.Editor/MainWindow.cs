@@ -149,6 +149,7 @@ internal sealed partial class MainWindow : Window
         Place(layout, left, 1, 0);
         Place(layout, center, 1, 1);
         Place(layout, right, 1, 2);
+        Place(layout, BuildWelcome(), 1, 0, 3);
         Place(layout, new Border { Padding = new Thickness(14, 5), Background = PanelBrush, BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 1, 0, 0), Child = status }, 2, 0, 3);
 
         _tutorialSteps =
@@ -166,6 +167,8 @@ internal sealed partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
         _surface.LayoutUpdated += (_, _) => UpdateSelectionOverlay();
 
+        RefreshRecent();
+
         if (path != null && Directory.Exists(path))
         {
             Reset(new ViewDocument(), null);
@@ -178,6 +181,7 @@ internal sealed partial class MainWindow : Window
         else
         {
             Reset(new ViewDocument(), null);
+            _welcome.IsVisible = L.RecentProjects.Count > 0;
         }
     }
 
@@ -197,6 +201,7 @@ internal sealed partial class MainWindow : Window
             _redo.Push(step);
 
         _tutorialStep = previous._tutorialStep;
+        _welcome.IsVisible = previous._welcome.IsVisible;
         Position = previous.Position;
         Width = previous.Width;
         Height = previous.Height;
@@ -244,6 +249,7 @@ internal sealed partial class MainWindow : Window
                     MenuEntry(Strings.ToolNew, "Ctrl+N", () => _ = NewAsync()),
                     MenuEntry(Strings.ToolOpen, "Ctrl+O", () => _ = OpenAsync()),
                     MenuEntry(Strings.ToolOpenProject, "Ctrl+Shift+O", () => _ = OpenProjectAsync()),
+                    _recentMenu,
                     MenuEntry(Strings.DialogSave, "Ctrl+S", () => _ = SaveAsync()),
                     new Separator(),
                     MenuEntry(Strings.ToolExportAll, "Ctrl+Shift+E", () => _ = ExportAllAsync()),
@@ -1282,6 +1288,7 @@ internal sealed partial class MainWindow : Window
         }
 
         _project = project;
+        Remember(project);
         List<string> views = RefreshProjectViews();
 
         if (views.Count > 0)
@@ -1356,6 +1363,10 @@ internal sealed partial class MainWindow : Window
         {
             ViewDocument document = ViewDocument.Load(path);
             _project = IrisProject.Find(Path.GetDirectoryName(Path.GetFullPath(path))!) ?? _project;
+
+            if (_project != null)
+                Remember(_project);
+
             Reset(document, path);
             Status(L.F(Strings.StatusOpened, path));
         }
@@ -1370,6 +1381,7 @@ internal sealed partial class MainWindow : Window
     {
         _document = document;
         _path = path;
+        _welcome.IsVisible = false;
         _selected = document.Root;
         _dirty = false;
         _lastChangeKey = null;
