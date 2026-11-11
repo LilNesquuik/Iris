@@ -1,29 +1,32 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace Iris.Editor;
 
 /// <summary>
-/// Preview of one node. Lays its children out like UI Toolkit (single-line flexbox, absolute placement) and paints
-/// its background and border, so the preview matches the game closely without running it.
+/// Preview of one node. Lays its children out like UI Toolkit (flexbox with optional wrapping, absolute placement)
+/// and paints its background and border, so the preview matches the game closely without running it.
 /// </summary>
 internal sealed class NodeView : Control
 {
-    private readonly TextBlock? _text;
+    private readonly NodeView? _parent;
+    private readonly Control? _text;
     private readonly List<NodeView> _children = [];
 
-    public NodeView(ViewNode node)
+    // Visibility is inherited, like in UI Toolkit: a child can set Visible again.
+    private readonly bool _hidden;
+
+    public NodeView(ViewNode node, NodeView? parent = null)
     {
         Node = node;
+        _parent = parent;
+        _hidden = Style("Display.Visibility") is string visibility ? visibility == "Hidden" : parent?._hidden ?? false;
 
         Opacity = Number("Display.Opacity") is float opacity ? Math.Clamp(opacity, 0, 1) : 1;
         ClipToBounds = Style("Display.Overflow") == "Hidden";
-
-        // Around the center, like UI Toolkit's default transform origin; the layout ignores it.
-        if (Number("Transform.Rotate") is float angle && angle != 0)
-            RenderTransform = new RotateTransform(angle);
 
         if (node.Kind == NodeKind.Text)
         {
@@ -34,7 +37,7 @@ internal sealed class NodeView : Control
 
         foreach (ViewNode child in node.Children)
         {
-            NodeView view = new(child);
+            NodeView view = new(child, this);
             _children.Add(view);
             VisualChildren.Add(view);
             LogicalChildren.Add(view);
@@ -57,6 +60,17 @@ internal sealed class NodeView : Control
     /// </summary>
     public double? ParentWidth { get; set; }
 
+    /// <summary>
+    /// Box percent sizes and their limits refer to: the parent's content box, free or not. Set by the parent before
+    /// measuring.
+    /// </summary>
+    public Size? SizeBasis { get; set; }
+
+    /// <summary>
+    /// Margins resolved against <see cref="ParentWidth"/>.
+    /// </summary>
+    public Thickness ResolvedMargin => MarginOf(ParentWidth ?? 0);
+
     public IReadOnlyList<NodeView> ChildViews => _children;
 
     public bool IsAbsolute => Style("Position.Position") == "Absolute";
@@ -66,14 +80,17 @@ internal sealed class NodeView : Control
     /// <summary>
     /// Inside the border, in local coordinates: where absolute children are pinned.
     /// </summary>
-    public Rect PaddingRect => new Rect(Bounds.Size).Deflate(BorderWidth);
+    public Rect PaddingRect => Deflate(new Rect(Bounds.Size), BorderThickness);
 
     /// <summary>
     /// Inside the border and padding, in local coordinates: where flow children are laid out.
     /// </summary>
-    public Rect ContentRect => new Rect(Bounds.Size).Deflate(Inset(ParentWidth ?? Bounds.Width));
+    public Rect ContentRect => Deflate(new Rect(Bounds.Size), Inset(ParentWidth ?? Bounds.Width));
 
-    private double BorderWidth => Math.Max(0, Number("Border.Width") ?? 0);
+    private bool Wraps => Style("Flex.Wrap") is "Wrap" or "WrapReverse";
+
+    // A side set on its own wins over Border.Width, like in the generated code where it is written after.
+    private Thickness BorderThickness => new(Side("Left"), Side("Top"), Side("Right"), Side("Bottom"));
 
     public NodeView? Find(ViewNode node)
     {
@@ -89,8 +106,29 @@ internal sealed class NodeView : Control
         return null;
     }
 
+    /// <summary>
+    /// <paramref name="width"/> kept within the min and max width.
+    /// </summary>
+    public double ClampWidth(double width)
+    {
+        return Clamp(width, "Size.MinWidth", "Size.MaxWidth", SizeBasis?.Width);
+    }
+
+    /// <summary>
+    /// <paramref name="height"/> kept within the min and max height.
+    /// </summary>
+    public double ClampHeight(double height)
+    {
+        return Clamp(height, "Size.MinHeight", "Size.MaxHeight", SizeBasis?.Height);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
+        // Children resolve their percents against the size this element really gets, max and min sizes included.
+        availableSize = new Size(
+            ClampWidth(Math.Min(availableSize.Width, FixedWidth ?? double.PositiveInfinity)),
+            ClampHeight(Math.Min(availableSize.Height, FixedHeight ?? double.PositiveInfinity)));
+
         Thickness inset = Inset(ParentWidth ?? availableSize.Width);
         Size inner = new(
             Math.Max(0, availableSize.Width - inset.Left - inset.Right),
@@ -104,21 +142,23 @@ internal sealed class NodeView : Control
         }
         else
         {
-            double border = 2 * BorderWidth;
-            content = MeasureChildren(inner, new Size(Math.Max(0, availableSize.Width - border), Math.Max(0, availableSize.Height - border)));
+            Thickness border = BorderThickness;
+            content = MeasureChildren(inner, new Size(
+                Math.Max(0, availableSize.Width - border.Left - border.Right),
+                Math.Max(0, availableSize.Height - border.Top - border.Bottom)));
         }
 
-        double width = FixedWidth ?? content.Width + inset.Left + inset.Right;
-        if (Length("Size.MinWidth", ParentWidth ?? availableSize.Width) is double minWidth)
-            width = Math.Max(width, minWidth);
-
-        return new Size(width, FixedHeight ?? content.Height + inset.Top + inset.Bottom);
+        return new Size(
+            ClampWidth(FixedWidth ?? content.Width + inset.Left + inset.Right),
+            ClampHeight(FixedHeight ?? content.Height + inset.Top + inset.Bottom));
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        Rect paddingBox = new Rect(finalSize).Deflate(BorderWidth);
-        Rect inner = new Rect(finalSize).Deflate(Inset(ParentWidth ?? finalSize.Width));
+        UpdateTransform(finalSize);
+
+        Rect paddingBox = Deflate(new Rect(finalSize), BorderThickness);
+        Rect inner = Deflate(new Rect(finalSize), Inset(ParentWidth ?? finalSize.Width));
 
         if (_text != null)
         {
@@ -145,14 +185,38 @@ internal sealed class NodeView : Control
 
         // Transparent fill: the whole box stays clickable.
         context.DrawRectangle(Brushes.Transparent, null, bounds);
-        double radius = Math.Min(Length("Border.Radius", Math.Min(bounds.Width, bounds.Height)) ?? 0, Math.Min(bounds.Width, bounds.Height) / 2);
+
+        if (_hidden)
+            return;
+
+        CornerRadius radii = Radii(bounds.Size);
+        Geometry outer = Rounded(bounds, radii);
 
         if (ColorOf("Background.Color") is Color fill)
-            context.DrawRectangle(new SolidColorBrush(fill), null, bounds, radius, radius);
+            context.DrawGeometry(new SolidColorBrush(fill), null, outer);
 
-        double border = BorderWidth;
-        if (border > 0 && ColorOf("Border.Color") is Color stroke)
-            context.DrawRectangle(null, new Pen(new SolidColorBrush(stroke), border), bounds.Deflate(border / 2), radius, radius);
+        Thickness border = BorderThickness;
+        if (border == default)
+            return;
+
+        Rect inside = Deflate(bounds, border);
+        CornerRadius insideRadii = new(
+            Math.Max(0, radii.TopLeft - Math.Max(border.Left, border.Top)),
+            Math.Max(0, radii.TopRight - Math.Max(border.Right, border.Top)),
+            Math.Max(0, radii.BottomRight - Math.Max(border.Right, border.Bottom)),
+            Math.Max(0, radii.BottomLeft - Math.Max(border.Left, border.Bottom)));
+
+        // Each side is the border ring cut by its wedge, so sides of different colors meet on the corner diagonals like
+        // in UI Toolkit.
+        Geometry ring = new CombinedGeometry(GeometryCombineMode.Exclude, outer, Rounded(inside, insideRadii));
+        (double l, double t, double r, double b) = (border.Left, border.Top, border.Right, border.Bottom);
+        double w = bounds.Width;
+        double h = bounds.Height;
+
+        DrawSide(context, ring, "Top", t, Wedge(bounds.TopLeft, new Vector(l, t), bounds.TopRight, new Vector(-r, t), t, h, l + r, w));
+        DrawSide(context, ring, "Bottom", b, Wedge(bounds.BottomRight, new Vector(-r, -b), bounds.BottomLeft, new Vector(l, -b), b, h, l + r, w));
+        DrawSide(context, ring, "Left", l, Wedge(bounds.BottomLeft, new Vector(l, -b), bounds.TopLeft, new Vector(l, t), l, w, t + b, h));
+        DrawSide(context, ring, "Right", r, Wedge(bounds.TopRight, new Vector(-r, t), bounds.BottomRight, new Vector(-r, -b), r, w, t + b, h));
     }
 
     // --- Layout ---
@@ -160,14 +224,16 @@ internal sealed class NodeView : Control
     // Absolute children are placed in the padding box, flow children in the inner (content) box.
     private Size MeasureChildren(Size inner, Size box)
     {
-        bool row = Style("Flex.Direction") == "Row";
-        double main = 0;
-        double cross = 0;
+        bool row = IsRow;
+        double innerMain = row ? inner.Width : inner.Height;
+        List<double> mains = [];
+        List<double> crosses = [];
 
         foreach (NodeView child in _children)
         {
-            Thickness margin = child.MarginOf(inner.Width);
             child.ParentWidth = child.IsAbsolute ? box.Width : inner.Width;
+            child.SizeBasis = inner;
+            Thickness margin = child.ResolvedMargin;
             child.FixedWidth = child.Length("Size.Width", inner.Width);
             child.FixedHeight = child.Length("Size.Height", inner.Height);
 
@@ -188,42 +254,131 @@ internal sealed class NodeView : Control
                 continue;
             }
 
+            // The base size along the main axis, instead of the width or height.
+            if (child.Length("Flex.Basis", innerMain) is double basis)
+            {
+                if (row)
+                    child.FixedWidth = basis;
+                else
+                    child.FixedHeight = basis;
+            }
+
             Size limit = row
                 ? new Size(child.FixedWidth ?? double.PositiveInfinity, child.FixedHeight ?? Math.Max(0, inner.Height - margin.Top - margin.Bottom))
                 : new Size(child.FixedWidth ?? Math.Max(0, inner.Width - margin.Left - margin.Right), child.FixedHeight ?? double.PositiveInfinity);
 
             child.Measure(limit);
-            Size desired = child.DesiredSize;
+            (double outerMain, double outerCross) = Outer(child, row);
+            mains.Add(outerMain);
+            crosses.Add(outerCross);
+        }
 
-            if (row)
-            {
-                main += desired.Width + margin.Left + margin.Right;
-                cross = Math.Max(cross, desired.Height + margin.Top + margin.Bottom);
-            }
-            else
-            {
-                main += desired.Height + margin.Top + margin.Bottom;
-                cross = Math.Max(cross, desired.Width + margin.Left + margin.Right);
-            }
+        double main = 0;
+        double cross = 0;
+
+        foreach (List<int> line in Lines(mains, innerMain))
+        {
+            main = Math.Max(main, line.Sum(i => mains[i]));
+            cross += line.Count == 0 ? 0 : line.Max(i => crosses[i]);
         }
 
         return row ? new Size(main, cross) : new Size(cross, main);
     }
 
+    // Children of each line, by index. One line unless wrapping is on and the main size is known.
+    private List<List<int>> Lines(IReadOnlyList<double> mains, double innerMain)
+    {
+        List<List<int>> lines = [[]];
+        if (!Wraps || !double.IsFinite(innerMain))
+        {
+            lines[0].AddRange(Enumerable.Range(0, mains.Count));
+            return lines;
+        }
+
+        double used = 0;
+
+        for (int i = 0; i < mains.Count; i++)
+        {
+            if (lines[^1].Count > 0 && used + mains[i] > innerMain)
+            {
+                lines.Add([]);
+                used = 0;
+            }
+
+            lines[^1].Add(i);
+            used += mains[i];
+        }
+
+        return lines;
+    }
+
     private void ArrangeFlow(Rect inner)
     {
-        bool row = Style("Flex.Direction") == "Row";
+        bool row = IsRow;
         List<NodeView> flow = [.. _children.Where(child => !child.IsAbsolute)];
-        double[] sizes = new double[flow.Count];
         double innerMain = row ? inner.Width : inner.Height;
         double innerCross = row ? inner.Height : inner.Width;
+        double crossStart = row ? inner.Y : inner.X;
+
+        if (!Wraps)
+        {
+            ArrangeLine(flow, inner, crossStart, innerCross);
+            return;
+        }
+
+        // A wrapping container stacks its lines along the cross axis, each as tall as its tallest child.
+        (double Main, double Cross)[] outer = [.. flow.Select(child => Outer(child, row))];
+        List<List<int>> indices = Lines([.. outer.Select(o => o.Main)], innerMain);
+        List<List<NodeView>> lines = [.. indices.Select(line => line.Select(i => flow[i]).ToList())];
+        double[] crossSizes = [.. indices.Select(line => line.Count == 0 ? 0 : line.Max(i => outer[i].Cross))];
+
+        double free = innerCross - crossSizes.Sum();
+        double offset = 0;
+        double extra = 0;
+
+        if (free > 0)
+        {
+            switch (Style("Align.AlignContent"))
+            {
+                case "Center":
+                    offset = free / 2;
+                    break;
+                case "FlexEnd":
+                    offset = free;
+                    break;
+                case "Stretch":
+                    extra = free / lines.Count;
+                    break;
+            }
+        }
+
+        bool reverse = Style("Flex.Wrap") == "WrapReverse";
+        double cursor = crossStart + offset;
+
+        for (int i = 0; i < lines.Count; i++)
+        {
+            double size = crossSizes[i] + extra;
+
+            // Reversed lines start from the cross end: the layout is mirrored inside the container.
+            double position = reverse ? 2 * crossStart + innerCross - cursor - size : cursor;
+            ArrangeLine(lines[i], inner, position, size);
+            cursor += size;
+        }
+    }
+
+    // Lays one line out along the main axis, its children placed in [crossOrigin, crossOrigin + crossExtent].
+    private void ArrangeLine(List<NodeView> flow, Rect inner, double crossOrigin, double crossExtent)
+    {
+        bool row = IsRow;
+        double[] sizes = new double[flow.Count];
+        double innerMain = row ? inner.Width : inner.Height;
         double used = 0;
         double grow = 0;
         double shrink = 0;
 
         for (int i = 0; i < flow.Count; i++)
         {
-            Thickness margin = flow[i].MarginOf(inner.Width);
+            Thickness margin = flow[i].ResolvedMargin;
             sizes[i] = row ? flow[i].DesiredSize.Width : flow[i].DesiredSize.Height;
             used += sizes[i] + (row ? margin.Left + margin.Right : margin.Top + margin.Bottom);
             grow += Math.Max(0, flow[i].Number("Flex.Grow") ?? 0);
@@ -236,17 +391,23 @@ internal sealed class NodeView : Control
         {
             for (int i = 0; i < flow.Count; i++)
                 sizes[i] += free * Math.Max(0, flow[i].Number("Flex.Grow") ?? 0) / grow;
-
-            free = 0;
         }
         else if (free < 0 && shrink > 0)
         {
             for (int i = 0; i < flow.Count; i++)
                 sizes[i] = Math.Max(0, sizes[i] + free * Math.Max(0, flow[i].Number("Flex.Shrink") ?? 1) * sizes[i] / shrink);
-
-            free = 0;
         }
 
+        // Min and max sizes win over grow and shrink; what they leave goes to the justification.
+        used = 0;
+        for (int i = 0; i < flow.Count; i++)
+        {
+            Thickness margin = flow[i].ResolvedMargin;
+            sizes[i] = row ? flow[i].ClampWidth(sizes[i]) : flow[i].ClampHeight(sizes[i]);
+            used += sizes[i] + (row ? margin.Left + margin.Right : margin.Top + margin.Bottom);
+        }
+
+        free = innerMain - used;
         double offset = 0;
         double between = 0;
 
@@ -276,20 +437,21 @@ internal sealed class NodeView : Control
         for (int i = 0; i < flow.Count; i++)
         {
             NodeView child = flow[i];
-            Thickness margin = child.MarginOf(inner.Width);
+            Thickness margin = child.ResolvedMargin;
             double crossStart = row ? margin.Top : margin.Left;
             double crossEnd = row ? margin.Bottom : margin.Right;
             string align = child.Style("Align.AlignSelf") is string self && self != "Auto" ? self : alignItems;
             bool crossFixed = (row ? child.FixedHeight : child.FixedWidth) != null;
 
             double crossSize = align == "Stretch" && !crossFixed
-                ? Math.Max(0, innerCross - crossStart - crossEnd)
+                ? Math.Max(0, crossExtent - crossStart - crossEnd)
                 : row ? child.DesiredSize.Height : child.DesiredSize.Width;
+            crossSize = row ? child.ClampHeight(crossSize) : child.ClampWidth(crossSize);
 
-            double crossPosition = (row ? inner.Y : inner.X) + align switch
+            double crossPosition = crossOrigin + align switch
             {
-                "Center" => (innerCross - crossSize - crossStart - crossEnd) / 2 + crossStart,
-                "FlexEnd" => innerCross - crossSize - crossEnd,
+                "Center" => (crossExtent - crossSize - crossStart - crossEnd) / 2 + crossStart,
+                "FlexEnd" => crossExtent - crossSize - crossEnd,
                 _ => crossStart,
             };
 
@@ -301,9 +463,18 @@ internal sealed class NodeView : Control
         }
     }
 
+    // Desired size plus margins, along the main axis then across it.
+    private static (double Main, double Cross) Outer(NodeView child, bool row)
+    {
+        Thickness margin = child.ResolvedMargin;
+        double width = child.DesiredSize.Width + margin.Left + margin.Right;
+        double height = child.DesiredSize.Height + margin.Top + margin.Bottom;
+        return row ? (width, height) : (height, width);
+    }
+
     private static void ArrangeAbsolute(NodeView child, Rect box, Rect inner)
     {
-        Thickness margin = child.MarginOf(box.Width);
+        Thickness margin = child.ResolvedMargin;
         double? left = child.Length("Position.Left", box.Width);
         double? right = child.Length("Position.Right", box.Width);
         double? top = child.Length("Position.Top", box.Height);
@@ -330,15 +501,40 @@ internal sealed class NodeView : Control
         _text.Arrange(new Rect(inner.X, inner.Y + y, inner.Width, height));
     }
 
+    // Scale, then rotation, then translation, around the transform origin, like UI Toolkit. Percents of the
+    // translation and the origin refer to the element's own size.
+    private void UpdateTransform(Size size)
+    {
+        double angle = Number("Transform.Rotate") ?? 0;
+        float scaleX = 1;
+        float scaleY = 1;
+        if (Style("Transform.Scale") is string scale && StyleCatalog.TryParseNumberPair(scale, out float x, out float y))
+            (scaleX, scaleY) = (x, y);
+
+        (double translateX, double translateY) = Pair("Transform.Translate", size) ?? (0, 0);
+        (double originX, double originY) = Pair("Transform.TransformOrigin", size) ?? (size.Width / 2, size.Height / 2);
+
+        Matrix matrix = Matrix.CreateScale(scaleX, scaleY) * Matrix.CreateRotation(angle * Math.PI / 180) * Matrix.CreateTranslation(translateX, translateY);
+
+        if (matrix.IsIdentity)
+            RenderTransform = null;
+        else if (RenderTransform is not MatrixTransform current || current.Matrix != matrix)
+            RenderTransform = new MatrixTransform(matrix);
+
+        RelativePoint origin = new(originX, originY, RelativeUnit.Absolute);
+        if (RenderTransformOrigin != origin)
+            RenderTransformOrigin = origin;
+    }
+
     // Border plus padding.
     private Thickness Inset(double width)
     {
-        double border = BorderWidth;
+        Thickness border = BorderThickness;
         return new Thickness(
-            border + (Length("Spacing.PaddingLeft", width) ?? 0),
-            border + (Length("Spacing.PaddingTop", width) ?? 0),
-            border + (Length("Spacing.PaddingRight", width) ?? 0),
-            border + (Length("Spacing.PaddingBottom", width) ?? 0));
+            border.Left + (Length("Spacing.PaddingLeft", width) ?? 0),
+            border.Top + (Length("Spacing.PaddingTop", width) ?? 0),
+            border.Right + (Length("Spacing.PaddingRight", width) ?? 0),
+            border.Bottom + (Length("Spacing.PaddingBottom", width) ?? 0));
     }
 
     // Percent margins resolve against the parent's width, like UI Toolkit.
@@ -351,18 +547,134 @@ internal sealed class NodeView : Control
             Length("Spacing.MarginBottom", parentWidth) ?? 0);
     }
 
-    private TextBlock CreateText()
+    private static Rect Deflate(Rect rect, Thickness thickness)
+    {
+        return new Rect(
+            rect.X + thickness.Left,
+            rect.Y + thickness.Top,
+            Math.Max(0, rect.Width - thickness.Left - thickness.Right),
+            Math.Max(0, rect.Height - thickness.Top - thickness.Bottom));
+    }
+
+    // --- Painting ---
+
+    private double Side(string side)
+    {
+        return Math.Max(0, Number($"Border.{side}Width") ?? Number("Border.Width") ?? 0);
+    }
+
+    // Each corner on its own or Border.Radius, at most half the shorter side. Percents refer to the shorter side.
+    private CornerRadius Radii(Size size)
+    {
+        double basis = Math.Min(size.Width, size.Height);
+
+        double Corner(string corner)
+        {
+            double radius = Length($"Border.{corner}Radius", basis) ?? Length("Border.Radius", basis) ?? 0;
+            return Math.Clamp(radius, 0, basis / 2);
+        }
+
+        return new CornerRadius(Corner("TopLeft"), Corner("TopRight"), Corner("BottomRight"), Corner("BottomLeft"));
+    }
+
+    // The area of one side: from its two outer corners along the corner diagonals (outer corner towards the inner
+    // corner, extended past it so a large rounded corner stays covered), until the diagonals meet or reach the middle.
+    // width is the side's own width, depth the box size across it; sum and length are the two neighbor widths and the
+    // side's length, which give where the diagonals meet.
+    private static Point[] Wedge(Point a, Vector towardsA, Point b, Vector towardsB, double width, double depth, double sum, double length)
+    {
+        if (width <= 0)
+            return [];
+
+        double meet = sum > 0 ? width * length / sum : double.PositiveInfinity;
+        double scale = Math.Min(depth / 2, meet) / width;
+        return [a, b, b + towardsB * scale, a + towardsA * scale];
+    }
+
+    private void DrawSide(DrawingContext context, Geometry ring, string side, double width, Point[] wedge)
+    {
+        if (width <= 0 || (ColorOf($"Border.{side}Color") ?? ColorOf("Border.Color")) is not Color color)
+            return;
+
+        Geometry part = new CombinedGeometry(GeometryCombineMode.Intersect, ring, new PolylineGeometry(wedge, true));
+        context.DrawGeometry(new SolidColorBrush(color), null, part);
+    }
+
+    private static StreamGeometry Rounded(Rect rect, CornerRadius radii)
+    {
+        double limit = Math.Min(rect.Width, rect.Height) / 2;
+        double topLeft = Math.Min(radii.TopLeft, limit);
+        double topRight = Math.Min(radii.TopRight, limit);
+        double bottomRight = Math.Min(radii.BottomRight, limit);
+        double bottomLeft = Math.Min(radii.BottomLeft, limit);
+
+        StreamGeometry geometry = new();
+        using StreamGeometryContext path = geometry.Open();
+        path.BeginFigure(new Point(rect.Left + topLeft, rect.Top), true);
+        path.LineTo(new Point(rect.Right - topRight, rect.Top));
+        Arc(path, new Point(rect.Right, rect.Top + topRight), topRight);
+        path.LineTo(new Point(rect.Right, rect.Bottom - bottomRight));
+        Arc(path, new Point(rect.Right - bottomRight, rect.Bottom), bottomRight);
+        path.LineTo(new Point(rect.Left + bottomLeft, rect.Bottom));
+        Arc(path, new Point(rect.Left, rect.Bottom - bottomLeft), bottomLeft);
+        path.LineTo(new Point(rect.Left, rect.Top + topLeft));
+        Arc(path, new Point(rect.Left + topLeft, rect.Top), topLeft);
+        path.EndFigure(true);
+        return geometry;
+    }
+
+    private static void Arc(StreamGeometryContext path, Point end, double radius)
+    {
+        if (radius > 0)
+            path.ArcTo(end, new Size(radius, radius), 0, false, SweepDirection.Clockwise);
+    }
+
+    // --- Text ---
+
+    private Control CreateText()
+    {
+        string content = Node.Text ?? "";
+        double paragraphSpacing = Math.Max(0, Length("Text.ParagraphSpacing", 0) ?? 0);
+
+        // Paragraphs stacked with the spacing between them, as UI Toolkit adds it after each line break.
+        Control text = TextBlockOf(content);
+        if (paragraphSpacing > 0 && content.Contains('\n'))
+        {
+            StackPanel paragraphs = new() { Spacing = paragraphSpacing };
+            paragraphs.Children.AddRange(content.Split('\n').Select(TextBlockOf));
+            text = paragraphs;
+        }
+
+        if (Style("Text.TextShadow") is string raw && StyleCatalog.TryParseShadow(raw, out ShadowValue shadow))
+        {
+            text.Effect = new DropShadowEffect
+            {
+                OffsetX = shadow.X,
+                OffsetY = shadow.Y,
+                BlurRadius = shadow.Blur,
+                Color = shadow.Color,
+                Opacity = 1,
+            };
+        }
+
+        if (_hidden)
+            text.Opacity = 0;
+
+        return text;
+    }
+
+    private TextBlock TextBlockOf(string content)
     {
         string font = Style("Text.Font") ?? "Default";
         string anchor = Style("Text.Align") ?? "UpperLeft";
         string style = Style("Text.FontStyle") ?? "Normal";
+        bool noWrap = Style("Text.Wrap") == "NoWrap";
 
         TextBlock text = new()
         {
-            Text = Node.Text ?? "",
             FontSize = Length("Text.FontSize", 0) is double size && size > 0 ? size : 18,
             Foreground = new SolidColorBrush(ColorOf("Text.Color") ?? Colors.White),
-            TextWrapping = Style("Text.Wrap") == "NoWrap" ? TextWrapping.NoWrap : TextWrapping.Wrap,
+            TextWrapping = noWrap ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextAlignment = anchor.EndsWith("Center") ? TextAlignment.Center : anchor.EndsWith("Right") ? TextAlignment.Right : TextAlignment.Left,
             FontStyle = font.Contains("Italic") || style.Contains("Italic") ? FontStyle.Italic : FontStyle.Normal,
             LetterSpacing = Length("Text.LetterSpacing", 0) ?? 0,
@@ -371,19 +683,43 @@ internal sealed class NodeView : Control
                 : font.Contains("Light") ? FontWeight.Light
                 : font.Contains("Medium") ? FontWeight.Medium
                 : FontWeight.Normal,
+
+            // UI Toolkit only shows the ellipsis on a single line clipped by its element.
+            TextTrimming = Style("Text.Overflow") == "Ellipsis" && noWrap && ClipToBounds ? TextTrimming.CharacterEllipsis : TextTrimming.None,
         };
 
         if (font.Contains("Mono"))
             text.FontFamily = new FontFamily("Consolas, Courier New, monospace");
+
+        // Word spacing: a spacer after each space. Negative values are not previewed.
+        double wordSpacing = Length("Text.WordSpacing", 0) ?? 0;
+        if (wordSpacing <= 0)
+        {
+            text.Text = content;
+            return text;
+        }
+
+        string[] words = content.Split(' ');
+        for (int i = 0; i < words.Length; i++)
+        {
+            if (i > 0)
+            {
+                text.Inlines!.Add(new Run(" "));
+                text.Inlines.Add(new InlineUIContainer(new Border { Width = wordSpacing, Height = 1 }));
+            }
+
+            text.Inlines!.Add(new Run(words[i]));
+        }
 
         return text;
     }
 
     // --- Styles ---
 
+    // Text styles not set here come from the nearest ancestor that sets them, like in UI Toolkit.
     private string? Style(string member)
     {
-        return Node.Styles.GetValueOrDefault(member);
+        return Node.Styles.GetValueOrDefault(member) ?? (StyleCatalog.IsInherited(member) ? _parent?.Style(member) : null);
     }
 
     private float? Number(string member)
@@ -401,6 +737,26 @@ internal sealed class NodeView : Control
             return length.Value;
 
         return double.IsFinite(basis) ? basis * length.Value / 100 : null;
+    }
+
+    // Percents of x refer to the width, of y to the height.
+    private (double X, double Y)? Pair(string member, Size size)
+    {
+        if (Style(member) is not string raw || !StyleCatalog.TryParseLengthPair(raw, out LengthValue x, out LengthValue y))
+            return null;
+
+        return (x.IsPercent ? size.Width * x.Value / 100 : x.Value, y.IsPercent ? size.Height * y.Value / 100 : y.Value);
+    }
+
+    private double Clamp(double value, string min, string max, double? basis)
+    {
+        if (Length(max, basis ?? double.NaN) is double maximum)
+            value = Math.Min(value, maximum);
+
+        if (Length(min, basis ?? double.NaN) is double minimum)
+            value = Math.Max(value, minimum);
+
+        return value;
     }
 
     private Color? ColorOf(string member)

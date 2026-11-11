@@ -157,6 +157,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Clip.
+        /// </summary>
+        internal static string ChoiceClip {
+            get {
+                return ResourceManager.GetString("ChoiceClip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Column.
         /// </summary>
         internal static string ChoiceColumn {
@@ -171,6 +180,15 @@ namespace Iris.Editor {
         internal static string ChoiceDefault {
             get {
                 return ResourceManager.GetString("ChoiceDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ellipsis.
+        /// </summary>
+        internal static string ChoiceEllipsis {
+            get {
+                return ResourceManager.GetString("ChoiceEllipsis", resourceCulture);
             }
         }
         
@@ -373,6 +391,24 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Wrap.
+        /// </summary>
+        internal static string ChoiceWrap {
+            get {
+                return ResourceManager.GetString("ChoiceWrap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrap Reverse.
+        /// </summary>
+        internal static string ChoiceWrapReverse {
+            get {
+                return ResourceManager.GetString("ChoiceWrapReverse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A container. It stacks its children with Layout, and draws a background and a border with Appearance..
         /// </summary>
         internal static string DescriptionBox {
@@ -526,11 +562,38 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Use one or two lengths, x then y: pixels (24) or percent (50%), such as 10 50%..
+        /// </summary>
+        internal static string ExpectedLengthPair {
+            get {
+                return ResourceManager.GetString("ExpectedLengthPair", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Use a number, such as 1 or 0.5..
         /// </summary>
         internal static string ExpectedNumber {
             get {
                 return ResourceManager.GetString("ExpectedNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use one or two numbers, x then y, such as 1.2 or 1.2 0.8..
+        /// </summary>
+        internal static string ExpectedNumberPair {
+            get {
+                return ResourceManager.GetString("ExpectedNumberPair", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use x offset, y offset, an optional blur, then a color, such as 2 2 4 #80000000..
+        /// </summary>
+        internal static string ExpectedShadow {
+            get {
+                return ResourceManager.GetString("ExpectedShadow", resourceCulture);
             }
         }
         
@@ -688,6 +751,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only with Wrap lines: where the lines sit along the cross axis when there is room left. Stretch shares that room between them..
+        /// </summary>
+        internal static string HintAlignAlignContent {
+            get {
+                return ResourceManager.GetString("HintAlignAlignContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Where children sit across the direction. Stretch (default) makes them as wide as a column, or as tall as a row. The others keep their own size..
         /// </summary>
         internal static string HintAlignAlignItems {
@@ -733,11 +805,38 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Rounding of this corner only. Pixels, or percent of the shorter side. Wins over Corner radius..
+        /// </summary>
+        internal static string HintBorderCorner {
+            get {
+                return ResourceManager.GetString("HintBorderCorner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Rounds the corners. Pixels, or 50% for a circle or a pill..
         /// </summary>
         internal static string HintBorderRadius {
             get {
                 return ResourceManager.GetString("HintBorderRadius", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Border thickness of this side only, in pixels. Wins over Border width..
+        /// </summary>
+        internal static string HintBorderSide {
+            get {
+                return ResourceManager.GetString("HintBorderSide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Border color of this side only. Wins over Border color..
+        /// </summary>
+        internal static string HintBorderSideColor {
+            get {
+                return ResourceManager.GetString("HintBorderSideColor", resourceCulture);
             }
         }
         
@@ -769,6 +868,24 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hidden draws nothing but keeps the element&apos;s place in the layout. Its children are hidden too, unless they set Visible..
+        /// </summary>
+        internal static string HintDisplayVisibility {
+            get {
+                return ResourceManager.GetString("HintDisplayVisibility", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size along the parent&apos;s direction before Grow and Shrink apply, instead of the width or height. Pixels, percent of the parent, or auto..
+        /// </summary>
+        internal static string HintFlexBasis {
+            get {
+                return ResourceManager.GetString("HintFlexBasis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to How children are stacked. Column (default): top to bottom. Row: left to right..
         /// </summary>
         internal static string HintFlexDirection {
@@ -792,6 +909,15 @@ namespace Iris.Editor {
         internal static string HintFlexShrink {
             get {
                 return ResourceManager.GetString("HintFlexShrink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrap moves the children that do not fit to a new line instead of shrinking them. Wrap Reverse stacks the lines the other way..
+        /// </summary>
+        internal static string HintFlexWrap {
+            get {
+                return ResourceManager.GetString("HintFlexWrap", resourceCulture);
             }
         }
         
@@ -850,6 +976,33 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The element is never taller than this, even when its content or Grow would make it. Pixels or percent of the parent..
+        /// </summary>
+        internal static string HintSizeMaxHeight {
+            get {
+                return ResourceManager.GetString("HintSizeMaxHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The element is never wider than this, even when its content or Grow would make it. Pixels or percent of the parent..
+        /// </summary>
+        internal static string HintSizeMaxWidth {
+            get {
+                return ResourceManager.GetString("HintSizeMaxWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The element is never shorter than this, even when its content is. Pixels or percent of the parent..
+        /// </summary>
+        internal static string HintSizeMinHeight {
+            get {
+                return ResourceManager.GetString("HintSizeMinHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The element is never narrower than this, even when its content is. Pixels or percent of the parent..
         /// </summary>
         internal static string HintSizeMinWidth {
@@ -868,7 +1021,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Where the text sits inside its own box. Only visible when the box is bigger than the text, for example with a fixed width..
+        ///   Looks up a localized string similar to Where the text sits inside its own box. Only visible when the box is bigger than the text, for example with a fixed width. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextAlign {
             get {
@@ -877,7 +1030,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Text color. Empty: the game&apos;s default color..
+        ///   Looks up a localized string similar to Text color. Empty: the game&apos;s default color. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextColor {
             get {
@@ -886,7 +1039,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers..
+        ///   Looks up a localized string similar to Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextFont {
             get {
@@ -895,7 +1048,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Font size in pixels. Empty: the game&apos;s default size..
+        ///   Looks up a localized string similar to Font size in pixels. Empty: the game&apos;s default size. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextFontSize {
             get {
@@ -904,7 +1057,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Bold or italic on top of the font. Fonts that already have a weight, such as Roboto Bold, do not need it..
+        ///   Looks up a localized string similar to Bold or italic on top of the font. Fonts that already have a weight, such as Roboto Bold, do not need it. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextFontStyle {
             get {
@@ -913,7 +1066,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extra space between letters, in pixels. Small values (1 or 2) suit uppercase titles..
+        ///   Looks up a localized string similar to Extra space between letters, in pixels. Small values (1 or 2) suit uppercase titles. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextLetterSpacing {
             get {
@@ -922,25 +1075,43 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Color of the letter outline. Needs an Outline width..
+        ///   Looks up a localized string similar to Ellipsis ends a text that does not fit with ... It needs Wrap set to No Wrap and Overflow set to Hidden..
         /// </summary>
-        internal static string HintTextOutlineColor {
+        internal static string HintTextOverflow {
             get {
-                return ResourceManager.GetString("HintTextOutlineColor", resourceCulture);
+                return ResourceManager.GetString("HintTextOverflow", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Outline thickness around each letter, to stay readable over bright scenes. Try 0.2..
+        ///   Looks up a localized string similar to Extra space after each line break of the text, in pixels. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
-        internal static string HintTextOutlineWidth {
+        internal static string HintTextParagraphSpacing {
             get {
-                return ResourceManager.GetString("HintTextOutlineWidth", resourceCulture);
+                return ResourceManager.GetString("HintTextParagraphSpacing", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Normal (default) breaks long text into lines when its width is limited. No Wrap keeps a single line..
+        ///   Looks up a localized string similar to Shadow under the letters: x offset, y offset, optional blur, then color, such as 2 2 4 #80000000. Keeps the text readable over bright scenes. Set on a box or the screen, the texts inside inherit it..
+        /// </summary>
+        internal static string HintTextTextShadow {
+            get {
+                return ResourceManager.GetString("HintTextTextShadow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Extra space between words, in pixels. Set on a box or the screen, the texts inside inherit it..
+        /// </summary>
+        internal static string HintTextWordSpacing {
+            get {
+                return ResourceManager.GetString("HintTextWordSpacing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Normal (default) breaks long text into lines when its width is limited. No Wrap keeps a single line. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextWrap {
             get {
@@ -954,6 +1125,42 @@ namespace Iris.Editor {
         internal static string HintTransformRotate {
             get {
                 return ResourceManager.GetString("HintTransformRotate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enlarges or shrinks the element and its content, x then y. One value scales both. 1 is the normal size. The layout around it does not change..
+        /// </summary>
+        internal static string HintTransformScale {
+            get {
+                return ResourceManager.GetString("HintTransformScale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point the rotation and the scale turn around, x then y: pixels or percent of the element. 50% 50% (default) is its center..
+        /// </summary>
+        internal static string HintTransformTransformOrigin {
+            get {
+                return ResourceManager.GetString("HintTransformTransformOrigin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Moves the element and its content after the layout, x then y: pixels or percent of its own size. One value moves both axes. The layout around it does not change..
+        /// </summary>
+        internal static string HintTransformTranslate {
+            get {
+                return ResourceManager.GetString("HintTransformTranslate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lines alignment.
+        /// </summary>
+        internal static string LabelAlignAlignContent {
+            get {
+                return ResourceManager.GetString("LabelAlignAlignContent", resourceCulture);
             }
         }
         
@@ -994,6 +1201,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Bottom color.
+        /// </summary>
+        internal static string LabelBorderBottomColor {
+            get {
+                return ResourceManager.GetString("LabelBorderBottomColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Border color.
         /// </summary>
         internal static string LabelBorderColor {
@@ -1003,11 +1219,38 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Left color.
+        /// </summary>
+        internal static string LabelBorderLeftColor {
+            get {
+                return ResourceManager.GetString("LabelBorderLeftColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Corner radius.
         /// </summary>
         internal static string LabelBorderRadius {
             get {
                 return ResourceManager.GetString("LabelBorderRadius", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right color.
+        /// </summary>
+        internal static string LabelBorderRightColor {
+            get {
+                return ResourceManager.GetString("LabelBorderRightColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Top color.
+        /// </summary>
+        internal static string LabelBorderTopColor {
+            get {
+                return ResourceManager.GetString("LabelBorderTopColor", resourceCulture);
             }
         }
         
@@ -1030,6 +1273,24 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Bottom left.
+        /// </summary>
+        internal static string LabelBottomLeft {
+            get {
+                return ResourceManager.GetString("LabelBottomLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bottom right.
+        /// </summary>
+        internal static string LabelBottomRight {
+            get {
+                return ResourceManager.GetString("LabelBottomRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Opacity.
         /// </summary>
         internal static string LabelDisplayOpacity {
@@ -1044,6 +1305,24 @@ namespace Iris.Editor {
         internal static string LabelDisplayOverflow {
             get {
                 return ResourceManager.GetString("LabelDisplayOverflow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Visibility.
+        /// </summary>
+        internal static string LabelDisplayVisibility {
+            get {
+                return ResourceManager.GetString("LabelDisplayVisibility", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base size.
+        /// </summary>
+        internal static string LabelFlexBasis {
+            get {
+                return ResourceManager.GetString("LabelFlexBasis", resourceCulture);
             }
         }
         
@@ -1071,6 +1350,15 @@ namespace Iris.Editor {
         internal static string LabelFlexShrink {
             get {
                 return ResourceManager.GetString("LabelFlexShrink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrap lines.
+        /// </summary>
+        internal static string LabelFlexWrap {
+            get {
+                return ResourceManager.GetString("LabelFlexWrap", resourceCulture);
             }
         }
         
@@ -1107,6 +1395,33 @@ namespace Iris.Editor {
         internal static string LabelSizeHeight {
             get {
                 return ResourceManager.GetString("LabelSizeHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Max height.
+        /// </summary>
+        internal static string LabelSizeMaxHeight {
+            get {
+                return ResourceManager.GetString("LabelSizeMaxHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Max width.
+        /// </summary>
+        internal static string LabelSizeMaxWidth {
+            get {
+                return ResourceManager.GetString("LabelSizeMaxWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Min height.
+        /// </summary>
+        internal static string LabelSizeMinHeight {
+            get {
+                return ResourceManager.GetString("LabelSizeMinHeight", resourceCulture);
             }
         }
         
@@ -1183,20 +1498,38 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Outline color.
+        ///   Looks up a localized string similar to Text overflow.
         /// </summary>
-        internal static string LabelTextOutlineColor {
+        internal static string LabelTextOverflow {
             get {
-                return ResourceManager.GetString("LabelTextOutlineColor", resourceCulture);
+                return ResourceManager.GetString("LabelTextOverflow", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Outline width.
+        ///   Looks up a localized string similar to Paragraph spacing.
         /// </summary>
-        internal static string LabelTextOutlineWidth {
+        internal static string LabelTextParagraphSpacing {
             get {
-                return ResourceManager.GetString("LabelTextOutlineWidth", resourceCulture);
+                return ResourceManager.GetString("LabelTextParagraphSpacing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shadow.
+        /// </summary>
+        internal static string LabelTextTextShadow {
+            get {
+                return ResourceManager.GetString("LabelTextTextShadow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Word spacing.
+        /// </summary>
+        internal static string LabelTextWordSpacing {
+            get {
+                return ResourceManager.GetString("LabelTextWordSpacing", resourceCulture);
             }
         }
         
@@ -1219,11 +1552,56 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Top left.
+        /// </summary>
+        internal static string LabelTopLeft {
+            get {
+                return ResourceManager.GetString("LabelTopLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Top right.
+        /// </summary>
+        internal static string LabelTopRight {
+            get {
+                return ResourceManager.GetString("LabelTopRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Rotation.
         /// </summary>
         internal static string LabelTransformRotate {
             get {
                 return ResourceManager.GetString("LabelTransformRotate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scale.
+        /// </summary>
+        internal static string LabelTransformScale {
+            get {
+                return ResourceManager.GetString("LabelTransformScale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pivot.
+        /// </summary>
+        internal static string LabelTransformTransformOrigin {
+            get {
+                return ResourceManager.GetString("LabelTransformTransformOrigin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shift.
+        /// </summary>
+        internal static string LabelTransformTranslate {
+            get {
+                return ResourceManager.GetString("LabelTransformTranslate", resourceCulture);
             }
         }
         
@@ -1368,6 +1746,15 @@ namespace Iris.Editor {
         internal static string SectionAppearance {
             get {
                 return ResourceManager.GetString("SectionAppearance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Border.
+        /// </summary>
+        internal static string SectionBorder {
+            get {
+                return ResourceManager.GetString("SectionBorder", resourceCulture);
             }
         }
         

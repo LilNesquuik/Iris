@@ -822,6 +822,13 @@ internal sealed partial class MainWindow : Window
                 case "Size" or "Margin" or "Padding":
                     rows.Children.Add(Sides(node, [.. common.Select(p => p.Member)]));
                     break;
+                case "Border":
+                    foreach (StyleProperty property in common.Where(p => !StyleCatalog.BorderSides.Contains(p.Member) && !StyleCatalog.BorderCorners.Contains(p.Member)))
+                        rows.Children.Add(StyleRow(node, property));
+
+                    rows.Children.Add(Sides(node, StyleCatalog.BorderSides));
+                    rows.Children.Add(Sides(node, StyleCatalog.BorderCorners));
+                    break;
                 default:
                     foreach (StyleProperty property in common)
                         rows.Children.Add(StyleRow(node, property));

@@ -26,6 +26,21 @@ internal enum StyleKind
     Number = 1,
     Color = 2,
     Choice = 3,
+
+    /// <summary>
+    /// Two lengths, x then y. One value sets both.
+    /// </summary>
+    LengthPair = 4,
+
+    /// <summary>
+    /// Two numbers, x then y. One value sets both.
+    /// </summary>
+    NumberPair = 5,
+
+    /// <summary>
+    /// Text shadow: x offset, y offset, optional blur, color.
+    /// </summary>
+    Shadow = 6,
 }
 
 /// <summary>
@@ -35,8 +50,8 @@ internal enum StyleKind
 /// <remarks>
 /// The label and hint come from the resources: Label{Id} and Hint{Id}, where Id is the member without dots, or
 /// <paramref name="LabelId"/> and <paramref name="HintId"/> for texts shared by several members. <paramref name="Advanced"/>
-/// members are rarely needed: the inspector keeps them under More options. <paramref name="CodeFormat"/> wraps a number in
-/// the C# expression the member takes, as {0}.
+/// members are rarely needed: the inspector keeps them under More options. <paramref name="CodeFormat"/> wraps a number,
+/// or the two values of a pair, in the C# expression the member takes, as {0} and {1}.
 /// </remarks>
 internal sealed record StyleProperty(
     string Section,
@@ -67,6 +82,11 @@ internal sealed record StyleProperty(
 internal readonly record struct LengthValue(float Value, bool IsPercent, bool IsAuto);
 
 /// <summary>
+/// A parsed text shadow.
+/// </summary>
+internal readonly record struct ShadowValue(float X, float Y, float Blur, Color Color);
+
+/// <summary>
 /// The DisplayKit styles the editor supports, in inspector and code order, with their parsing and code formatting.
 /// </summary>
 internal static class StyleCatalog
@@ -84,11 +104,27 @@ internal static class StyleCatalog
 
     private const string PixelsOrPercent = "24 / 50%";
 
+    /// <summary>
+    /// Members of older versions that DisplayKit never sends to the client. Dropped when a view is loaded.
+    /// </summary>
+    public static readonly string[] Removed = ["Text.OutlineWidth", "Text.OutlineColor"];
+
+    /// <summary>
+    /// The four sides of the border, then its four corners, as the inspector groups them.
+    /// </summary>
+    public static readonly string[] BorderSides = ["Border.TopWidth", "Border.RightWidth", "Border.BottomWidth", "Border.LeftWidth"];
+
+    /// <inheritdoc cref="BorderSides"/>
+    public static readonly string[] BorderCorners = ["Border.TopLeftRadius", "Border.TopRightRadius", "Border.BottomRightRadius", "Border.BottomLeftRadius"];
+
+    // Text styles set on a box or the screen are inherited by the texts inside, like in UI Toolkit.
     public static readonly StyleProperty[] All =
     [
         new("Layout", "Flex.Direction", StyleKind.Choice, Targets.Container, "FlexDirection", ["Column", "Row"]),
         new("Layout", "Align.JustifyContent", StyleKind.Choice, Targets.Container, "Justify", ["FlexStart", "Center", "FlexEnd", "SpaceBetween", "SpaceAround"]),
         new("Layout", "Align.AlignItems", StyleKind.Choice, Targets.Container, "Align", Alignments),
+        new("Layout", "Flex.Wrap", StyleKind.Choice, Targets.Container, "Wrap", ["NoWrap", "Wrap", "WrapReverse"], Advanced: true),
+        new("Layout", "Align.AlignContent", StyleKind.Choice, Targets.Container, "Align", ["FlexStart", "Center", "FlexEnd", "Stretch"], Advanced: true),
 
         new("Placement", "Position.Position", StyleKind.Choice, Targets.Item, "Position", ["Relative", "Absolute"]),
         new("Placement", "Position.Left", StyleKind.Length, Targets.Item, Placeholder: PixelsOrPercent, LabelId: "Left", HintId: "Offset"),
@@ -98,10 +134,14 @@ internal static class StyleCatalog
         new("Placement", "Align.AlignSelf", StyleKind.Choice, Targets.Item, "Align", ["Auto", .. Alignments], Advanced: true),
         new("Placement", "Flex.Grow", StyleKind.Number, Targets.Item, Placeholder: "0", Step: 0.1f, Min: 0, Advanced: true),
         new("Placement", "Flex.Shrink", StyleKind.Number, Targets.Item, Placeholder: "1", Step: 0.1f, Min: 0, Advanced: true),
+        new("Placement", "Flex.Basis", StyleKind.Length, Targets.Item, Placeholder: "auto", Min: 0, Advanced: true),
 
         new("Size", "Size.Width", StyleKind.Length, Targets.Item, Placeholder: "auto", Min: 0),
         new("Size", "Size.Height", StyleKind.Length, Targets.Item, Placeholder: "auto", Min: 0),
         new("Size", "Size.MinWidth", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0, Advanced: true),
+        new("Size", "Size.MinHeight", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0, Advanced: true),
+        new("Size", "Size.MaxWidth", StyleKind.Length, Targets.Item, Placeholder: "none", Min: 0, Advanced: true),
+        new("Size", "Size.MaxHeight", StyleKind.Length, Targets.Item, Placeholder: "none", Min: 0, Advanced: true),
 
         new("Margin", "Spacing.MarginTop", StyleKind.Length, Targets.Item, Placeholder: "0", LabelId: "Top", HintId: "Margin"),
         new("Margin", "Spacing.MarginRight", StyleKind.Length, Targets.Item, Placeholder: "0", LabelId: "Right", HintId: "Margin"),
@@ -114,25 +154,57 @@ internal static class StyleCatalog
         new("Padding", "Spacing.PaddingLeft", StyleKind.Length, Targets.All, Placeholder: "0", Min: 0, LabelId: "Left", HintId: "Padding"),
 
         new("Appearance", "Background.Color", StyleKind.Color, Targets.All),
-        new("Appearance", "Border.Color", StyleKind.Color, Targets.Item),
-        new("Appearance", "Border.Width", StyleKind.Number, Targets.Item, Placeholder: "0", Min: 0),
-        new("Appearance", "Border.Radius", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0),
         new("Appearance", "Display.Opacity", StyleKind.Number, Targets.Item, Placeholder: "1", Step: 0.01f, Min: 0, Max: 1, Advanced: true),
+        new("Appearance", "Display.Visibility", StyleKind.Choice, Targets.Item, "Visibility", ["Visible", "Hidden"], Advanced: true),
         new("Appearance", "Display.Overflow", StyleKind.Choice, Targets.Item, "Overflow", ["Visible", "Hidden"], Advanced: true),
         // Qualified: the game defines a global Rotate class.
+        new("Appearance", "Transform.Translate", StyleKind.LengthPair, Targets.Item, Placeholder: "0 0", Advanced: true,
+            CodeFormat: "new Translate({0}, {1})"),
         new("Appearance", "Transform.Rotate", StyleKind.Number, Targets.Item, Placeholder: "0", Step: 1, Min: -360, Max: 360, Advanced: true,
             CodeFormat: "new UnityEngine.UIElements.Rotate(new Angle({0}, AngleUnit.Degree))"),
+        new("Appearance", "Transform.Scale", StyleKind.NumberPair, Targets.Item, Placeholder: "1 1", Advanced: true,
+            CodeFormat: "new Scale(new Vector2({0}, {1}))"),
+        new("Appearance", "Transform.TransformOrigin", StyleKind.LengthPair, Targets.Item, Placeholder: "50% 50%", Advanced: true,
+            CodeFormat: "new TransformOrigin({0}, {1})"),
 
-        new("Text", "Text.FontSize", StyleKind.Length, Targets.Text, Placeholder: "18", Min: 1),
-        new("Text", "Text.Color", StyleKind.Color, Targets.Text),
-        new("Text", "Text.Font", StyleKind.Choice, Targets.Text, "FontType", Fonts),
-        new("Text", "Text.FontStyle", StyleKind.Choice, Targets.Text, "FontStyle", ["Normal", "Bold", "Italic", "BoldAndItalic"]),
-        new("Text", "Text.Align", StyleKind.Choice, Targets.Text, "TextAnchor", ["UpperLeft", "UpperCenter", "UpperRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "LowerLeft", "LowerCenter", "LowerRight"]),
-        new("Text", "Text.Wrap", StyleKind.Choice, Targets.Text, "WhiteSpace", ["Normal", "NoWrap"]),
-        new("Text", "Text.LetterSpacing", StyleKind.Length, Targets.Text, Placeholder: "0", Advanced: true),
-        new("Text", "Text.OutlineWidth", StyleKind.Number, Targets.Text, Placeholder: "0", Step: 0.01f, Min: 0, Max: 1, Advanced: true),
-        new("Text", "Text.OutlineColor", StyleKind.Color, Targets.Text, Advanced: true),
+        // The shorthands come first: a side or corner set after them wins, in the game and in the preview.
+        new("Border", "Border.Color", StyleKind.Color, Targets.Item),
+        new("Border", "Border.Width", StyleKind.Number, Targets.Item, Placeholder: "0", Min: 0),
+        new("Border", "Border.Radius", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0),
+        new("Border", "Border.TopWidth", StyleKind.Number, Targets.Item, Placeholder: "0", Min: 0, LabelId: "Top", HintId: "BorderSide"),
+        new("Border", "Border.RightWidth", StyleKind.Number, Targets.Item, Placeholder: "0", Min: 0, LabelId: "Right", HintId: "BorderSide"),
+        new("Border", "Border.BottomWidth", StyleKind.Number, Targets.Item, Placeholder: "0", Min: 0, LabelId: "Bottom", HintId: "BorderSide"),
+        new("Border", "Border.LeftWidth", StyleKind.Number, Targets.Item, Placeholder: "0", Min: 0, LabelId: "Left", HintId: "BorderSide"),
+        new("Border", "Border.TopLeftRadius", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0, LabelId: "TopLeft", HintId: "BorderCorner"),
+        new("Border", "Border.TopRightRadius", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0, LabelId: "TopRight", HintId: "BorderCorner"),
+        new("Border", "Border.BottomRightRadius", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0, LabelId: "BottomRight", HintId: "BorderCorner"),
+        new("Border", "Border.BottomLeftRadius", StyleKind.Length, Targets.Item, Placeholder: "0", Min: 0, LabelId: "BottomLeft", HintId: "BorderCorner"),
+        new("Border", "Border.TopColor", StyleKind.Color, Targets.Item, HintId: "BorderSideColor", Advanced: true),
+        new("Border", "Border.RightColor", StyleKind.Color, Targets.Item, HintId: "BorderSideColor", Advanced: true),
+        new("Border", "Border.BottomColor", StyleKind.Color, Targets.Item, HintId: "BorderSideColor", Advanced: true),
+        new("Border", "Border.LeftColor", StyleKind.Color, Targets.Item, HintId: "BorderSideColor", Advanced: true),
+
+        new("Text", "Text.FontSize", StyleKind.Length, Targets.All, Placeholder: "18", Min: 1),
+        new("Text", "Text.Color", StyleKind.Color, Targets.All),
+        new("Text", "Text.Font", StyleKind.Choice, Targets.All, "FontType", Fonts),
+        new("Text", "Text.FontStyle", StyleKind.Choice, Targets.All, "FontStyle", ["Normal", "Bold", "Italic", "BoldAndItalic"]),
+        new("Text", "Text.Align", StyleKind.Choice, Targets.All, "TextAnchor", ["UpperLeft", "UpperCenter", "UpperRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "LowerLeft", "LowerCenter", "LowerRight"]),
+        new("Text", "Text.Wrap", StyleKind.Choice, Targets.All, "WhiteSpace", ["Normal", "NoWrap"]),
+        new("Text", "Text.Overflow", StyleKind.Choice, Targets.Text, "TextOverflow", ["Clip", "Ellipsis"], Advanced: true),
+        new("Text", "Text.LetterSpacing", StyleKind.Length, Targets.All, Placeholder: "0", Advanced: true),
+        new("Text", "Text.WordSpacing", StyleKind.Length, Targets.All, Placeholder: "0", Advanced: true),
+        new("Text", "Text.ParagraphSpacing", StyleKind.Length, Targets.All, Placeholder: "0", Advanced: true),
+        new("Text", "Text.TextShadow", StyleKind.Shadow, Targets.All, Placeholder: "2 2 4 #80000000", Advanced: true,
+            CodeFormat: "new TextShadow {{ offset = new Vector2({0}, {1}), blurRadius = {2}, color = {3} }}"),
     ];
+
+    /// <summary>
+    /// True if texts inside a box inherit the member from it.
+    /// </summary>
+    public static bool IsInherited(string member)
+    {
+        return member.StartsWith("Text.", StringComparison.Ordinal) && member != "Text.Overflow";
+    }
 
     private static readonly Dictionary<string, StyleProperty> ByMember = All.ToDictionary(property => property.Member);
 
@@ -161,6 +233,9 @@ internal static class StyleCatalog
             StyleKind.Length => Strings.ExpectedLength,
             StyleKind.Number => Strings.ExpectedNumber,
             StyleKind.Color => Strings.ExpectedColor,
+            StyleKind.LengthPair => Strings.ExpectedLengthPair,
+            StyleKind.NumberPair => Strings.ExpectedNumberPair,
+            StyleKind.Shadow => Strings.ExpectedShadow,
             _ => Strings.ExpectedChoice,
         };
     }
@@ -179,7 +254,7 @@ internal static class StyleCatalog
                 if (length.IsAuto)
                     return "StyleKeyword.Auto";
 
-                return length.IsPercent ? $"Length.Percent({Float(length.Value)})" : Float(length.Value);
+                return LengthCode(length);
             case StyleKind.Number:
                 if (!TryParseNumber(raw, out float number))
                     return null;
@@ -189,7 +264,22 @@ internal static class StyleCatalog
                 if (!Color.TryParse(raw, out Color color))
                     return null;
 
-                return $"new Color({Channel(color.R)}, {Channel(color.G)}, {Channel(color.B)}, {Channel(color.A)})";
+                return ColorCode(color);
+            case StyleKind.LengthPair:
+                if (!TryParseLengthPair(raw, out LengthValue x, out LengthValue y))
+                    return null;
+
+                return string.Format(CultureInfo.InvariantCulture, property.CodeFormat!, LengthCode(x), LengthCode(y));
+            case StyleKind.NumberPair:
+                if (!TryParseNumberPair(raw, out float first, out float second))
+                    return null;
+
+                return string.Format(CultureInfo.InvariantCulture, property.CodeFormat!, Float(first), Float(second));
+            case StyleKind.Shadow:
+                if (!TryParseShadow(raw, out ShadowValue shadow))
+                    return null;
+
+                return string.Format(CultureInfo.InvariantCulture, property.CodeFormat!, Float(shadow.X), Float(shadow.Y), Float(shadow.Blur), ColorCode(shadow.Color));
             default:
                 return property.Choices!.Contains(raw) ? $"{property.EnumType}.{raw}" : null;
         }
@@ -214,6 +304,77 @@ internal static class StyleCatalog
     public static bool TryParseNumber(string raw, out float value)
     {
         return float.TryParse(raw.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && float.IsFinite(value);
+    }
+
+    /// <summary>
+    /// "10 50%": x then y, pixels or percent. One value sets both. Auto is not accepted.
+    /// </summary>
+    public static bool TryParseLengthPair(string raw, out LengthValue x, out LengthValue y)
+    {
+        x = y = default;
+        string[] parts = Split(raw);
+        if (parts.Length is not (1 or 2) || !TryParseLength(parts[0], out x) || x.IsAuto)
+            return false;
+
+        if (parts.Length == 1)
+        {
+            y = x;
+            return true;
+        }
+
+        return TryParseLength(parts[1], out y) && !y.IsAuto;
+    }
+
+    /// <summary>
+    /// "1.2 0.8": x then y. One value sets both.
+    /// </summary>
+    public static bool TryParseNumberPair(string raw, out float x, out float y)
+    {
+        x = y = 0;
+        string[] parts = Split(raw);
+        if (parts.Length is not (1 or 2) || !TryParseNumber(parts[0], out x))
+            return false;
+
+        if (parts.Length == 1)
+        {
+            y = x;
+            return true;
+        }
+
+        return TryParseNumber(parts[1], out y);
+    }
+
+    /// <summary>
+    /// "2 2 4 #80000000": x offset, y offset, optional blur, then the color.
+    /// </summary>
+    public static bool TryParseShadow(string raw, out ShadowValue value)
+    {
+        value = default;
+        string[] parts = Split(raw);
+        if (parts.Length is not (3 or 4) || !Color.TryParse(parts[^1], out Color color))
+            return false;
+
+        float blur = 0;
+        if (!TryParseNumber(parts[0], out float x) || !TryParseNumber(parts[1], out float y) || (parts.Length == 4 && !TryParseNumber(parts[2], out blur)) || blur < 0)
+            return false;
+
+        value = new ShadowValue(x, y, blur, color);
+        return true;
+    }
+
+    private static string[] Split(string raw)
+    {
+        return raw.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    private static string LengthCode(LengthValue length)
+    {
+        return length.IsPercent ? $"Length.Percent({Float(length.Value)})" : Float(length.Value);
+    }
+
+    private static string ColorCode(Color color)
+    {
+        return $"new Color({Channel(color.R)}, {Channel(color.G)}, {Channel(color.B)}, {Channel(color.A)})";
     }
 
     /// <summary>
