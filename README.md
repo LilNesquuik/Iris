@@ -35,8 +35,8 @@ Visibility is re-evaluated automatically when a player joins, changes role or ch
 
 ## Quick start
 
-Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and `Northwood.SCPSL`, which holds
-DisplayKit, like for any plugin. On the server, put `Iris.dll` from a release (see
+Reference the `IrisUI` package from your plugin (`dotnet add package IrisUI`), and DisplayKit like the other game
+assemblies: neither the package nor the releases ship it. On the server, put `Iris.dll` from a release (see
 [Releases](#releases)) in `LabAPI/plugins/global`. Iris loads with `LoadPriority.High`, so it is enabled before plugins with a lower priority.
 
 ### A per-player element
@@ -125,19 +125,24 @@ layout in `.iris.json`, exported to `.g.cs`, and only its behavior in the `.cs` 
 ```
 dotnet run --project tools/Iris.Editor
 dotnet run --project tools/Iris.Editor -- src/MyPlugin/Views/MyView.iris.json
+dotnet run --project tools/Iris.Editor -- src/MyPlugin
 ```
 
-- **Toolbar**: the **File** menu (New, Open, Save), `+ Box` (Ctrl+B) and `+ Text` (Ctrl+T), undo and redo,
+- **Toolbar**: the **File** menu (New, Open, Open project, Save, Export all views), `+ Box` (Ctrl+B) and `+ Text` (Ctrl+T), undo and redo,
   **Export C#**, and the **?** menu (tutorial, language). Element actions (duplicate, delete, reorder, nest,
   convert to %) are in the right-click menu and on the shortcuts.
+- **Project** (Ctrl+Shift+O): pick a plugin folder, the one holding its `.csproj` (or any folder below it). The left
+  panel then lists every `.iris.json` of the project; click one to switch to it. Opening a view also opens its
+  project. A new view takes the `<RootNamespace>.Views` namespace and is saved as `Views/<Class>.iris.json` without
+  asking. **Export all views** (Ctrl+Shift+E) exports each view next to its `.iris.json`; views with problems are
+  listed and skipped.
 - **Elements** (left): the tree of the view. The Screen is the DisplayKit canvas; reorder with Alt+Up/Down, nest
   with Alt+Right/Left. `{ }` marks an element exposed as a field.
 - **Preview** (center): the view drawn over in-game screenshots (with or without the vanilla HUD), with the same flexbox rules as UI Toolkit. Click an
   element to select it, switch the resolution to check anchoring. **Code**, next to **Preview**, shows what is exported.
-- **Inspector** (right): every DisplayKit style the game sends to the client, grouped by Layout, Placement, Size,
-  Margin, Padding, Appearance, Border and Text; rarely needed ones (wrapping, grow, shrink, basis, min and max sizes,
-  opacity, visibility, shift, rotation, scale, pivot, side colors, spacings, text shadow...) are folded under **More
-  options**. Text styles set on a box or the Screen are inherited by the texts inside, as in UI Toolkit. Select the Screen to name the generated class and its namespace. Hover a field for its explanation;
+- **Inspector** (right): every DisplayKit style of the selection, grouped by Layout, Placement, Size, Margin,
+  Padding, Appearance and Text; rarely needed ones (grow, shrink, min width, opacity, rotation, outline...) are folded under **More
+  options**. Select the Screen to name the generated class and its namespace. Hover a field for its explanation;
   invalid values are outlined in red and explained in the status bar.
 - Mouse: in the preview, drag an element to move it (a layout child changes place among its siblings, an absolute
   one moves freely), drag the handles to resize, Esc cancels. Edges and centers stick to the parent, the screen and the other
@@ -146,9 +151,9 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin/Views/MyView.iris.json
   reorder them or drop them into a box. Right-click anywhere for actions such as **Place freely**, double-click a
   text to edit it, and drag a numeric field's label left or right to change its value.
 - Scaling: DisplayKit's panel scales the UI with the screen (UI Toolkit *Scale With Screen Size*, 1920 x 1080
-  reference, matching the width, as in DisplayKit's Unity preview project), so pixel values, texts included, keep
+  reference, matching the width), so pixel values, texts included, keep
   their proportions on every resolution. The preview applies the same scale and shows the factor in the status
-  bar; the constants live at the top of `MainWindow.cs` if the game ships other panel settings.
+  bar.
 - Resolution: dragging writes positions and sizes in percent of the parent, pinned to the nearest edge, and new
   boxes start in percent, so a view keeps its place and proportions on every screen. **Convert to %** (right-click) turns the remaining pixel positions, sizes, margins and paddings of the selection and its children
   into percents, from the layout at the previewed resolution; select the Screen to convert the whole view. Text
@@ -156,10 +161,7 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin/Views/MyView.iris.json
   content: UI Toolkit cannot resolve a percent there.
 - Undo and redo with Ctrl+Z and Ctrl+Y, save with Ctrl+S.
 - Language: English, French or Spanish, picked in the **?** menu and remembered in
-  `%APPDATA%\Iris.Editor\settings.json` (the system language by default). Texts live in
-  `tools/Iris.Editor/Resources/Strings.resx` and its `.fr` and `.es` translations, read through the typed `Strings`
-  class in `Resources/Strings.Designer.cs` (regenerated by the IDE when the neutral `.resx` changes). The generated
-  code stays in English.
+  `%APPDATA%\Iris.Editor\settings.json` (the system language by default). The generated code stays in English.
 - Tutorial: a short tour of the window on first launch. Skip or finish it once and it stays closed; the **?** menu
   replays it.
 
@@ -181,6 +183,8 @@ To regenerate without opening the editor, for example in a script:
 ```
 dotnet run --project tools/Iris.Editor -- --export src/MyPlugin/Views/MyView.iris.json
 ```
+
+Pass the project folder instead of a view to export every view of the project; the exit code is 1 if one fails.
 
 `src/Iris.Example/Views/DayCycle.iris.json` and `ServerBrand.iris.json` are complete examples.
 
@@ -210,10 +214,9 @@ dotnet run --project tools/Iris.Editor -- --export src/MyPlugin/Views/MyView.iri
 | `Build(canvas)` | Required. Fills the canvas once, before it is sent to anyone. |
 | `OnUpdate()` | Called every frame, visible or not. May add or remove elements. |
 | `OnDestroyed()` | Called before the canvas is destroyed. |
-| `OnViewerReady(viewer)` | Called when a viewer's client has built the canvas, right before it is shown to them. Set again the state changed at runtime. |
 | `IsVisibleTo(viewer)` | Per-viewer filter. Must stay cheap. |
 | `IsVisibleWhileSpectating` | Keep showing the element to its owner while they spectate. |
-| `SortOrder` | Canvas sort order, read once on creation. The current game client ignores it. |
+| `SortOrder` | Canvas sort order, read once on creation. |
 | `Show()` / `Hide()` / `SetVisible(bool)` | Global visibility switch. |
 | `Refresh()` | Re-evaluates visibility for every potential viewer. |
 | `Owner`, `Canvas`, `IsVisible`, `IsDestroyed` | State. |
@@ -231,17 +234,6 @@ Exceptions thrown by `OnUpdate`, `OnDestroyed`, `IsVisibleTo` and default factor
 break other elements or the event that triggered them. An exception in `Build` destroys the canvas and propagates to
 the caller of `Add`.
 
-## DisplayKit limits
-
-What the game's DisplayKit does, and how Iris and its views deal with it:
-
-- A canvas is sent to a viewer as it is when they are spawned. Changes made while their client builds it never reach
-  them: `OnViewerReady` is the place to set them again (see `DayCycle`).
-- Elements added once the canvas is spawned are not sent: add every child in `Build`, hide the optional ones.
-- Setting a text to `""` after the canvas is spawned breaks the update message. Use `null` for an empty text.
-- `SortOrder` is sent but not applied by the client.
-- `Text.OutlineWidth` is never sent, so the editor offers `Text.TextShadow` instead.
-
 ## Performance
 
 - Spectator routing is checked before `IsVisibleTo`, so the user filter only runs for real candidates.
@@ -256,35 +248,15 @@ What the game's DisplayKit does, and how Iris and its views deal with it:
 
 Everything runs on the Unity main thread. Do not call Iris from tasks or other threads.
 
-## Building
-
-```
-dotnet build Iris.slnx -c Release
-```
-
-The game assemblies are read from `SL_REFERENCES`, else `EXILED_REFERENCES`, else the dedicated server installed by
-Steam (`Directory.Build.props`). The SDK is pinned to .NET 10 by `global.json`.
-
-DisplayKit comes with the game, in `Northwood.SCPSL`.
-
 ## Releases
 
-Two workflows in `.github/workflows`:
+Each [GitHub release](../../releases) ships:
 
-- `build.yml`, on every push to `main` and every pull request: builds the plugins and the package on Windows, builds
-  Iris.Editor on Linux, and fails when an exported view (`.g.cs`) no longer matches its `.iris.json`.
-- `release.yml`, on a `v1.2.3` tag push, or run by hand with a version: builds and publishes everything, then creates
-  the GitHub release (prerelease for `1.2.3-beta.1`) with:
-  - `Iris.dll`, the plugin for servers;
-  - `IrisUI.<version>.nupkg`, also pushed to GitHub Packages and to nuget.org (trusted publishing, no key);
-  - `iris-editor-<version>-<platform>`, the self-contained editor for `win-x64`, `win-arm64`, `linux-x64`,
-    `linux-arm64`, `osx-x64` and `osx-arm64`;
-  - `SHA256SUMS.txt`.
-
-```
-git tag v1.0.0
-git push origin v1.0.0
-```
+- `Iris.dll`, the plugin for servers;
+- `IrisUI.<version>.nupkg`, also on nuget.org;
+- `iris-editor-<version>-<platform>`, the self-contained editor for `win-x64`, `win-arm64`, `linux-x64`,
+  `linux-arm64`, `osx-x64` and `osx-arm64`;
+- `SHA256SUMS.txt`.
 
 ## License
 

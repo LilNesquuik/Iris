@@ -13,6 +13,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        L.Load();
+
         if (args is ["--export", string path])
             return Export(path);
 
@@ -32,6 +34,9 @@ internal static class Program
 
         try
         {
+            if (Directory.Exists(path))
+                return ExportProject(path);
+
             ViewDocument document = ViewDocument.Load(path);
             string directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
 
@@ -45,6 +50,24 @@ internal static class Program
             Console.Error.WriteLine($"error: {exception.Message}");
             return 1;
         }
+    }
+
+    private static int ExportProject(string directory)
+    {
+        if (IrisProject.Find(directory) is not IrisProject project)
+        {
+            Console.Error.WriteLine($"error: {L.F(Strings.StatusNoProject, directory)}");
+            return 1;
+        }
+
+        List<string> problems = [];
+        foreach (string file in project.ExportAll(problems))
+            Console.WriteLine($"Wrote {file}");
+
+        foreach (string problem in problems)
+            Console.Error.WriteLine($"error: {problem}");
+
+        return problems.Count == 0 ? 0 : 1;
     }
 }
 

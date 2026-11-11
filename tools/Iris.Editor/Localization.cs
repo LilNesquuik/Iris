@@ -24,7 +24,11 @@ internal static class L
 
     private static Language _current;
 
-    static L()
+    /// <summary>
+    /// Reads the saved settings. Call before any text is read: until then <see cref="Strings"/> follows the system
+    /// culture.
+    /// </summary>
+    public static void Load()
     {
         Settings? saved = Read();
         TutorialSeen = saved?.TutorialSeen ?? false;

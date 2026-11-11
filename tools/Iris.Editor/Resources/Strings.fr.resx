@@ -147,6 +147,9 @@
   <data name="DialogOk" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="DialogOpenProjectTitle" xml:space="preserve">
+    <value>Ouvrir un projet de plugin (dossier avec un .csproj)</value>
+  </data>
   <data name="DialogOpenTitle" xml:space="preserve">
     <value>Ouvrir une vue</value>
   </data>
@@ -227,6 +230,9 @@
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
     <value>{0} valeur(s) converties en pourcentage. {1} taille(s) restent en pixels : leur boîte s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
+  </data>
+  <data name="FormatHeadingViews" xml:space="preserve">
+    <value>Vues de {0}</value>
   </data>
   <data name="FormatMoreProblems" xml:space="preserve">
     <value>{0} ({1} de plus dans l'onglet Code)</value>
@@ -654,6 +660,9 @@
   <data name="StatusExported" xml:space="preserve">
     <value>{0} exporté dans {1}</value>
   </data>
+  <data name="StatusExportedAll" xml:space="preserve">
+    <value>{0} vues de {1} exportées</value>
+  </data>
   <data name="StatusIndentNeedsBox" xml:space="preserve">
     <value>Placez d'abord une boîte juste au-dessus de cet élément : seules les boîtes peuvent contenir des éléments.</value>
   </data>
@@ -678,6 +687,12 @@
   <data name="StatusNewView" xml:space="preserve">
     <value>Nouvelle vue. Ajoutez une boîte avec + Boîte (Ctrl+B).</value>
   </data>
+  <data name="StatusNoProject" xml:space="preserve">
+    <value>Aucun .csproj dans {0} ni dans ses dossiers parents</value>
+  </data>
+  <data name="StatusNoProjectOpen" xml:space="preserve">
+    <value>Ouvrez d'abord un projet (Fichier &gt; Ouvrir un projet)</value>
+  </data>
   <data name="StatusNotAColor" xml:space="preserve">
     <value>{0} : « {1} » n'est pas une couleur. {2}</value>
   </data>
@@ -701,6 +716,9 @@
   </data>
   <data name="StatusPlacedFreely" xml:space="preserve">
     <value>{0} est placé librement : glissez-le n'importe où dans {1}.</value>
+  </data>
+  <data name="StatusProjectOpened" xml:space="preserve">
+    <value>Projet {0} ouvert : {1} vues</value>
   </data>
   <data name="StatusReady" xml:space="preserve">
     <value>Prêt. Commencez par + Boîte, puis réglez son style à droite.</value>
@@ -741,6 +759,9 @@
   <data name="TextEmptyScreen" xml:space="preserve">
     <value>Écran vide
 Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</value>
+  </data>
+  <data name="TextExportAllProblems" xml:space="preserve">
+    <value>Ces vues n'ont pas été exportées :</value>
   </data>
   <data name="TextExposeAsField" xml:space="preserve">
     <value>Exposer en champ</value>
@@ -787,6 +808,9 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   <data name="ToolExport" xml:space="preserve">
     <value>Exporter en C#</value>
   </data>
+  <data name="ToolExportAll" xml:space="preserve">
+    <value>Exporter toutes les vues</value>
+  </data>
   <data name="ToolFile" xml:space="preserve">
     <value>Fichier</value>
   </data>
@@ -801,6 +825,9 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   </data>
   <data name="ToolOpen" xml:space="preserve">
     <value>Ouvrir...</value>
+  </data>
+  <data name="ToolOpenProject" xml:space="preserve">
+    <value>Ouvrir un projet...</value>
   </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Sortir de la boîte</value>

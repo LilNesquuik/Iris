@@ -463,6 +463,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open a plugin project (folder with a .csproj).
+        /// </summary>
+        internal static string DialogOpenProjectTitle {
+            get {
+                return ResourceManager.GetString("DialogOpenProjectTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open a view.
         /// </summary>
         internal static string DialogOpenTitle {
@@ -702,6 +711,15 @@ namespace Iris.Editor {
         internal static string FormatConvertedKept {
             get {
                 return ResourceManager.GetString("FormatConvertedKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Views of {0}.
+        /// </summary>
+        internal static string FormatHeadingViews {
+            get {
+                return ResourceManager.GetString("FormatHeadingViews", resourceCulture);
             }
         }
         
@@ -1984,6 +2002,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Exported {0} views of {1}.
+        /// </summary>
+        internal static string StatusExportedAll {
+            get {
+                return ResourceManager.GetString("StatusExportedAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Put a box just above this element first: only boxes can hold elements..
         /// </summary>
         internal static string StatusIndentNeedsBox {
@@ -2056,6 +2083,24 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No .csproj in {0} or its parent folders.
+        /// </summary>
+        internal static string StatusNoProject {
+            get {
+                return ResourceManager.GetString("StatusNoProject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open a project first (File &gt; Open project).
+        /// </summary>
+        internal static string StatusNoProjectOpen {
+            get {
+                return ResourceManager.GetString("StatusNoProjectOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: &quot;{1}&quot; is not a color. {2}.
         /// </summary>
         internal static string StatusNotAColor {
@@ -2124,6 +2169,15 @@ namespace Iris.Editor {
         internal static string StatusPlacedFreely {
             get {
                 return ResourceManager.GetString("StatusPlacedFreely", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opened project {0}: {1} views.
+        /// </summary>
+        internal static string StatusProjectOpened {
+            get {
+                return ResourceManager.GetString("StatusProjectOpened", resourceCulture);
             }
         }
         
@@ -2242,6 +2296,15 @@ namespace Iris.Editor {
         internal static string TextEmptyScreen {
             get {
                 return ResourceManager.GetString("TextEmptyScreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These views were not exported:.
+        /// </summary>
+        internal static string TextExportAllProblems {
+            get {
+                return ResourceManager.GetString("TextExportAllProblems", resourceCulture);
             }
         }
         
@@ -2381,6 +2444,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Export all views.
+        /// </summary>
+        internal static string ToolExportAll {
+            get {
+                return ResourceManager.GetString("ToolExportAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to File.
         /// </summary>
         internal static string ToolFile {
@@ -2422,6 +2494,15 @@ namespace Iris.Editor {
         internal static string ToolOpen {
             get {
                 return ResourceManager.GetString("ToolOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open project....
+        /// </summary>
+        internal static string ToolOpenProject {
+            get {
+                return ResourceManager.GetString("ToolOpenProject", resourceCulture);
             }
         }
         

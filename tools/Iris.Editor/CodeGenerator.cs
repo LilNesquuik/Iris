@@ -32,7 +32,7 @@ internal static partial class CodeGenerator
     {
         List<string> errors = [];
 
-        if (!IdentifierPattern().IsMatch(document.ClassName) || Reserved.Contains(document.ClassName))
+        if (!IsClassName(document.ClassName))
             errors.Add(L.F(Strings.ErrorClassName, document.ClassName));
 
         if (!NamespacePattern().IsMatch(document.Namespace))
@@ -59,6 +59,11 @@ internal static partial class CodeGenerator
         }
 
         return errors;
+    }
+
+    public static bool IsClassName(string name)
+    {
+        return IdentifierPattern().IsMatch(name) && !Reserved.Contains(name);
     }
 
     /// <summary>
