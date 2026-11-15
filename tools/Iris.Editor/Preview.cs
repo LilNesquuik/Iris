@@ -672,8 +672,8 @@ internal sealed class NodeView : Control
 
         TextBlock text = new()
         {
-            FontSize = Length("Text.FontSize", 0) is double size && size > 0 ? size : 18,
-            Foreground = new SolidColorBrush(ColorOf("Text.Color") ?? Colors.White),
+            FontSize = Length("Text.FontSize", 0) is double size && size > 0 ? size : StyleCatalog.DefaultFontSize,
+            Foreground = new SolidColorBrush(ColorOf("Text.Color") ?? StyleCatalog.DefaultTextColor),
             TextWrapping = noWrap ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextAlignment = anchor.EndsWith("Center") ? TextAlignment.Center : anchor.EndsWith("Right") ? TextAlignment.Right : TextAlignment.Left,
             FontStyle = font.Contains("Italic") || style.Contains("Italic") ? FontStyle.Italic : FontStyle.Normal,
@@ -716,10 +716,13 @@ internal sealed class NodeView : Control
 
     // --- Styles ---
 
-    // Text styles not set here come from the nearest ancestor that sets them, like in UI Toolkit.
+    // A style not set here comes from the game's default theme for a text, else from the nearest ancestor that sets
+    // it when it is inherited, like in UI Toolkit.
     private string? Style(string member)
     {
-        return Node.Styles.GetValueOrDefault(member) ?? (StyleCatalog.IsInherited(member) ? _parent?.Style(member) : null);
+        return Node.Styles.GetValueOrDefault(member)
+            ?? (Node.Kind == NodeKind.Text ? StyleCatalog.TextDefault(member) : null)
+            ?? (StyleCatalog.IsInherited(member) ? _parent?.Style(member) : null);
     }
 
     private float? Number(string member)

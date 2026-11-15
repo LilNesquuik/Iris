@@ -23,11 +23,13 @@ namespace Iris.Editor;
 /// </summary>
 internal sealed partial class MainWindow : Window
 {
-    // DisplayKit's panel, as configured in its Unity preview project: Scale With Screen Size, 1920 x 1080 reference,
-    // Match 0 (width). Change here if the game ships other panel settings.
-    private const double ReferenceWidth = 1920;
-    private const double ReferenceHeight = 1080;
-    private const double MatchHeight = 0;
+    // DisplayKit's panel, read from the game files ("DisplayKit Panel Settings" in resources.assets): Constant Physical
+    // Size, 96 reference DPI, scale 1. The UI scale is the screen DPI over the reference, which on Windows is the
+    // display scaling (150% is 144 DPI), whatever the resolution. Change here if the game ships other panel settings.
+    private const double ReferenceDpi = 96;
+
+    // Windows display scalings, in percent. 100% is 96 DPI.
+    private static readonly int[] Scalings = [100, 125, 150, 175, 200];
 
     private static FilePickerFileType ViewFileType => new(Strings.FileTypeView) { Patterns = ["*.iris.json"] };
     private static readonly IBrush ErrorBrush = Brush("#F07178");
@@ -113,8 +115,8 @@ internal sealed partial class MainWindow : Window
     private string? _lastChangeKey;
     private DateTime _lastChangeTime;
     // Layout size of the previewed screen, in UI Toolkit units after the panel scale (see LayoutSize).
-    private int _width = (int)ReferenceWidth;
-    private int _height = (int)ReferenceHeight;
+    private int _width = 1920;
+    private int _height = 1080;
 
     public MainWindow(string? path)
     {
@@ -348,20 +350,27 @@ internal sealed partial class MainWindow : Window
 
     private Control BuildCenter()
     {
-        void ShowScale(int index)
+        ComboBox resolution = new() { ItemsSource = Resolutions.Select(r => r.Label).ToArray(), SelectedIndex = 0 };
+        ComboBox scaling = new() { ItemsSource = Scalings.Select(s => $"{s}%").ToArray(), SelectedIndex = 0 };
+
+        void ShowScale()
         {
-            (_, int screenWidth, int screenHeight) = Resolutions[Math.Max(0, index)];
-            (_width, _height, double factor) = LayoutSize(screenWidth, screenHeight);
+            (_, int screenWidth, int screenHeight) = Resolutions[Math.Max(0, resolution.SelectedIndex)];
+            (_width, _height, double factor) = LayoutSize(screenWidth, screenHeight, Scalings[Math.Max(0, scaling.SelectedIndex)] * ReferenceDpi / 100);
             _scale.Text = L.F(Strings.FormatUiScale, factor, _width, _height);
         }
 
-        ComboBox resolution = new() { ItemsSource = Resolutions.Select(r => r.Label).ToArray(), SelectedIndex = 0 };
         resolution.SelectionChanged += (_, _) =>
         {
-            ShowScale(resolution.SelectedIndex);
+            ShowScale();
             RefreshPreview();
         };
-        ShowScale(0);
+        scaling.SelectionChanged += (_, _) =>
+        {
+            ShowScale();
+            RefreshPreview();
+        };
+        ShowScale();
 
         ComboBox backdrop = new() { ItemsSource = Backdrops.Select(b => L.Get(b.LabelKey)).ToArray(), SelectedIndex = 0 };
         CheckBox hud = new() { Content = Strings.TextGameHud, IsChecked = true };
@@ -375,8 +384,10 @@ internal sealed partial class MainWindow : Window
         CheckBox guides = new() { Content = Strings.TextGuides, IsChecked = false };
         guides.IsCheckedChanged += (_, _) => _grid.IsVisible = guides.IsChecked == true;
 
-        StackPanel options = new() { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
+        // Wraps to a second line when the window is too narrow for every option.
+        WrapPanel options = new() { ItemSpacing = 14, LineSpacing = 6, ItemsAlignment = WrapPanelItemsAlignment.End, VerticalAlignment = VerticalAlignment.Center };
         options.Children.Add(Labeled(Strings.TextResolution, resolution));
+        options.Children.Add(Labeled(Strings.TextScaling, scaling));
         options.Children.Add(Labeled(Strings.TextBackdrop, backdrop));
         options.Children.Add(hud);
         options.Children.Add(snap);
@@ -400,6 +411,7 @@ internal sealed partial class MainWindow : Window
             options.IsVisible = !code;
         });
         mode.MinWidth = 160;
+        mode.VerticalAlignment = VerticalAlignment.Center;
 
         DockPanel bar = new() { Margin = new Thickness(16, 10) };
         DockPanel.SetDock(mode, Dock.Left);
@@ -442,13 +454,11 @@ internal sealed partial class MainWindow : Window
         Title = $"Iris Editor - {(_project == null ? "" : $"{_project.Name} - ")}{(_path == null ? Strings.Untitled : Path.GetFileName(_path))}{(_dirty ? " *" : "")}";
     }
 
-    // UI Toolkit's Scale With Screen Size (Match Width Or Height): the panel scale is 2^lerp(log2 of the width
-    // ratio, log2 of the height ratio, match), and layout happens in screen pixels divided by it.
-    private static (int Width, int Height, double Scale) LayoutSize(int screenWidth, int screenHeight)
+    // UI Toolkit's Constant Physical Size: the panel scale is the screen DPI over the reference DPI, and layout
+    // happens in screen pixels divided by it.
+    private static (int Width, int Height, double Scale) LayoutSize(int screenWidth, int screenHeight, double screenDpi)
     {
-        double logWidth = Math.Log2(screenWidth / ReferenceWidth);
-        double logHeight = Math.Log2(screenHeight / ReferenceHeight);
-        double scale = Math.Pow(2, logWidth + (logHeight - logWidth) * MatchHeight);
+        double scale = screenDpi / ReferenceDpi;
         return ((int)Math.Round(screenWidth / scale), (int)Math.Round(screenHeight / scale), scale);
     }
 
@@ -571,8 +581,8 @@ internal sealed partial class MainWindow : Window
         int index = _selected.Kind == NodeKind.Text ? parent.Children.IndexOf(_selected) + 1 : parent.Children.Count;
 
         // Visible defaults, so the new element shows up right away, relative to the parent when it has a set size.
-        bool definiteWidth = parent.Kind == NodeKind.Screen || parent.Styles.ContainsKey("Size.Width");
-        bool definiteHeight = parent.Kind == NodeKind.Screen || parent.Styles.ContainsKey("Size.Height");
+        bool definiteWidth = HasDefiniteSize(parent, "Position.Left", "Position.Right", "Size.Width");
+        bool definiteHeight = HasDefiniteSize(parent, "Position.Top", "Position.Bottom", "Size.Height");
         double parentWidth = _rootView?.Find(parent)?.ContentRect.Width ?? _width;
         double parentHeight = _rootView?.Find(parent)?.ContentRect.Height ?? _height;
         string padding = definiteWidth ? Percent(12, parentWidth, false) : "12";
@@ -986,13 +996,13 @@ internal sealed partial class MainWindow : Window
                 index => Set(index < 0 ? null : property.Choices[index])),
             StyleKind.Choice => ChoiceEditor(property, value, Set),
             StyleKind.Color => ColorEditor(property, value, Set),
-            _ => ValueEditor(property, value, Set),
+            _ => ValueEditor(property, value, (node.Kind == NodeKind.Text ? StyleCatalog.TextDefault(property.Member) : null) ?? property.Placeholder ?? "", Set),
         };
     }
 
-    private TextBox ValueEditor(StyleProperty property, string? value, Action<string?> set)
+    private TextBox ValueEditor(StyleProperty property, string? value, string placeholder, Action<string?> set)
     {
-        TextBox box = Field(value ?? "", property.Placeholder ?? "");
+        TextBox box = Field(value ?? "", placeholder);
         box.TextChanged += (_, _) =>
         {
             string text = box.Text?.Trim() ?? "";
@@ -1457,6 +1467,49 @@ internal sealed partial class MainWindow : Window
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Status(L.F(Strings.StatusExportFailed, directory, exception.Message), true);
+        }
+    }
+
+    // Convert to % on the whole view, then Save and Export, for the --to-percent option. The console gets what the
+    // status bar would show.
+    internal bool ConvertViewToPercent()
+    {
+        _closeConfirmed = true;
+
+        if (_path == null)
+        {
+            Console.Error.WriteLine($"error: {_message}");
+            return false;
+        }
+
+        Select(_document.Root);
+        UpdateLayout();
+        ConvertToPercent();
+        Console.WriteLine(_message);
+
+        if (!_dirty)
+            return true;
+
+        List<string> errors = CodeGenerator.Validate(_document);
+        foreach (string error in errors)
+            Console.Error.WriteLine($"error: {error}");
+
+        if (errors.Count > 0)
+            return false;
+
+        try
+        {
+            _document.Save(_path);
+
+            foreach (string file in CodeGenerator.Export(_document, Path.GetDirectoryName(Path.GetFullPath(_path))!))
+                Console.WriteLine($"Wrote {file}");
+
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"error: {exception.Message}");
+            return false;
         }
     }
 

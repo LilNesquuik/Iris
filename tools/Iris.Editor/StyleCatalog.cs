@@ -184,12 +184,12 @@ internal static class StyleCatalog
         new("Border", "Border.BottomColor", StyleKind.Color, Targets.Item, HintId: "BorderSideColor", Advanced: true),
         new("Border", "Border.LeftColor", StyleKind.Color, Targets.Item, HintId: "BorderSideColor", Advanced: true),
 
-        new("Text", "Text.FontSize", StyleKind.Length, Targets.All, Placeholder: "18", Min: 1),
+        new("Text", "Text.FontSize", StyleKind.Length, Targets.All, Placeholder: "14", Min: 1),
         new("Text", "Text.Color", StyleKind.Color, Targets.All),
         new("Text", "Text.Font", StyleKind.Choice, Targets.All, "FontType", Fonts),
         new("Text", "Text.FontStyle", StyleKind.Choice, Targets.All, "FontStyle", ["Normal", "Bold", "Italic", "BoldAndItalic"]),
         new("Text", "Text.Align", StyleKind.Choice, Targets.All, "TextAnchor", ["UpperLeft", "UpperCenter", "UpperRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "LowerLeft", "LowerCenter", "LowerRight"]),
-        new("Text", "Text.Wrap", StyleKind.Choice, Targets.All, "WhiteSpace", ["Normal", "NoWrap"]),
+        new("Text", "Text.Wrap", StyleKind.Choice, Targets.Text, "WhiteSpace", ["Normal", "NoWrap"]),
         new("Text", "Text.Overflow", StyleKind.Choice, Targets.Text, "TextOverflow", ["Clip", "Ellipsis"], Advanced: true),
         new("Text", "Text.LetterSpacing", StyleKind.Length, Targets.All, Placeholder: "0", Advanced: true),
         new("Text", "Text.WordSpacing", StyleKind.Length, Targets.All, Placeholder: "0", Advanced: true),
@@ -198,12 +198,44 @@ internal static class StyleCatalog
             CodeFormat: "new TextShadow {{ offset = new Vector2({0}, {1}), blurRadius = {2}, color = {3} }}"),
     ];
 
+    // What the game's default theme sets on every text (.unity-label), read from the game files. A text gets these
+    // unless it sets the member itself.
+    private static readonly Dictionary<string, string> TextDefaults = new()
+    {
+        ["Spacing.MarginTop"] = "4",
+        ["Spacing.MarginRight"] = "4",
+        ["Spacing.MarginBottom"] = "2",
+        ["Spacing.MarginLeft"] = "2",
+        ["Spacing.PaddingTop"] = "4",
+        ["Spacing.PaddingRight"] = "2",
+        ["Spacing.PaddingBottom"] = "4",
+        ["Spacing.PaddingLeft"] = "1",
+        ["Flex.Shrink"] = "0",
+        ["Text.Wrap"] = "NoWrap",
+    };
+
     /// <summary>
-    /// True if texts inside a box inherit the member from it.
+    /// Font size and color of a text when neither it nor a parent sets them: the root of the game's default theme.
+    /// </summary>
+    public const double DefaultFontSize = 14;
+
+    /// <inheritdoc cref="DefaultFontSize"/>
+    public static readonly Color DefaultTextColor = Color.FromRgb(27, 27, 27);
+
+    /// <summary>
+    /// The value the game's default theme gives a text for <paramref name="member"/>, or null if it sets none.
+    /// </summary>
+    public static string? TextDefault(string member)
+    {
+        return TextDefaults.GetValueOrDefault(member);
+    }
+
+    /// <summary>
+    /// True if texts inside a box inherit the member from it. Wrapping is not: the theme sets it on every text.
     /// </summary>
     public static bool IsInherited(string member)
     {
-        return member.StartsWith("Text.", StringComparison.Ordinal) && member != "Text.Overflow";
+        return member.StartsWith("Text.", StringComparison.Ordinal) && member is not ("Text.Overflow" or "Text.Wrap");
     }
 
     private static readonly Dictionary<string, StyleProperty> ByMember = All.ToDictionary(property => property.Member);

@@ -15,8 +15,8 @@
           "Flex.Direction": "Row",
           "Align.AlignItems": "Center",
           "Position.Position": "Absolute",
-          "Position.Left": "32",
-          "Position.Top": "20"
+          "Position.Left": "1.7%",
+          "Position.Top": "1.9%"
         },
         "Children": [
           {
@@ -38,10 +38,10 @@
                 "IsBound": false,
                 "Styles": {
                   "Position.Position": "Absolute",
-                  "Position.Left": "14",
-                  "Position.Top": "14",
-                  "Size.Width": "36",
-                  "Size.Height": "36",
+                  "Position.Left": "21.9%",
+                  "Position.Top": "21.9%",
+                  "Size.Width": "56.2%",
+                  "Size.Height": "56.2%",
                   "Background.Color": "#594FA3FF",
                   "Transform.Rotate": "45"
                 },
@@ -53,10 +53,10 @@
                 "IsBound": false,
                 "Styles": {
                   "Position.Position": "Absolute",
-                  "Position.Left": "20",
-                  "Position.Top": "20",
-                  "Size.Width": "24",
-                  "Size.Height": "24",
+                  "Position.Left": "31.2%",
+                  "Position.Top": "31.2%",
+                  "Size.Width": "37.5%",
+                  "Size.Height": "37.5%",
                   "Background.Color": "#FF4FA3FF",
                   "Transform.Rotate": "45"
                 },
@@ -68,10 +68,10 @@
                 "IsBound": false,
                 "Styles": {
                   "Position.Position": "Absolute",
-                  "Position.Left": "28",
-                  "Position.Top": "28",
-                  "Size.Width": "8",
-                  "Size.Height": "8",
+                  "Position.Left": "43.8%",
+                  "Position.Top": "43.8%",
+                  "Size.Width": "12.5%",
+                  "Size.Height": "12.5%",
                   "Background.Color": "#FF14181F",
                   "Transform.Rotate": "45"
                 },
@@ -83,10 +83,10 @@
                 "IsBound": false,
                 "Styles": {
                   "Position.Position": "Absolute",
-                  "Position.Left": "4",
-                  "Position.Top": "4",
-                  "Size.Width": "56",
-                  "Size.Height": "56",
+                  "Position.Left": "6.2%",
+                  "Position.Top": "6.2%",
+                  "Size.Width": "87.5%",
+                  "Size.Height": "87.5%",
                   "Border.Color": "#FF4FA3FF",
                   "Border.Width": "2",
                   "Border.Radius": "50%"

@@ -150,15 +150,21 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin
   **Guides** to see and snap to a 10% grid, and hold Shift to step by 8 px or 1%. Drag elements in the tree to
   reorder them or drop them into a box. Right-click anywhere for actions such as **Place freely**, double-click a
   text to edit it, and drag a numeric field's label left or right to change its value.
-- Scaling: DisplayKit's panel scales the UI with the screen (UI Toolkit *Scale With Screen Size*, 1920 x 1080
-  reference, matching the width), so pixel values, texts included, keep
-  their proportions on every resolution. The preview applies the same scale and shows the factor in the status
-  bar.
+- Scaling: DisplayKit's panel keeps a constant physical size (UI Toolkit *Constant Physical Size*, 96 DPI
+  reference), so the UI scale is the player's display scaling (1.5 at 150% in Windows), whatever the resolution.
+  Pixel values, texts included, take more or less of the screen from one player to another; only percents follow
+  the screen. Pick a **Resolution** and a **Display scaling** to preview a player's screen; the status bar shows
+  the factor and the layout size.
+- Texts: the game's default theme gives every text a margin (4 top and right, 2 bottom and left), a padding (4 top
+  and bottom, 2 right, 1 left), no wrapping and no shrinking, with a 14 px dark font unless set. The preview applies
+  them and the inspector shows them as placeholders; set a value to replace one.
 - Resolution: dragging writes positions and sizes in percent of the parent, pinned to the nearest edge, and new
   boxes start in percent, so a view keeps its place and proportions on every screen. **Convert to %** (right-click) turns the remaining pixel positions, sizes, margins and paddings of the selection and its children
   into percents, from the layout at the previewed resolution; select the Screen to convert the whole view. Text
-  sizes, border widths and corner radii stay in pixels, and so do sizes inside a box that sizes itself to its
-  content: UI Toolkit cannot resolve a percent there.
+  sizes, border widths and corner radii stay in pixels, and so do sizes, margins and paddings inside a box that
+  sizes itself to its content: UI Toolkit cannot resolve a percent there. A width and a height in percent follow the
+  screen separately, so the shape changes with the aspect ratio: keep a part that must keep its shape, such as an
+  icon or a circle, in pixels, and place it in percent.
 - Undo and redo with Ctrl+Z and Ctrl+Y, save with Ctrl+S.
 - Language: English, French or Spanish, picked in the **?** menu and remembered in
   `%APPDATA%\Iris.Editor\settings.json` (the system language by default). The generated code stays in English.
@@ -185,6 +191,15 @@ dotnet run --project tools/Iris.Editor -- --export src/MyPlugin/Views/MyView.iri
 ```
 
 Pass the project folder instead of a view to export every view of the project; the exit code is 1 if one fails.
+
+To run **Convert to %** on a whole saved view, then save and export it:
+
+```
+dotnet run --project tools/Iris.Editor -- --to-percent src/MyPlugin/Views/MyView.iris.json
+```
+
+The conversion reads the layout of the preview at 1920 x 1080 and 100%, so the editor window opens for the time it
+takes.
 
 `src/Iris.Example/Views/DayCycle.iris.json` and `ServerBrand.iris.json` are complete examples.
 

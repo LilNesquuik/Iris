@@ -229,7 +229,7 @@
     <value>{0} valor(es) convertidos a porcentaje.</value>
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
-    <value>{0} valor(es) convertidos a porcentaje. {1} tamaño(s) siguen en píxeles: su caja se ajusta a su contenido, dale primero un ancho o un alto.</value>
+    <value>{0} valor(es) convertidos a porcentaje. {1} valor(es) siguen en píxeles: su padre se ajusta a su contenido, dale primero un ancho o un alto.</value>
   </data>
   <data name="FormatHeadingViews" xml:space="preserve">
     <value>Vistas de {0}</value>
@@ -238,7 +238,7 @@
     <value>{0} ({1} más en la pestaña Código)</value>
   </data>
   <data name="FormatNothingToConvertKept" xml:space="preserve">
-    <value>Nada que convertir. {0} tamaño(s) siguen en píxeles: su caja se ajusta a su contenido, dale primero un ancho o un alto.</value>
+    <value>Nada que convertir. {0} valor(es) siguen en píxeles: su padre se ajusta a su contenido, dale primero un ancho o un alto.</value>
   </data>
   <data name="FormatSaveChanges" xml:space="preserve">
     <value>¿Guardar los cambios de {0}?</value>
@@ -301,7 +301,7 @@
     <value>Parte del espacio libre del padre que ocupa este elemento en la dirección. 1 llena lo que queda; dos hermanos a 1 se lo reparten. 0 (por defecto) conserva su tamaño.</value>
   </data>
   <data name="HintFlexShrink" xml:space="preserve">
-    <value>Cuánto cede este elemento cuando su padre es demasiado pequeño. 1 (por defecto) encoge como sus hermanos; 0 nunca encoge.</value>
+    <value>Cuánto cede este elemento cuando su padre es demasiado pequeño. 1 (por defecto en una caja) encoge como sus hermanos; 0 (por defecto en un texto) nunca encoge.</value>
   </data>
   <data name="HintFlexWrap" xml:space="preserve">
     <value>Ajuste lleva a una nueva línea los hijos que no caben, en lugar de encogerlos. Ajuste inverso apila las líneas en el otro sentido.</value>
@@ -370,7 +370,7 @@
     <value>Espacio extra entre palabras, en píxeles. Fijado en una caja o la pantalla, los textos de dentro lo heredan.</value>
   </data>
   <data name="HintTextWrap" xml:space="preserve">
-    <value>Normal (por defecto) divide el texto largo en líneas cuando el ancho está limitado. Sin ajuste mantiene una sola línea. Fijado en una caja o la pantalla, los textos de dentro lo heredan.</value>
+    <value>Sin ajuste (por defecto) mantiene una sola línea. Normal divide el texto largo en líneas cuando el ancho está limitado.</value>
   </data>
   <data name="HintTransformRotate" xml:space="preserve">
     <value>Gira el elemento y su contenido alrededor de su centro, en grados, en sentido horario. La disposición alrededor no cambia.</value>
@@ -783,6 +783,9 @@ Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
   </data>
   <data name="TextResolution" xml:space="preserve">
     <value>Resolución</value>
+  </data>
+  <data name="TextScaling" xml:space="preserve">
+    <value>Escala de pantalla</value>
   </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Ajustar</value>

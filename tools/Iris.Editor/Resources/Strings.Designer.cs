@@ -706,7 +706,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Converted {0} value(s) to percent. {1} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first..
+        ///   Looks up a localized string similar to Converted {0} value(s) to percent. {1} value(s) stay in pixels: their parent sizes itself to its content, give it a width or height first..
         /// </summary>
         internal static string FormatConvertedKept {
             get {
@@ -733,7 +733,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nothing to convert. {0} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first..
+        ///   Looks up a localized string similar to Nothing to convert. {0} value(s) stay in pixels: their parent sizes itself to its content, give it a width or height first..
         /// </summary>
         internal static string FormatNothingToConvertKept {
             get {
@@ -922,7 +922,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How much this element gives up when its parent is too small. 1 (default) shrinks like its siblings; 0 never shrinks..
+        ///   Looks up a localized string similar to How much this element gives up when its parent is too small. 1 (default for a box) shrinks like its siblings; 0 (default for a text) never shrinks..
         /// </summary>
         internal static string HintFlexShrink {
             get {
@@ -1129,7 +1129,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Normal (default) breaks long text into lines when its width is limited. No Wrap keeps a single line. Set on a box or the screen, the texts inside inherit it..
+        ///   Looks up a localized string similar to No Wrap (default) keeps a single line. Normal breaks long text into lines when its width is limited..
         /// </summary>
         internal static string HintTextWrap {
             get {
@@ -2370,7 +2370,16 @@ namespace Iris.Editor {
                 return ResourceManager.GetString("TextResolution", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Display scaling.
+        /// </summary>
+        internal static string TextScaling {
+            get {
+                return ResourceManager.GetString("TextScaling", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Snap.
         /// </summary>

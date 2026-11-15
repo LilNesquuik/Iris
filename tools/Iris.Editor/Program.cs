@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 
 namespace Iris.Editor;
 
@@ -18,12 +19,37 @@ internal static class Program
         if (args is ["--export", string path])
             return Export(path);
 
-        AppBuilder.Configure(() => new App(args.FirstOrDefault(arg => !arg.StartsWith("--")) ?? null))
+        if (args is ["--to-percent", string view])
+            return ToPercent(view);
+
+        return Run(args.FirstOrDefault(arg => !arg.StartsWith("--")), toPercent: false, args);
+    }
+
+    private static int Run(string? path, bool toPercent, string[] args)
+    {
+        return AppBuilder.Configure(() => new App(path, toPercent))
             .UsePlatformDetect()
             .LogToTrace()
             .StartWithClassicDesktopLifetime(args);
+    }
 
-        return 0;
+    // Convert to % on a whole saved view, then saves it and regenerates its code. The conversion reads the layout
+    // of the preview, so the editor window opens for the time it takes.
+    private static int ToPercent(string path)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+        try
+        {
+            ViewDocument.Load(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+        {
+            Console.Error.WriteLine($"error: {exception.Message}");
+            return 1;
+        }
+
+        return Run(path, toPercent: true, []);
     }
 
     // Regenerates the code of a saved view without opening the editor, for scripts and CI.
@@ -71,7 +97,7 @@ internal static class Program
     }
 }
 
-internal sealed class App(string? path) : Application
+internal sealed class App(string? path, bool toPercent) : Application
 {
     public override void Initialize()
     {
@@ -90,7 +116,14 @@ internal sealed class App(string? path) : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new MainWindow(path);
+        {
+            MainWindow window = new(path);
+            desktop.MainWindow = window;
+
+            // Posted, so the preview is laid out before the conversion reads it.
+            if (toPercent)
+                window.Opened += (_, _) => Dispatcher.UIThread.Post(() => desktop.Shutdown(window.ConvertViewToPercent() ? 0 : 1), DispatcherPriority.Background);
+        }
 
         base.OnFrameworkInitializationCompleted();
     }

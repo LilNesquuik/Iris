@@ -229,7 +229,7 @@
     <value>{0} valeur(s) converties en pourcentage.</value>
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
-    <value>{0} valeur(s) converties en pourcentage. {1} taille(s) restent en pixels : leur boîte s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
+    <value>{0} valeur(s) converties en pourcentage. {1} valeur(s) restent en pixels : leur parent s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
   </data>
   <data name="FormatHeadingViews" xml:space="preserve">
     <value>Vues de {0}</value>
@@ -238,7 +238,7 @@
     <value>{0} ({1} de plus dans l'onglet Code)</value>
   </data>
   <data name="FormatNothingToConvertKept" xml:space="preserve">
-    <value>Rien à convertir. {0} taille(s) restent en pixels : leur boîte s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
+    <value>Rien à convertir. {0} valeur(s) restent en pixels : leur parent s'adapte à son contenu, donnez-lui d'abord une largeur ou une hauteur.</value>
   </data>
   <data name="FormatSaveChanges" xml:space="preserve">
     <value>Enregistrer les modifications de {0} ?</value>
@@ -301,7 +301,7 @@
     <value>Part de l'espace libre du parent que prend cet élément dans la direction. 1 remplit ce qui reste ; deux voisins à 1 se le partagent. 0 (par défaut) garde sa propre taille.</value>
   </data>
   <data name="HintFlexShrink" xml:space="preserve">
-    <value>Ce que cet élément cède quand son parent est trop petit. 1 (par défaut) rétrécit comme ses voisins ; 0 ne rétrécit jamais.</value>
+    <value>Ce que cet élément cède quand son parent est trop petit. 1 (par défaut pour une boîte) rétrécit comme ses voisins ; 0 (par défaut pour un texte) ne rétrécit jamais.</value>
   </data>
   <data name="HintFlexWrap" xml:space="preserve">
     <value>Retour à la ligne place sur une nouvelle ligne les enfants qui ne tiennent pas, au lieu de les rétrécir. Retour inversé empile les lignes dans l'autre sens.</value>
@@ -370,7 +370,7 @@
     <value>Espace supplémentaire entre les mots, en pixels. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextWrap" xml:space="preserve">
-    <value>Normal (par défaut) coupe les textes longs en lignes quand la largeur est limitée. Sans retour garde une seule ligne. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
+    <value>Sans retour (par défaut) garde une seule ligne. Normal coupe les textes longs en lignes quand la largeur est limitée.</value>
   </data>
   <data name="HintTransformRotate" xml:space="preserve">
     <value>Fait tourner l'élément et son contenu autour de son centre, en degrés, dans le sens horaire. La disposition autour ne change pas.</value>
@@ -783,6 +783,9 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   </data>
   <data name="TextResolution" xml:space="preserve">
     <value>Résolution</value>
+  </data>
+  <data name="TextScaling" xml:space="preserve">
+    <value>Mise à l'échelle</value>
   </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Aimanter</value>

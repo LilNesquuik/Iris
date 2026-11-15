@@ -229,7 +229,7 @@
     <value>Converted {0} value(s) to percent.</value>
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
-    <value>Converted {0} value(s) to percent. {1} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first.</value>
+    <value>Converted {0} value(s) to percent. {1} value(s) stay in pixels: their parent sizes itself to its content, give it a width or height first.</value>
   </data>
   <data name="FormatHeadingViews" xml:space="preserve">
     <value>Views of {0}</value>
@@ -238,7 +238,7 @@
     <value>{0} ({1} more in the Code tab)</value>
   </data>
   <data name="FormatNothingToConvertKept" xml:space="preserve">
-    <value>Nothing to convert. {0} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first.</value>
+    <value>Nothing to convert. {0} value(s) stay in pixels: their parent sizes itself to its content, give it a width or height first.</value>
   </data>
   <data name="FormatSaveChanges" xml:space="preserve">
     <value>Save the changes to {0}?</value>
@@ -301,7 +301,7 @@
     <value>Share of the parent's free space this element takes along the direction. 1 fills what is left; two siblings at 1 split it evenly. 0 (default) keeps its own size.</value>
   </data>
   <data name="HintFlexShrink" xml:space="preserve">
-    <value>How much this element gives up when its parent is too small. 1 (default) shrinks like its siblings; 0 never shrinks.</value>
+    <value>How much this element gives up when its parent is too small. 1 (default for a box) shrinks like its siblings; 0 (default for a text) never shrinks.</value>
   </data>
   <data name="HintFlexWrap" xml:space="preserve">
     <value>Wrap moves the children that do not fit to a new line instead of shrinking them. Wrap Reverse stacks the lines the other way.</value>
@@ -370,7 +370,7 @@
     <value>Extra space between words, in pixels. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextWrap" xml:space="preserve">
-    <value>Normal (default) breaks long text into lines when its width is limited. No Wrap keeps a single line. Set on a box or the screen, the texts inside inherit it.</value>
+    <value>No Wrap (default) keeps a single line. Normal breaks long text into lines when its width is limited.</value>
   </data>
   <data name="HintTransformRotate" xml:space="preserve">
     <value>Turns the element and its content around its center, in degrees, clockwise. The layout around it does not change.</value>
@@ -783,6 +783,9 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   </data>
   <data name="TextResolution" xml:space="preserve">
     <value>Resolution</value>
+  </data>
+  <data name="TextScaling" xml:space="preserve">
+    <value>Display scaling</value>
   </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Snap</value>

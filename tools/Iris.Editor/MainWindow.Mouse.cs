@@ -486,7 +486,7 @@ internal sealed partial class MainWindow
 
         if (!(drag.IsAbsolute && stretched))
         {
-            styles[axis.SizeKey] = drag.IsAbsolute || HasDefiniteSize(drag.Parent, axis)
+            styles[axis.SizeKey] = drag.IsAbsolute || HasDefiniteSize(drag.Parent, axis.StartKey, axis.EndKey, axis.SizeKey)
                 ? Percent(size, axis.SizeBasis, snap)
                 : FormatLike(null, size, axis.SizeBasis, snap);
 
@@ -499,11 +499,11 @@ internal sealed partial class MainWindow
 
     // A percent size of a layout child needs a parent whose size does not depend on its children: UI Toolkit
     // resolves it to auto otherwise. Such children stay in pixels.
-    private static bool HasDefiniteSize(ViewNode parent, Axis axis)
+    private static bool HasDefiniteSize(ViewNode parent, string startKey, string endKey, string sizeKey)
     {
         return parent.Kind == NodeKind.Screen
-            || parent.Styles.ContainsKey(axis.SizeKey)
-            || (parent.Styles.GetValueOrDefault("Position.Position") == "Absolute" && parent.Styles.ContainsKey(axis.StartKey) && parent.Styles.ContainsKey(axis.EndKey));
+            || parent.Styles.ContainsKey(sizeKey)
+            || (parent.Styles.GetValueOrDefault("Position.Position") == "Absolute" && parent.Styles.ContainsKey(startKey) && parent.Styles.ContainsKey(endKey));
     }
 
     private static string Percent(double pixels, double basis, bool snap)
@@ -688,7 +688,7 @@ internal sealed partial class MainWindow
 
     // Rewrites pixel values in percent of what UI Toolkit resolves them against: offsets and sizes against the
     // parent, margins and paddings against the parent's width. Parents go first, so their sizes become set before
-    // their children's are checked.
+    // their children's are checked. Values that would make a parent depend on its own children stay in pixels.
     private void ConvertToPercent()
     {
         if (_rootView == null)
@@ -717,23 +717,20 @@ internal sealed partial class MainWindow
                 Convert(styles, "Position.Top", padding.Height);
                 Convert(styles, "Position.Bottom", padding.Height);
 
-                // Sizes in percent need a parent whose size does not depend on its children.
+                // Sizes, margins and paddings in percent need a parent whose size does not depend on its children:
+                // margins and paddings refer to the parent's width, even the top and bottom ones.
                 ViewNode parentState = new() { Kind = parent.Kind, Styles = updates.FirstOrDefault(u => u.Node == parent).Styles ?? parent.Styles };
-                if (absolute || HasDefiniteSize(parentState, new Axis("Position.Left", "Position.Right", "Size.Width", 0, 0, 0, 0, 0, 0)))
-                    Convert(styles, "Size.Width", content.Width);
-                else if (IsPixels(styles.GetValueOrDefault("Size.Width")))
-                    kept++;
+                bool definiteWidth = absolute || HasDefiniteSize(parentState, "Position.Left", "Position.Right", "Size.Width");
+                bool definiteHeight = absolute || HasDefiniteSize(parentState, "Position.Top", "Position.Bottom", "Size.Height");
 
-                if (absolute || HasDefiniteSize(parentState, new Axis("Position.Top", "Position.Bottom", "Size.Height", 0, 0, 0, 0, 0, 0)))
-                    Convert(styles, "Size.Height", content.Height);
-                else if (IsPixels(styles.GetValueOrDefault("Size.Height")))
-                    kept++;
+                ConvertIf(definiteWidth, styles, "Size.Width", content.Width);
+                ConvertIf(definiteHeight, styles, "Size.Height", content.Height);
 
                 foreach (string key in MarginKeys)
-                    Convert(styles, key, widthBasis);
+                    ConvertIf(definiteWidth, styles, key, widthBasis);
 
                 foreach (string key in PaddingKeys)
-                    Convert(styles, key, widthBasis);
+                    ConvertIf(definiteWidth, styles, key, widthBasis);
             }
             else
             {
@@ -745,6 +742,14 @@ internal sealed partial class MainWindow
 
             foreach (ViewNode child in node.Children)
                 Visit(child, node);
+        }
+
+        void ConvertIf(bool definite, Dictionary<string, string> styles, string key, double basis)
+        {
+            if (definite)
+                Convert(styles, key, basis);
+            else if (IsPixels(styles.GetValueOrDefault(key)))
+                kept++;
         }
 
         void Convert(Dictionary<string, string> styles, string key, double basis)
@@ -947,7 +952,7 @@ internal sealed partial class MainWindow
             if (!e.GetCurrentPoint(label).Properties.IsLeftButtonPressed)
                 return;
 
-            string text = string.IsNullOrWhiteSpace(box.Text) ? property.Placeholder ?? "0" : box.Text;
+            string text = string.IsNullOrWhiteSpace(box.Text) ? box.PlaceholderText ?? "0" : box.Text;
             startValue = 0;
             percent = false;
 
