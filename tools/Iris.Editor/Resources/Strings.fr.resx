@@ -784,9 +784,6 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   <data name="TextResolution" xml:space="preserve">
     <value>Résolution</value>
   </data>
-  <data name="TextScaling" xml:space="preserve">
-    <value>Mise à l'échelle</value>
-  </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Aimanter</value>
   </data>

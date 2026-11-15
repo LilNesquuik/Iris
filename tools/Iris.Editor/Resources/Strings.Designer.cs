@@ -2372,15 +2372,6 @@ namespace Iris.Editor {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Display scaling.
-        /// </summary>
-        internal static string TextScaling {
-            get {
-                return ResourceManager.GetString("TextScaling", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Snap.
         /// </summary>
         internal static string TextSnap {

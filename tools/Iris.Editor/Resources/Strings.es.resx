@@ -784,9 +784,6 @@ Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
   <data name="TextResolution" xml:space="preserve">
     <value>Resolución</value>
   </data>
-  <data name="TextScaling" xml:space="preserve">
-    <value>Escala de pantalla</value>
-  </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Ajustar</value>
   </data>

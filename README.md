@@ -150,11 +150,12 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin
   **Guides** to see and snap to a 10% grid, and hold Shift to step by 8 px or 1%. Drag elements in the tree to
   reorder them or drop them into a box. Right-click anywhere for actions such as **Place freely**, double-click a
   text to edit it, and drag a numeric field's label left or right to change its value.
-- Scaling: DisplayKit's panel keeps a constant physical size (UI Toolkit *Constant Physical Size*, 96 DPI
-  reference), so the UI scale is the player's display scaling (1.5 at 150% in Windows), whatever the resolution.
-  Pixel values, texts included, take more or less of the screen from one player to another; only percents follow
-  the screen. Pick a **Resolution** and a **Display scaling** to preview a player's screen; the status bar shows
-  the factor and the layout size.
+- Scaling: the editor assumes DisplayKit's panel scales with the screen (UI Toolkit *Scale With Screen Size*,
+  1920 x 1080 reference, Match = 1 for the height). The layout is then 1080 units high for every player, whatever
+  the resolution and the display scaling: pixel values, texts included, take the same share of the screen height,
+  and a shape keeps its proportions. Only the layout width follows the aspect ratio (1920 units in 16:9, 2560 on a
+  2560 x 1080 ultrawide, 1350 on a 1280 x 1024 screen). Pick a **Resolution** to preview a player's screen; the
+  status bar shows the factor and the layout size.
 - Texts: the game's default theme gives every text a margin (4 top and right, 2 bottom and left), a padding (4 top
   and bottom, 2 right, 1 left), no wrapping and no shrinking, with a 14 px dark font unless set. The preview applies
   them and the inspector shows them as placeholders; set a value to replace one.
@@ -198,8 +199,7 @@ To run **Convert to %** on a whole saved view, then save and export it:
 dotnet run --project tools/Iris.Editor -- --to-percent src/MyPlugin/Views/MyView.iris.json
 ```
 
-The conversion reads the layout of the preview at 1920 x 1080 and 100%, so the editor window opens for the time it
-takes.
+The conversion reads the layout of the preview at 1920 x 1080, so the editor window opens for the time it takes.
 
 `src/Iris.Example/Views/DayCycle.iris.json` and `ServerBrand.iris.json` are complete examples.
 

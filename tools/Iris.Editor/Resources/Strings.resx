@@ -784,9 +784,6 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   <data name="TextResolution" xml:space="preserve">
     <value>Resolution</value>
   </data>
-  <data name="TextScaling" xml:space="preserve">
-    <value>Display scaling</value>
-  </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Snap</value>
   </data>

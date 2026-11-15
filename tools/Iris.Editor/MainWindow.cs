@@ -23,13 +23,12 @@ namespace Iris.Editor;
 /// </summary>
 internal sealed partial class MainWindow : Window
 {
-    // DisplayKit's panel, read from the game files ("DisplayKit Panel Settings" in resources.assets): Constant Physical
-    // Size, 96 reference DPI, scale 1. The UI scale is the screen DPI over the reference, which on Windows is the
-    // display scaling (150% is 144 DPI), whatever the resolution. Change here if the game ships other panel settings.
-    private const double ReferenceDpi = 96;
-
-    // Windows display scalings, in percent. 100% is 96 DPI.
-    private static readonly int[] Scalings = [100, 125, 150, 175, 200];
+    // The panel settings this editor assumes for DisplayKit: Scale With Screen Size, 1920 x 1080 reference, Match 1
+    // (height). The layout is then 1080 units high on every screen and its width follows the aspect ratio, whatever
+    // the resolution and the display scaling. Change here if the game ships other panel settings.
+    private const double ReferenceWidth = 1920;
+    private const double ReferenceHeight = 1080;
+    private const double MatchHeight = 1;
 
     private static FilePickerFileType ViewFileType => new(Strings.FileTypeView) { Patterns = ["*.iris.json"] };
     private static readonly IBrush ErrorBrush = Brush("#F07178");
@@ -115,8 +114,8 @@ internal sealed partial class MainWindow : Window
     private string? _lastChangeKey;
     private DateTime _lastChangeTime;
     // Layout size of the previewed screen, in UI Toolkit units after the panel scale (see LayoutSize).
-    private int _width = 1920;
-    private int _height = 1080;
+    private int _width = (int)ReferenceWidth;
+    private int _height = (int)ReferenceHeight;
 
     public MainWindow(string? path)
     {
@@ -351,21 +350,15 @@ internal sealed partial class MainWindow : Window
     private Control BuildCenter()
     {
         ComboBox resolution = new() { ItemsSource = Resolutions.Select(r => r.Label).ToArray(), SelectedIndex = 0 };
-        ComboBox scaling = new() { ItemsSource = Scalings.Select(s => $"{s}%").ToArray(), SelectedIndex = 0 };
 
         void ShowScale()
         {
             (_, int screenWidth, int screenHeight) = Resolutions[Math.Max(0, resolution.SelectedIndex)];
-            (_width, _height, double factor) = LayoutSize(screenWidth, screenHeight, Scalings[Math.Max(0, scaling.SelectedIndex)] * ReferenceDpi / 100);
+            (_width, _height, double factor) = LayoutSize(screenWidth, screenHeight);
             _scale.Text = L.F(Strings.FormatUiScale, factor, _width, _height);
         }
 
         resolution.SelectionChanged += (_, _) =>
-        {
-            ShowScale();
-            RefreshPreview();
-        };
-        scaling.SelectionChanged += (_, _) =>
         {
             ShowScale();
             RefreshPreview();
@@ -387,7 +380,6 @@ internal sealed partial class MainWindow : Window
         // Wraps to a second line when the window is too narrow for every option.
         WrapPanel options = new() { ItemSpacing = 14, LineSpacing = 6, ItemsAlignment = WrapPanelItemsAlignment.End, VerticalAlignment = VerticalAlignment.Center };
         options.Children.Add(Labeled(Strings.TextResolution, resolution));
-        options.Children.Add(Labeled(Strings.TextScaling, scaling));
         options.Children.Add(Labeled(Strings.TextBackdrop, backdrop));
         options.Children.Add(hud);
         options.Children.Add(snap);
@@ -454,11 +446,13 @@ internal sealed partial class MainWindow : Window
         Title = $"Iris Editor - {(_project == null ? "" : $"{_project.Name} - ")}{(_path == null ? Strings.Untitled : Path.GetFileName(_path))}{(_dirty ? " *" : "")}";
     }
 
-    // UI Toolkit's Constant Physical Size: the panel scale is the screen DPI over the reference DPI, and layout
-    // happens in screen pixels divided by it.
-    private static (int Width, int Height, double Scale) LayoutSize(int screenWidth, int screenHeight, double screenDpi)
+    // UI Toolkit's Scale With Screen Size (Match Width Or Height): the panel scale goes from the width ratio to the
+    // height ratio as the match goes from 0 to 1, and layout happens in screen pixels divided by it.
+    private static (int Width, int Height, double Scale) LayoutSize(int screenWidth, int screenHeight)
     {
-        double scale = screenDpi / ReferenceDpi;
+        double widthRatio = screenWidth / ReferenceWidth;
+        double heightRatio = screenHeight / ReferenceHeight;
+        double scale = widthRatio + (heightRatio - widthRatio) * MatchHeight;
         return ((int)Math.Round(screenWidth / scale), (int)Math.Round(screenHeight / scale), scale);
     }
 
