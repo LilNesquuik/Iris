@@ -34,7 +34,7 @@ internal static class L
     /// </summary>
     public static void Load()
     {
-        Settings? saved = Read();
+        EditorSettings? saved = Read();
         TutorialSeen = saved?.TutorialSeen ?? false;
         Recent.Clear();
         Recent.AddRange((saved?.RecentProjects ?? []).Where(path => !string.IsNullOrWhiteSpace(path)).Take(MaxRecent));
@@ -130,7 +130,7 @@ internal static class L
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings(Current.ToString(), TutorialSeen, Recent)));
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new EditorSettings(Current.ToString(), TutorialSeen, Recent)));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -138,11 +138,11 @@ internal static class L
         }
     }
 
-    private static Settings? Read()
+    private static EditorSettings? Read()
     {
         try
         {
-            return File.Exists(SettingsPath) ? JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath)) : null;
+            return File.Exists(SettingsPath) ? JsonSerializer.Deserialize<EditorSettings>(File.ReadAllText(SettingsPath)) : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -164,6 +164,9 @@ internal static class L
             _ => Language.English,
         };
     }
-
-    private sealed record Settings(string? Language, bool TutorialSeen = false, List<string>? RecentProjects = null);
 }
+
+/// <summary>
+/// Saved in <c>%APPDATA%\Iris.Editor\settings.json</c>.
+/// </summary>
+internal sealed record EditorSettings(string? Language, bool TutorialSeen = false, List<string>? RecentProjects = null);

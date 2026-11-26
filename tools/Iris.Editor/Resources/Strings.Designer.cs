@@ -697,6 +697,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Wrote {0}.
+        /// </summary>
+        internal static string FormatWrote {
+            get {
+                return ResourceManager.GetString("FormatWrote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Elements.
         /// </summary>
         internal static string HeadingElements {

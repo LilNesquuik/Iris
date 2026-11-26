@@ -281,7 +281,7 @@ internal static partial class CodeGenerator
             {
                 if (property.Targets.HasFlag(target)
                     && node.Styles.TryGetValue(property.Member, out string? raw)
-                    && StyleCatalog.ToCode(property, raw) is string value)
+                    && StyleCatalog.ToCode(property, raw) is { } value)
                 {
                     Line($"{variable}.{property.Member} = {value};");
                 }

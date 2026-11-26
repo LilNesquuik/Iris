@@ -2,9 +2,11 @@ namespace Iris.Example.Views;
 
 /// <summary>
 /// Server branding block at the top left, always shown: logo, title, subtitle and an underline rule. Global element.
-/// The title and subtitle are set from the constructor or <see cref="SetBrand"/>.
+/// The title and subtitle are set from the constructor or <see cref="SetBrand"/>, shown in capitals.
 /// </summary>
-public sealed partial class ServerBrand
+/// <param name="title">Title shown in capitals.</param>
+/// <param name="subtitle">Subtitle shown in capitals.</param>
+public sealed partial class ServerBrand(string title = ServerBrand.DefaultTitle, string subtitle = ServerBrand.DefaultSubtitle)
 {
     /// <summary>
     /// Title shown by default.
@@ -16,17 +18,8 @@ public sealed partial class ServerBrand
     /// </summary>
     public const string DefaultSubtitle = "Welcome";
 
-    private string _brandTitle;
-    private string _brandSubtitle;
-
-    /// <summary>
-    /// Creates the block with its title and subtitle, shown in capitals.
-    /// </summary>
-    public ServerBrand(string title = DefaultTitle, string subtitle = DefaultSubtitle)
-    {
-        _brandTitle = title;
-        _brandSubtitle = subtitle;
-    }
+    private string _brandTitle = title;
+    private string _brandSubtitle = subtitle;
 
     /// <summary>
     /// Below <see cref="DayCycle"/>.
@@ -41,7 +34,8 @@ public sealed partial class ServerBrand
         _brandTitle = title;
         _brandSubtitle = subtitle;
 
-        // Before Build, OnBuilt shows them.
+        // Before Build, OnBuilt shows them. The generated field is declared null! but stays null until Build.
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (_title == null)
             return;
 

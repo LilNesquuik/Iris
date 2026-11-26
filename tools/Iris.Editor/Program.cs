@@ -15,7 +15,7 @@ internal static class Program
     {
         L.Load();
 
-        if (args is ["--export", string path])
+        if (args is ["--export", { } path])
             return Export(path);
 
         AppBuilder.Configure(() => new App(args.FirstOrDefault(arg => !arg.StartsWith("--")) ?? null))
@@ -41,7 +41,7 @@ internal static class Program
             string directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
 
             foreach (string file in CodeGenerator.Export(document, directory))
-                Console.WriteLine($"Wrote {file}");
+                Console.WriteLine(L.F(Strings.FormatWrote, file));
 
             return 0;
         }
@@ -54,7 +54,7 @@ internal static class Program
 
     private static int ExportProject(string directory)
     {
-        if (IrisProject.Find(directory) is not IrisProject project)
+        if (IrisProject.Find(directory) is not { } project)
         {
             Console.Error.WriteLine($"error: {L.F(Strings.StatusNoProject, directory)}");
             return 1;
@@ -62,7 +62,7 @@ internal static class Program
 
         List<string> problems = [];
         foreach (string file in project.ExportAll(problems))
-            Console.WriteLine($"Wrote {file}");
+            Console.WriteLine(L.F(Strings.FormatWrote, file));
 
         foreach (string problem in problems)
             Console.Error.WriteLine($"error: {problem}");

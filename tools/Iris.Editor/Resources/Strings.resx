@@ -225,6 +225,9 @@
   <data name="FormatUiScale" xml:space="preserve">
     <value>UI scale x{0:0.##} ({1} x {2} units)</value>
   </data>
+  <data name="FormatWrote" xml:space="preserve">
+    <value>Wrote {0}</value>
+  </data>
   <data name="HeadingElements" xml:space="preserve">
     <value>Elements</value>
   </data>

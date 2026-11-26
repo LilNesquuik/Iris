@@ -225,6 +225,9 @@
   <data name="FormatUiScale" xml:space="preserve">
     <value>Échelle de l'interface x{0:0.##} ({1} x {2} unités)</value>
   </data>
+  <data name="FormatWrote" xml:space="preserve">
+    <value>Fichier écrit : {0}</value>
+  </data>
   <data name="HeadingElements" xml:space="preserve">
     <value>Éléments</value>
   </data>
