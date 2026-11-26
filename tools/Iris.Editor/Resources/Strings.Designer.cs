@@ -580,7 +580,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code..
+        ///   Looks up a localized string similar to The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code. Unity rich text tags work: &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;....
         /// </summary>
         internal static string FieldContentTip {
             get {
@@ -711,6 +711,15 @@ namespace Iris.Editor {
         internal static string HeadingElements {
             get {
                 return ResourceManager.GetString("HeadingElements", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recent projects.
+        /// </summary>
+        internal static string HeadingRecentProjects {
+            get {
+                return ResourceManager.GetString("HeadingRecentProjects", resourceCulture);
             }
         }
         
@@ -2030,6 +2039,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Clear recent projects.
+        /// </summary>
+        internal static string ToolClearRecent {
+            get {
+                return ResourceManager.GetString("ToolClearRecent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Convert to %.
         /// </summary>
         internal static string ToolConvertToPercent {
@@ -2129,6 +2147,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open recent.
+        /// </summary>
+        internal static string ToolOpenRecent {
+            get {
+                return ResourceManager.GetString("ToolOpenRecent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Out of box.
         /// </summary>
         internal static string ToolOutOfBox {
@@ -2143,6 +2170,15 @@ namespace Iris.Editor {
         internal static string ToolRedo {
             get {
                 return ResourceManager.GetString("ToolRedo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from the list.
+        /// </summary>
+        internal static string ToolRemoveRecent {
+            get {
+                return ResourceManager.GetString("ToolRemoveRecent", resourceCulture);
             }
         }
         

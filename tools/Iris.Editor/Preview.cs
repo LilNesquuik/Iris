@@ -356,11 +356,11 @@ internal sealed class NodeView : Control
         string anchor = Style("Text.Align") ?? "UpperLeft";
         string style = Style("Text.FontStyle") ?? "Normal";
 
+        Color color = ColorOf("Text.Color") ?? Colors.White;
         TextBlock text = new()
         {
-            Text = Node.Text ?? "",
             FontSize = Length("Text.FontSize", 0) is { } size && size > 0 ? size : 18,
-            Foreground = new SolidColorBrush(ColorOf("Text.Color") ?? Colors.White),
+            Foreground = new SolidColorBrush(color),
             TextWrapping = Style("Text.Wrap") == "NoWrap" ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextAlignment = anchor.EndsWith("Center") ? TextAlignment.Center : anchor.EndsWith("Right") ? TextAlignment.Right : TextAlignment.Left,
             FontStyle = font.Contains("Italic") || style.Contains("Italic") ? FontStyle.Italic : FontStyle.Normal,
@@ -375,6 +375,8 @@ internal sealed class NodeView : Control
         if (font.Contains("Mono"))
             text.FontFamily = new FontFamily("Consolas, Courier New, monospace");
 
+        text.Inlines = [];
+        RichText.Fill(text.Inlines, Node.Text ?? "", text.FontSize, color);
         return text;
     }
 

@@ -187,7 +187,7 @@
     <value>Contenu</value>
   </data>
   <data name="FieldContentTip" xml:space="preserve">
-    <value>Le texte affiché en jeu. Pour une valeur qui change, comme un minuteur, exposez le texte en champ et changez son Content depuis le code.</value>
+    <value>Le texte affiché en jeu. Pour une valeur qui change, comme un minuteur, exposez le texte en champ et changez son Content depuis le code. Les balises rich text de Unity fonctionnent : &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;...</value>
   </data>
   <data name="FieldName" xml:space="preserve">
     <value>Nom</value>
@@ -230,6 +230,9 @@
   </data>
   <data name="HeadingElements" xml:space="preserve">
     <value>Éléments</value>
+  </data>
+  <data name="HeadingRecentProjects" xml:space="preserve">
+    <value>Projets récents</value>
   </data>
   <data name="HintAlignAlignItems" xml:space="preserve">
     <value>Où se placent les enfants en travers de la direction. Étirer (par défaut) les rend aussi larges qu'une colonne, ou aussi hauts qu'une ligne. Les autres gardent leur taille.</value>
@@ -670,6 +673,9 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   <data name="ToolAddText" xml:space="preserve">
     <value>+ Texte</value>
   </data>
+  <data name="ToolClearRecent" xml:space="preserve">
+    <value>Vider les projets récents</value>
+  </data>
   <data name="ToolConvertToPercent" xml:space="preserve">
     <value>Convertir en %</value>
   </data>
@@ -703,11 +709,17 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   <data name="ToolOpenProject" xml:space="preserve">
     <value>Ouvrir un projet...</value>
   </data>
+  <data name="ToolOpenRecent" xml:space="preserve">
+    <value>Ouvrir un projet récent</value>
+  </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Sortir de la boîte</value>
   </data>
   <data name="ToolRedo" xml:space="preserve">
     <value>Rétablir</value>
+  </data>
+  <data name="ToolRemoveRecent" xml:space="preserve">
+    <value>Retirer de la liste</value>
   </data>
   <data name="ToolTutorial" xml:space="preserve">
     <value>Didacticiel</value>
