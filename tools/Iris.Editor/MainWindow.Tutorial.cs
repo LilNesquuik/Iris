@@ -82,6 +82,7 @@ internal sealed partial class MainWindow
         _tutorialText.Text = text;
         _tutorialBack.IsEnabled = _tutorialStep > 0;
         _tutorialNext.Content = last ? Strings.TutorialDone : Strings.TutorialNext;
+        _welcome.IsVisible = false;
         _tutorial.IsVisible = true;
         PlaceTutorial();
         _tutorialNext.Focus();

@@ -228,6 +228,9 @@
   <data name="HeadingElements" xml:space="preserve">
     <value>Elements</value>
   </data>
+  <data name="HeadingRecentProjects" xml:space="preserve">
+    <value>Recent projects</value>
+  </data>
   <data name="HintAlignAlignItems" xml:space="preserve">
     <value>Where children sit across the direction. Stretch (default) makes them as wide as a column, or as tall as a row. The others keep their own size.</value>
   </data>
@@ -667,6 +670,9 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   <data name="ToolAddText" xml:space="preserve">
     <value>+ Text</value>
   </data>
+  <data name="ToolClearRecent" xml:space="preserve">
+    <value>Clear recent projects</value>
+  </data>
   <data name="ToolConvertToPercent" xml:space="preserve">
     <value>Convert to %</value>
   </data>
@@ -700,11 +706,17 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   <data name="ToolOpenProject" xml:space="preserve">
     <value>Open project...</value>
   </data>
+  <data name="ToolOpenRecent" xml:space="preserve">
+    <value>Open recent</value>
+  </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Out of box</value>
   </data>
   <data name="ToolRedo" xml:space="preserve">
     <value>Redo</value>
+  </data>
+  <data name="ToolRemoveRecent" xml:space="preserve">
+    <value>Remove from the list</value>
   </data>
   <data name="ToolTutorial" xml:space="preserve">
     <value>Tutorial</value>
