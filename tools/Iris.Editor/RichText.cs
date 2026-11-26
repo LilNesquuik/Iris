@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
@@ -42,9 +43,10 @@ internal static partial class RichText
     private static partial Regex TagPattern();
 
     /// <summary>
-    /// Fills <paramref name="inlines"/> with <paramref name="text"/>, tags applied over the base size and color.
+    /// Fills <paramref name="inlines"/> with <paramref name="text"/>, tags applied over the base size and color, and
+    /// <paramref name="wordSpacing"/> added after each space.
     /// </summary>
-    public static void Fill(InlineCollection inlines, string text, double baseSize, Color baseColor)
+    public static void Fill(InlineCollection inlines, string text, double baseSize, Color baseColor, double wordSpacing = 0)
     {
         List<Tag> open = [];
         bool noparse = false;
@@ -58,7 +60,7 @@ internal static partial class RichText
             if (noparse ? !(closing && name == "noparse") : !IsKnown(name, closing))
                 continue;
 
-            Add(inlines, text[at..match.Index], open, baseSize, baseColor);
+            Add(inlines, text[at..match.Index], open, baseSize, baseColor, wordSpacing);
             at = match.Index + match.Length;
 
             if (name == "noparse")
@@ -75,7 +77,7 @@ internal static partial class RichText
                 open.RemoveAt(index);
         }
 
-        Add(inlines, text[at..], open, baseSize, baseColor);
+        Add(inlines, text[at..], open, baseSize, baseColor, wordSpacing);
     }
 
     private static bool IsKnown(string name, bool closing)
@@ -86,12 +88,13 @@ internal static partial class RichText
         return name == "noparse" || Drawn.Contains(name) || Hidden.Contains(name);
     }
 
-    private static void Add(InlineCollection inlines, string content, List<Tag> open, double baseSize, Color baseColor)
+    private static void Add(InlineCollection inlines, string content, List<Tag> open, double baseSize, Color baseColor, double wordSpacing)
     {
         if (content.Length == 0)
             return;
 
-        Run run = new();
+        // With word spacing, a span carries the styles over the words and the spacers between them.
+        Inline run = wordSpacing > 0 && content.Contains(' ') ? new Span() : new Run();
         double? size = null;
         Color? color = null;
         byte? alpha = null;
@@ -142,7 +145,26 @@ internal static partial class RichText
             }
         }
 
-        run.Text = content;
+        if (run is Run single)
+        {
+            single.Text = content;
+        }
+        else
+        {
+            InlineCollection words = ((Span)run).Inlines;
+            string[] parts = content.Split(' ');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (i > 0)
+                {
+                    words.Add(new Run(" "));
+                    words.Add(new InlineUIContainer(new Border { Width = wordSpacing, Height = 1 }));
+                }
+
+                if (parts[i].Length > 0)
+                    words.Add(new Run(parts[i]));
+            }
+        }
 
         if (size != null)
             run.FontSize = size.Value;

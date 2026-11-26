@@ -1,3 +1,5 @@
+using LabApi.Features.Wrappers;
+
 namespace Iris.Example.Views;
 
 /// <summary>
@@ -39,8 +41,16 @@ public sealed partial class ServerBrand(string title = ServerBrand.DefaultTitle,
         if (_title == null)
             return;
 
-        _title.Content = title.ToUpperInvariant();
-        _subtitle.Content = subtitle.ToUpperInvariant();
+        // DisplayKit breaks the update message of an empty string: null shows an empty text.
+        _title.Content = title.Length == 0 ? null : title.ToUpperInvariant();
+        _subtitle.Content = subtitle.Length == 0 ? null : subtitle.ToUpperInvariant();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnViewerReady(Player viewer)
+    {
+        // Sent again for the viewer whose client was building the canvas when SetBrand ran.
+        SetBrand(_brandTitle, _brandSubtitle);
     }
 
     partial void OnBuilt()

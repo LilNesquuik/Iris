@@ -4,6 +4,7 @@ using DisplayKit.Elements;
 using DisplayKit.Enums;
 using LabApi.Features.Console;
 using LabApi.Features.Wrappers;
+using Mirror;
 
 namespace Iris;
 
@@ -21,14 +22,18 @@ public abstract class IrisElement
 {
     private static readonly List<IrisElement> Active = new(16);
 
+    // Connection ids this element is shown to. DisplayKit only tracks whether a viewer is constructed.
+    private readonly HashSet<int> _shown = [];
+
     /// <summary>
     /// The player who owns this element. Null for an element of <see cref="IrisCollection.Global"/>.
     /// </summary>
     public Player? Owner { get; private set; }
 
     /// <summary>
-    /// The canvas holding the element. Edit it from <see cref="Build"/> or later: DisplayKit sends the changes on its
-    /// own.
+    /// The canvas holding the element. Styles and text can change at any time: DisplayKit sends the changes on its
+    /// own. Children must be added in <see cref="Build"/>: DisplayKit does not send elements added once the canvas is
+    /// spawned to a player.
     /// </summary>
     public DisplayCanvas Canvas { get; private set; } = null!;
 
@@ -78,6 +83,16 @@ public abstract class IrisElement
     /// Called every frame, visible or not. Can safely add or remove elements.
     /// </summary>
     protected virtual void OnUpdate()
+    {
+    }
+
+    /// <summary>
+    /// Called when the canvas is built on the client of <paramref name="viewer"/>, right before it is shown to them.
+    /// DisplayKit sends the canvas as it was when the viewer was spawned, and does not send them the changes made
+    /// while their client builds it. Set again here what changes at runtime, such as an element shown by an event.
+    /// Every change is sent to all viewers.
+    /// </summary>
+    protected virtual void OnViewerReady(Player viewer)
     {
     }
 
@@ -147,8 +162,10 @@ public abstract class IrisElement
             throw;
         }
 
-        // Viewers are only spawned to be shown, so spawning alone makes them visible.
-        Canvas.DefaultVisibility = CanvasVisibility.Visible;
+        // The client builds a canvas hidden and DisplayKit drops visibility changes until it is constructed:
+        // OnConstructed shows it once ready, so a viewer hidden in between never sees it.
+        Canvas.DefaultVisibility = CanvasVisibility.Hidden;
+        Canvas.OnPlayerCanvasConstructed += OnConstructed;
 
         Refresh();
         Active.Add(this);
@@ -247,19 +264,46 @@ public abstract class IrisElement
         if (!viewer.IsPlayer || !viewer.IsReady)
             return;
 
-        bool spawned = Canvas.Observers.TryGetValue(viewer.Connection.connectionId, out ObserverStatus status);
+        int connectionId = viewer.Connection.connectionId;
+        bool show = ShouldShow(viewer);
 
-        if (ShouldShow(viewer))
+        // DisplayKit drops an observer on disconnect: a reused connection id starts over.
+        if (!Canvas.Observers.TryGetValue(connectionId, out ObserverStatus status))
         {
-            if (!spawned)
-                Canvas.Spawn(viewer);
-            else if (status != ObserverStatus.Visible)
-                Canvas.Show(viewer);
+            _shown.Remove(connectionId);
+            if (!show)
+                return;
+
+            _shown.Add(connectionId);
+            Canvas.Spawn(connectionId);
+            return;
         }
-        else if (spawned && status == ObserverStatus.Visible)
+
+        bool changed = show ? _shown.Add(connectionId) : _shown.Remove(connectionId);
+        if (changed && status == ObserverStatus.Constructed)
+            Canvas.SetVisibility(connectionId, show);
+    }
+
+    private void OnConstructed(NetworkConnectionToClient connection)
+    {
+        if (IsDestroyed)
+            return;
+
+        if (Player.TryGet(connection.identity, out Player? viewer))
         {
-            Canvas.Hide(viewer);
+            try
+            {
+                OnViewerReady(viewer);
+            }
+            catch (Exception exception)
+            {
+                LogError(nameof(OnViewerReady), exception);
+            }
         }
+
+        // The viewer may have been hidden meanwhile, including by OnViewerReady.
+        if (_shown.Contains(connection.connectionId))
+            Canvas.Show(connection.connectionId);
     }
 
     private void LogError(string member, Exception exception)

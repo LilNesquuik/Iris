@@ -42,6 +42,12 @@ internal sealed class ViewDocument
         if (document.Root.Kind != NodeKind.Screen)
             throw new InvalidDataException("The root of a view must be its screen");
 
+        foreach (ViewNode node in document.Root.Descendants().Prepend(document.Root))
+        {
+            foreach (string member in StyleCatalog.Removed)
+                node.Styles.Remove(member);
+        }
+
         return document;
     }
 

@@ -2,9 +2,7 @@
 # NuGet package, publishes Iris.Editor for Windows, Linux and macOS, then creates the GitHub release with all of them
 # and pushes the package.
 #
-# Secrets:
-#   SUBMODULES_TOKEN  read access to LilNesquuik/DisplayKit (private submodule). Required.
-# nuget.org uses trusted publishing: a policy for this repository and release.yml on the LilNesquuik account, no key.
+# No secret: nuget.org uses trusted publishing (a policy for this repository and release.yml on the LilNesquuik account).
 name: Release
 
 on:
@@ -64,24 +62,9 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       SL_REFERENCES: ${{ github.workspace }}/.references
     steps:
-      - name: Check the submodule token
-        env:
-          SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
-        run: |
-          if (-not $env:SUBMODULES_TOKEN) {
-            Write-Output "::error::Secret SUBMODULES_TOKEN is missing: a token with read access to LilNesquuik/DisplayKit is needed to clone the submodule."
-            exit 1
-          }
-
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      # The built-in token only reads this repository: the private submodule is fetched with its own token.
-      - name: Check out DisplayKit
-        env:
-          SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
-        run: git -c "url.https://x-access-token:$($env:SUBMODULES_TOKEN)@github.com/.insteadOf=https://github.com/" submodule update --init --recursive
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -102,8 +85,7 @@ jobs:
       - name: Pack
         run: dotnet pack src/Iris/Iris.csproj -c Release --no-build -p:Version=$env:VERSION -o artifacts
 
-      # Laid out like the LabAPI folder: extract it in LabAPI/ and the files land in place.
-      # Iris.dll only: DisplayKit is a game assembly.
+      # Iris.dll only: DisplayKit comes with the game.
       - name: Collect the plugin
         run: Copy-Item src/Iris/bin/Release/Iris.dll artifacts/
 

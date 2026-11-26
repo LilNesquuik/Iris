@@ -45,11 +45,17 @@
   <data name="ChoiceCenter" xml:space="preserve">
     <value>Center</value>
   </data>
+  <data name="ChoiceClip" xml:space="preserve">
+    <value>Clip</value>
+  </data>
   <data name="ChoiceColumn" xml:space="preserve">
     <value>Column</value>
   </data>
   <data name="ChoiceDefault" xml:space="preserve">
     <value>Default</value>
+  </data>
+  <data name="ChoiceEllipsis" xml:space="preserve">
+    <value>Ellipsis</value>
   </data>
   <data name="ChoiceFlexEnd" xml:space="preserve">
     <value>Flex End</value>
@@ -117,6 +123,12 @@
   <data name="ChoiceVisible" xml:space="preserve">
     <value>Visible</value>
   </data>
+  <data name="ChoiceWrap" xml:space="preserve">
+    <value>Wrap</value>
+  </data>
+  <data name="ChoiceWrapReverse" xml:space="preserve">
+    <value>Wrap Reverse</value>
+  </data>
   <data name="DescriptionBox" xml:space="preserve">
     <value>A container. It stacks its children with Layout, and draws a background and a border with Appearance.</value>
   </data>
@@ -171,8 +183,17 @@
   <data name="ExpectedLength" xml:space="preserve">
     <value>Use pixels (24), percent (50%) or auto.</value>
   </data>
+  <data name="ExpectedLengthPair" xml:space="preserve">
+    <value>Use one or two lengths, x then y: pixels (24) or percent (50%), such as 10 50%.</value>
+  </data>
   <data name="ExpectedNumber" xml:space="preserve">
     <value>Use a number, such as 1 or 0.5.</value>
+  </data>
+  <data name="ExpectedNumberPair" xml:space="preserve">
+    <value>Use one or two numbers, x then y, such as 1.2 or 1.2 0.8.</value>
+  </data>
+  <data name="ExpectedShadow" xml:space="preserve">
+    <value>Use x offset, y offset, an optional blur, then a color, such as 2 2 4 #80000000.</value>
   </data>
   <data name="FieldClass" xml:space="preserve">
     <value>Class</value>
@@ -208,7 +229,7 @@
     <value>Converted {0} value(s) to percent.</value>
   </data>
   <data name="FormatConvertedKept" xml:space="preserve">
-    <value>Converted {0} value(s) to percent. {1} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first.</value>
+    <value>Converted {0} value(s) to percent. {1} value(s) stay in pixels: their parent sizes itself to its content, give it a width or height first.</value>
   </data>
   <data name="FormatHeadingViews" xml:space="preserve">
     <value>Views of {0}</value>
@@ -217,7 +238,7 @@
     <value>{0} ({1} more in the Code tab)</value>
   </data>
   <data name="FormatNothingToConvertKept" xml:space="preserve">
-    <value>Nothing to convert. {0} size(s) stay in pixels: their box sizes itself to its content, give it a width or height first.</value>
+    <value>Nothing to convert. {0} value(s) stay in pixels: their parent sizes itself to its content, give it a width or height first.</value>
   </data>
   <data name="FormatSaveChanges" xml:space="preserve">
     <value>Save the changes to {0}?</value>
@@ -230,6 +251,9 @@
   </data>
   <data name="HeadingElements" xml:space="preserve">
     <value>Elements</value>
+  </data>
+  <data name="HintAlignAlignContent" xml:space="preserve">
+    <value>Only with Wrap lines: where the lines sit along the cross axis when there is room left. Stretch shares that room between them.</value>
   </data>
   <data name="HeadingRecentProjects" xml:space="preserve">
     <value>Recent projects</value>
@@ -249,8 +273,17 @@
   <data name="HintBorderColor" xml:space="preserve">
     <value>Color of the border on every side. Needs a Border width to show.</value>
   </data>
+  <data name="HintBorderCorner" xml:space="preserve">
+    <value>Rounding of this corner only. Pixels, or percent of the shorter side. Wins over Corner radius.</value>
+  </data>
   <data name="HintBorderRadius" xml:space="preserve">
     <value>Rounds the corners. Pixels, or 50% for a circle or a pill.</value>
+  </data>
+  <data name="HintBorderSide" xml:space="preserve">
+    <value>Border thickness of this side only, in pixels. Wins over Border width.</value>
+  </data>
+  <data name="HintBorderSideColor" xml:space="preserve">
+    <value>Border color of this side only. Wins over Border color.</value>
   </data>
   <data name="HintBorderWidth" xml:space="preserve">
     <value>Border thickness in pixels, on every side. It is drawn inside the element.</value>
@@ -261,6 +294,12 @@
   <data name="HintDisplayOverflow" xml:space="preserve">
     <value>Hidden clips children that go past this element's edges, for progress bars or scrolling lists.</value>
   </data>
+  <data name="HintDisplayVisibility" xml:space="preserve">
+    <value>Hidden draws nothing but keeps the element's place in the layout. Its children are hidden too, unless they set Visible.</value>
+  </data>
+  <data name="HintFlexBasis" xml:space="preserve">
+    <value>Size along the parent's direction before Grow and Shrink apply, instead of the width or height. Pixels, percent of the parent, or auto.</value>
+  </data>
   <data name="HintFlexDirection" xml:space="preserve">
     <value>How children are stacked. Column (default): top to bottom. Row: left to right.</value>
   </data>
@@ -268,7 +307,10 @@
     <value>Share of the parent's free space this element takes along the direction. 1 fills what is left; two siblings at 1 split it evenly. 0 (default) keeps its own size.</value>
   </data>
   <data name="HintFlexShrink" xml:space="preserve">
-    <value>How much this element gives up when its parent is too small. 1 (default) shrinks like its siblings; 0 never shrinks.</value>
+    <value>How much this element gives up when its parent is too small. 1 (default for a box) shrinks like its siblings; 0 (default for a text) never shrinks.</value>
+  </data>
+  <data name="HintFlexWrap" xml:space="preserve">
+    <value>Wrap moves the children that do not fit to a new line instead of shrinking them. Wrap Reverse stacks the lines the other way.</value>
   </data>
   <data name="HintMargin" xml:space="preserve">
     <value>Outer space around the element, pushing it away from its siblings and its parent's edges. Pixels, or percent of the parent's width. Negative values pull it closer.</value>
@@ -288,6 +330,15 @@
   <data name="HintSizeHeight" xml:space="preserve">
     <value>Pixels (40), percent of the parent (100%) or auto. Percent scales with the screen; the resize handles write percents when the parent has a set size. Empty: as tall as the content, or stretched by the parent.</value>
   </data>
+  <data name="HintSizeMaxHeight" xml:space="preserve">
+    <value>The element is never taller than this, even when its content or Grow would make it. Pixels or percent of the parent.</value>
+  </data>
+  <data name="HintSizeMaxWidth" xml:space="preserve">
+    <value>The element is never wider than this, even when its content or Grow would make it. Pixels or percent of the parent.</value>
+  </data>
+  <data name="HintSizeMinHeight" xml:space="preserve">
+    <value>The element is never shorter than this, even when its content is. Pixels or percent of the parent.</value>
+  </data>
   <data name="HintSizeMinWidth" xml:space="preserve">
     <value>The element is never narrower than this, even when its content is. Pixels or percent of the parent.</value>
   </data>
@@ -295,34 +346,52 @@
     <value>Pixels (240), percent of the parent (50%) or auto. Percent scales with the screen; the resize handles write percents when the parent has a set size. Empty: as wide as the content, or stretched by the parent.</value>
   </data>
   <data name="HintTextAlign" xml:space="preserve">
-    <value>Where the text sits inside its own box. Only visible when the box is bigger than the text, for example with a fixed width.</value>
+    <value>Where the text sits inside its own box. Only visible when the box is bigger than the text, for example with a fixed width. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextColor" xml:space="preserve">
-    <value>Text color. Empty: the game's default color.</value>
+    <value>Text color. Empty: the game's default color. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextFont" xml:space="preserve">
-    <value>Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers.</value>
+    <value>Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextFontSize" xml:space="preserve">
-    <value>Font size in pixels. Empty: the game's default size.</value>
+    <value>Font size in pixels. Empty: the game's default size. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextFontStyle" xml:space="preserve">
-    <value>Bold or italic on top of the font. Fonts that already have a weight, such as Roboto Bold, do not need it.</value>
+    <value>Bold or italic on top of the font. Fonts that already have a weight, such as Roboto Bold, do not need it. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextLetterSpacing" xml:space="preserve">
-    <value>Extra space between letters, in pixels. Small values (1 or 2) suit uppercase titles.</value>
+    <value>Extra space between letters, in pixels. Small values (1 or 2) suit uppercase titles. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
-  <data name="HintTextOutlineColor" xml:space="preserve">
-    <value>Color of the letter outline. Needs an Outline width.</value>
+  <data name="HintTextOverflow" xml:space="preserve">
+    <value>Ellipsis ends a text that does not fit with ... It needs Wrap set to No Wrap and Overflow set to Hidden.</value>
   </data>
-  <data name="HintTextOutlineWidth" xml:space="preserve">
-    <value>Outline thickness around each letter, to stay readable over bright scenes. Try 0.2.</value>
+  <data name="HintTextParagraphSpacing" xml:space="preserve">
+    <value>Extra space after each line break of the text, in pixels. Set on a box or the screen, the texts inside inherit it.</value>
+  </data>
+  <data name="HintTextTextShadow" xml:space="preserve">
+    <value>Shadow under the letters: x offset, y offset, optional blur, then color, such as 2 2 4 #80000000. Keeps the text readable over bright scenes. Set on a box or the screen, the texts inside inherit it.</value>
+  </data>
+  <data name="HintTextWordSpacing" xml:space="preserve">
+    <value>Extra space between words, in pixels. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextWrap" xml:space="preserve">
-    <value>Normal (default) breaks long text into lines when its width is limited. No Wrap keeps a single line.</value>
+    <value>No Wrap (default) keeps a single line. Normal breaks long text into lines when its width is limited.</value>
   </data>
   <data name="HintTransformRotate" xml:space="preserve">
     <value>Turns the element and its content around its center, in degrees, clockwise. The layout around it does not change.</value>
+  </data>
+  <data name="HintTransformScale" xml:space="preserve">
+    <value>Enlarges or shrinks the element and its content, x then y. One value scales both. 1 is the normal size. The layout around it does not change.</value>
+  </data>
+  <data name="HintTransformTransformOrigin" xml:space="preserve">
+    <value>Point the rotation and the scale turn around, x then y: pixels or percent of the element. 50% 50% (default) is its center.</value>
+  </data>
+  <data name="HintTransformTranslate" xml:space="preserve">
+    <value>Moves the element and its content after the layout, x then y: pixels or percent of its own size. One value moves both axes. The layout around it does not change.</value>
+  </data>
+  <data name="LabelAlignAlignContent" xml:space="preserve">
+    <value>Lines alignment</value>
   </data>
   <data name="LabelAlignAlignItems" xml:space="preserve">
     <value>Cross axis</value>
@@ -336,11 +405,23 @@
   <data name="LabelBackgroundColor" xml:space="preserve">
     <value>Background</value>
   </data>
+  <data name="LabelBorderBottomColor" xml:space="preserve">
+    <value>Bottom color</value>
+  </data>
   <data name="LabelBorderColor" xml:space="preserve">
     <value>Border color</value>
   </data>
+  <data name="LabelBorderLeftColor" xml:space="preserve">
+    <value>Left color</value>
+  </data>
   <data name="LabelBorderRadius" xml:space="preserve">
     <value>Corner radius</value>
+  </data>
+  <data name="LabelBorderRightColor" xml:space="preserve">
+    <value>Right color</value>
+  </data>
+  <data name="LabelBorderTopColor" xml:space="preserve">
+    <value>Top color</value>
   </data>
   <data name="LabelBorderWidth" xml:space="preserve">
     <value>Border width</value>
@@ -348,11 +429,23 @@
   <data name="LabelBottom" xml:space="preserve">
     <value>Bottom</value>
   </data>
+  <data name="LabelBottomLeft" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="LabelBottomRight" xml:space="preserve">
+    <value>Bottom right</value>
+  </data>
   <data name="LabelDisplayOpacity" xml:space="preserve">
     <value>Opacity</value>
   </data>
   <data name="LabelDisplayOverflow" xml:space="preserve">
     <value>Overflow</value>
+  </data>
+  <data name="LabelDisplayVisibility" xml:space="preserve">
+    <value>Visibility</value>
+  </data>
+  <data name="LabelFlexBasis" xml:space="preserve">
+    <value>Base size</value>
   </data>
   <data name="LabelFlexDirection" xml:space="preserve">
     <value>Direction</value>
@@ -362,6 +455,9 @@
   </data>
   <data name="LabelFlexShrink" xml:space="preserve">
     <value>Shrink</value>
+  </data>
+  <data name="LabelFlexWrap" xml:space="preserve">
+    <value>Wrap lines</value>
   </data>
   <data name="LabelLeft" xml:space="preserve">
     <value>Left</value>
@@ -374,6 +470,15 @@
   </data>
   <data name="LabelSizeHeight" xml:space="preserve">
     <value>Height</value>
+  </data>
+  <data name="LabelSizeMaxHeight" xml:space="preserve">
+    <value>Max height</value>
+  </data>
+  <data name="LabelSizeMaxWidth" xml:space="preserve">
+    <value>Max width</value>
+  </data>
+  <data name="LabelSizeMinHeight" xml:space="preserve">
+    <value>Min height</value>
   </data>
   <data name="LabelSizeMinWidth" xml:space="preserve">
     <value>Min width</value>
@@ -399,11 +504,17 @@
   <data name="LabelTextLetterSpacing" xml:space="preserve">
     <value>Letter spacing</value>
   </data>
-  <data name="LabelTextOutlineColor" xml:space="preserve">
-    <value>Outline color</value>
+  <data name="LabelTextOverflow" xml:space="preserve">
+    <value>Text overflow</value>
   </data>
-  <data name="LabelTextOutlineWidth" xml:space="preserve">
-    <value>Outline width</value>
+  <data name="LabelTextParagraphSpacing" xml:space="preserve">
+    <value>Paragraph spacing</value>
+  </data>
+  <data name="LabelTextTextShadow" xml:space="preserve">
+    <value>Shadow</value>
+  </data>
+  <data name="LabelTextWordSpacing" xml:space="preserve">
+    <value>Word spacing</value>
   </data>
   <data name="LabelTextWrap" xml:space="preserve">
     <value>Wrap</value>
@@ -411,8 +522,23 @@
   <data name="LabelTop" xml:space="preserve">
     <value>Top</value>
   </data>
+  <data name="LabelTopLeft" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="LabelTopRight" xml:space="preserve">
+    <value>Top right</value>
+  </data>
   <data name="LabelTransformRotate" xml:space="preserve">
     <value>Rotation</value>
+  </data>
+  <data name="LabelTransformScale" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="LabelTransformTransformOrigin" xml:space="preserve">
+    <value>Pivot</value>
+  </data>
+  <data name="LabelTransformTranslate" xml:space="preserve">
+    <value>Shift</value>
   </data>
   <data name="MenuAddBoxAfter" xml:space="preserve">
     <value>Add box after</value>
@@ -461,6 +587,9 @@
   </data>
   <data name="SectionAppearance" xml:space="preserve">
     <value>Appearance</value>
+  </data>
+  <data name="SectionBorder" xml:space="preserve">
+    <value>Border</value>
   </data>
   <data name="SectionCode" xml:space="preserve">
     <value>Generated code</value>
@@ -660,6 +789,9 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   </data>
   <data name="TextResolution" xml:space="preserve">
     <value>Resolution</value>
+  </data>
+  <data name="TextScaling" xml:space="preserve">
+    <value>Display scaling</value>
   </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Snap</value>

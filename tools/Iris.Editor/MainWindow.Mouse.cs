@@ -151,9 +151,14 @@ internal sealed partial class MainWindow
         _hover.IsVisible = true;
     }
 
+    // The layout box, without the element's own shift, rotation and scale: every style is computed from it.
     private Rect SurfaceRect(NodeView view)
     {
-        return new Rect(view.TranslatePoint(default, _surface) ?? default, view.Bounds.Size);
+        Point origin = view.GetVisualParent() is Visual parent
+            ? parent.TranslatePoint(view.Bounds.Position, _surface) ?? default
+            : view.TranslatePoint(default, _surface) ?? default;
+
+        return new Rect(origin, view.Bounds.Size);
     }
 
     private static void PlaceOnOverlay(Control control, Rect rect)
@@ -242,7 +247,7 @@ internal sealed partial class MainWindow
             SurfaceRect(view),
             parentView.PaddingRect.Translate(parentOrigin),
             parentView.ContentRect.Translate(parentOrigin),
-            view.MarginOf(parentView.ContentRect.Width),
+            view.ResolvedMargin,
             view.IsAbsolute,
             parentView.IsRow,
             new Dictionary<string, string>(node.Styles),
@@ -279,12 +284,11 @@ internal sealed partial class MainWindow
         delta = SnapToGuides(drag, delta, _snapEnabled && !snap && !e.KeyModifiers.HasFlag(KeyModifiers.Control));
         Dictionary<string, string> styles = new(drag.Styles);
 
+        // Offsets refer to the parent's padding box, percent sizes to its content box, free or not, like the preview.
         Axis horizontal = new("Position.Left", "Position.Right", "Size.Width", drag.Bounds.X - drag.ParentPadding.X - drag.Margin.Left,
-            drag.Bounds.Width, drag.ParentPadding.Width, drag.IsAbsolute ? drag.ParentPadding.Width : drag.ParentContent.Width,
-            drag.Margin.Left, drag.Margin.Right);
+            drag.Bounds.Width, drag.ParentPadding.Width, drag.ParentContent.Width, drag.Margin.Left, drag.Margin.Right);
         Axis vertical = new("Position.Top", "Position.Bottom", "Size.Height", drag.Bounds.Y - drag.ParentPadding.Y - drag.Margin.Top,
-            drag.Bounds.Height, drag.ParentPadding.Height, drag.IsAbsolute ? drag.ParentPadding.Height : drag.ParentContent.Height,
-            drag.Margin.Top, drag.Margin.Bottom);
+            drag.Bounds.Height, drag.ParentPadding.Height, drag.ParentContent.Height, drag.Margin.Top, drag.Margin.Bottom);
 
         if (drag.IsMove)
         {
@@ -484,7 +488,7 @@ internal sealed partial class MainWindow
 
         if (!(drag.IsAbsolute && stretched))
         {
-            styles[axis.SizeKey] = drag.IsAbsolute || HasDefiniteSize(drag.Parent, axis)
+            styles[axis.SizeKey] = drag.IsAbsolute || HasDefiniteSize(drag.Parent, axis.StartKey, axis.EndKey, axis.SizeKey)
                 ? Percent(size, axis.SizeBasis, snap)
                 : FormatLike(null, size, axis.SizeBasis, snap);
 
@@ -497,11 +501,11 @@ internal sealed partial class MainWindow
 
     // A percent size of a layout child needs a parent whose size does not depend on its children: UI Toolkit
     // resolves it to auto otherwise. Such children stay in pixels.
-    private static bool HasDefiniteSize(ViewNode parent, Axis axis)
+    private static bool HasDefiniteSize(ViewNode parent, string startKey, string endKey, string sizeKey)
     {
         return parent.Kind == NodeKind.Screen
-            || parent.Styles.ContainsKey(axis.SizeKey)
-            || (parent.Styles.GetValueOrDefault("Position.Position") == "Absolute" && parent.Styles.ContainsKey(axis.StartKey) && parent.Styles.ContainsKey(axis.EndKey));
+            || parent.Styles.ContainsKey(sizeKey)
+            || (parent.Styles.GetValueOrDefault("Position.Position") == "Absolute" && parent.Styles.ContainsKey(startKey) && parent.Styles.ContainsKey(endKey));
     }
 
     private static string Percent(double pixels, double basis, bool snap)
@@ -652,19 +656,29 @@ internal sealed partial class MainWindow
             return;
         }
 
-        Rect rect = SurfaceRect(view);
-        Rect parentRect = SurfaceRect(parentView);
-        Rect box = parentView.PaddingRect.Translate(new Vector(parentRect.X, parentRect.Y));
-        Thickness margin = view.MarginOf(parentView.ContentRect.Width);
+        // In the parent's own coordinates: the transforms of the element and its ancestors do not count.
+        Rect rect = view.Bounds;
+        Rect box = parentView.PaddingRect;
+        Rect content = parentView.ContentRect;
+        Thickness margin = view.MarginOf(box.Width);
+
+        // Percent sizes of a free element refer to the parent's content box, like the preview: the padding box would
+        // shrink the element as soon as the parent has a padding. A free element ignores grow, shrink, base size and
+        // stretching: its size is written unless the current one already gives it.
+        void KeepSize(string key, double size, double basis)
+        {
+            if (Pixels(node.Styles.GetValueOrDefault(key), basis) is not double current || Math.Abs(current - size) > 0.5)
+                node.Styles[key] = Percent(size, basis, false);
+        }
 
         Change(null, () =>
         {
             node.Styles["Position.Position"] = "Absolute";
-            node.Styles.TryAdd("Size.Width", Percent(rect.Width, box.Width, false));
-            node.Styles.TryAdd("Size.Height", Percent(rect.Height, box.Height, false));
-            Pin(node.Styles, new Axis("Position.Left", "Position.Right", "Size.Width", rect.X - box.X - margin.Left, rect.Width, box.Width, box.Width, margin.Left, margin.Right),
+            KeepSize("Size.Width", rect.Width, content.Width);
+            KeepSize("Size.Height", rect.Height, content.Height);
+            Pin(node.Styles, new Axis("Position.Left", "Position.Right", "Size.Width", rect.X - box.X - margin.Left, rect.Width, box.Width, content.Width, margin.Left, margin.Right),
                 rect.X - box.X - margin.Left, rect.Width, false);
-            Pin(node.Styles, new Axis("Position.Top", "Position.Bottom", "Size.Height", rect.Y - box.Y - margin.Top, rect.Height, box.Height, box.Height, margin.Top, margin.Bottom),
+            Pin(node.Styles, new Axis("Position.Top", "Position.Bottom", "Size.Height", rect.Y - box.Y - margin.Top, rect.Height, box.Height, content.Height, margin.Top, margin.Bottom),
                 rect.Y - box.Y - margin.Top, rect.Height, false);
         }, Refresh.All);
 
@@ -676,7 +690,7 @@ internal sealed partial class MainWindow
 
     // Rewrites pixel values in percent of what UI Toolkit resolves them against: offsets and sizes against the
     // parent, margins and paddings against the parent's width. Parents go first, so their sizes become set before
-    // their children's are checked.
+    // their children's are checked. Values that would make a parent depend on its own children stay in pixels.
     private void ConvertToPercent()
     {
         if (_rootView == null)
@@ -705,23 +719,20 @@ internal sealed partial class MainWindow
                 Convert(styles, "Position.Top", padding.Height);
                 Convert(styles, "Position.Bottom", padding.Height);
 
-                // Sizes in percent need a parent whose size does not depend on its children.
+                // Sizes, margins and paddings in percent need a parent whose size does not depend on its children:
+                // margins and paddings refer to the parent's width, even the top and bottom ones.
                 ViewNode parentState = new() { Kind = parent.Kind, Styles = updates.FirstOrDefault(u => u.Node == parent).Styles ?? parent.Styles };
-                if (absolute || HasDefiniteSize(parentState, new Axis("Position.Left", "Position.Right", "Size.Width", 0, 0, 0, 0, 0, 0)))
-                    Convert(styles, "Size.Width", absolute ? padding.Width : content.Width);
-                else if (IsPixels(styles.GetValueOrDefault("Size.Width")))
-                    kept++;
+                bool definiteWidth = absolute || HasDefiniteSize(parentState, "Position.Left", "Position.Right", "Size.Width");
+                bool definiteHeight = absolute || HasDefiniteSize(parentState, "Position.Top", "Position.Bottom", "Size.Height");
 
-                if (absolute || HasDefiniteSize(parentState, new Axis("Position.Top", "Position.Bottom", "Size.Height", 0, 0, 0, 0, 0, 0)))
-                    Convert(styles, "Size.Height", absolute ? padding.Height : content.Height);
-                else if (IsPixels(styles.GetValueOrDefault("Size.Height")))
-                    kept++;
+                ConvertIf(definiteWidth, styles, "Size.Width", content.Width);
+                ConvertIf(definiteHeight, styles, "Size.Height", content.Height);
 
                 foreach (string key in MarginKeys)
-                    Convert(styles, key, widthBasis);
+                    ConvertIf(definiteWidth, styles, key, widthBasis);
 
                 foreach (string key in PaddingKeys)
-                    Convert(styles, key, widthBasis);
+                    ConvertIf(definiteWidth, styles, key, widthBasis);
             }
             else
             {
@@ -733,6 +744,14 @@ internal sealed partial class MainWindow
 
             foreach (ViewNode child in node.Children)
                 Visit(child, node);
+        }
+
+        void ConvertIf(bool definite, Dictionary<string, string> styles, string key, double basis)
+        {
+            if (definite)
+                Convert(styles, key, basis);
+            else if (IsPixels(styles.GetValueOrDefault(key)))
+                kept++;
         }
 
         void Convert(Dictionary<string, string> styles, string key, double basis)
@@ -935,7 +954,7 @@ internal sealed partial class MainWindow
             if (!e.GetCurrentPoint(label).Properties.IsLeftButtonPressed)
                 return;
 
-            string text = string.IsNullOrWhiteSpace(box.Text) ? property.Placeholder ?? "0" : box.Text;
+            string text = string.IsNullOrWhiteSpace(box.Text) ? box.PlaceholderText ?? "0" : box.Text;
             startValue = 0;
             percent = false;
 

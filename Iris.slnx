@@ -6,8 +6,4 @@
   <Folder Name="/tools/">
     <Project Path="tools/Iris.Editor/Iris.Editor.csproj" />
   </Folder>
-  <Folder Name="/DisplayKit/">
-    <Project Path="external/DisplayKit/DisplayKit/DisplayKit.csproj" />
-    <Project Path="external/DisplayKit/DisplayKit.LabApi/DisplayKit.LabApi.csproj" />
-  </Folder>
 </Solution>
