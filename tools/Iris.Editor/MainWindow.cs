@@ -151,6 +151,7 @@ internal sealed partial class MainWindow : Window
         Place(layout, left, 1, 0);
         Place(layout, center, 1, 1);
         Place(layout, right, 1, 2);
+        Place(layout, BuildWelcome(), 1, 0, 3);
         Place(layout, new Border { Padding = new Thickness(14, 5), Background = PanelBrush, BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 1, 0, 0), Child = status }, 2, 0, 3);
 
         _tutorialSteps =
@@ -168,6 +169,8 @@ internal sealed partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
         _surface.LayoutUpdated += (_, _) => UpdateSelectionOverlay();
 
+        RefreshRecent();
+
         if (path != null && Directory.Exists(path))
         {
             Reset(new ViewDocument(), null);
@@ -180,6 +183,7 @@ internal sealed partial class MainWindow : Window
         else
         {
             Reset(new ViewDocument(), null);
+            _welcome.IsVisible = L.RecentProjects.Count > 0;
         }
     }
 
@@ -199,6 +203,7 @@ internal sealed partial class MainWindow : Window
             _redo.Push(step);
 
         _tutorialStep = previous._tutorialStep;
+        _welcome.IsVisible = previous._welcome.IsVisible;
         Position = previous.Position;
         Width = previous.Width;
         Height = previous.Height;
@@ -230,7 +235,7 @@ internal sealed partial class MainWindow : Window
 
     // --- Layout of the window ---
 
-    private Control BuildToolbar()
+    private Border BuildToolbar()
     {
         // Element actions (duplicate, delete, reorder, nest, convert) live in the context menu, the shortcuts and
         // the tree's drag and drop: the bar keeps only what has no other entry point.
@@ -246,6 +251,7 @@ internal sealed partial class MainWindow : Window
                     MenuEntry(Strings.ToolNew, "Ctrl+N", () => _ = NewAsync()),
                     MenuEntry(Strings.ToolOpen, "Ctrl+O", () => _ = OpenAsync()),
                     MenuEntry(Strings.ToolOpenProject, "Ctrl+Shift+O", () => _ = OpenProjectAsync()),
+                    _recentMenu,
                     MenuEntry(Strings.DialogSave, "Ctrl+S", () => _ = SaveAsync()),
                     new Separator(),
                     MenuEntry(Strings.ToolExportAll, "Ctrl+Shift+E", () => _ = ExportAllAsync()),
@@ -292,7 +298,7 @@ internal sealed partial class MainWindow : Window
         return new Border { Background = PanelBrush, BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 0, 0, 1), Child = bar };
     }
 
-    private Control BuildLeftPanel()
+    private Border BuildLeftPanel()
     {
         _tree.ItemTemplate = new FuncTreeDataTemplate<ViewNode>((node, _) => TreeLabel(node), node => node.Children);
         _tree.Styles.Add(new Style(selector => selector.OfType<TreeViewItem>())
@@ -318,9 +324,9 @@ internal sealed partial class MainWindow : Window
 
         _views.ItemTemplate = new FuncDataTemplate<string>((path, _) =>
         {
-            string file = Path.GetFileName(path ?? "");
+            string file = Path.GetFileName(path);
             TextBlock name = new() { Text = file.EndsWith(".iris.json", StringComparison.OrdinalIgnoreCase) ? file[..^".iris.json".Length] : file, TextTrimming = TextTrimming.CharacterEllipsis };
-            ToolTip.SetTip(name, _project == null || path == null ? path : Path.GetRelativePath(_project.Root, path));
+            ToolTip.SetTip(name, _project == null ? path : Path.GetRelativePath(_project.Root, path));
             return name;
         });
 
@@ -348,7 +354,7 @@ internal sealed partial class MainWindow : Window
         return new Border { BorderBrush = DividerBrush, BorderThickness = new Thickness(0, 0, 1, 0), Child = panel };
     }
 
-    private Control BuildCenter()
+    private DockPanel BuildCenter()
     {
         ComboBox resolution = new() { ItemsSource = Resolutions.Select(r => r.Label).ToArray(), SelectedIndex = 0 };
         ComboBox scaling = new() { ItemsSource = Scalings.Select(s => $"{s}%").ToArray(), SelectedIndex = 0 };
@@ -426,7 +432,7 @@ internal sealed partial class MainWindow : Window
         return center;
     }
 
-    private Control BuildRightPanel()
+    private Border BuildRightPanel()
     {
         return new Border
         {
@@ -622,7 +628,7 @@ internal sealed partial class MainWindow : Window
 
     private void Delete()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
         {
             Status(Strings.StatusScreenNotDeletable, true);
             return;
@@ -642,7 +648,7 @@ internal sealed partial class MainWindow : Window
 
     private void Duplicate()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
         {
             Status(Strings.StatusScreenNotDuplicable, true);
             return;
@@ -669,7 +675,7 @@ internal sealed partial class MainWindow : Window
 
     private void Move(int delta)
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
             return;
 
         ViewNode node = _selected;
@@ -691,7 +697,7 @@ internal sealed partial class MainWindow : Window
 
     private void Indent()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent)
+        if (_document.Root.FindParent(_selected) is not { } parent)
             return;
 
         ViewNode node = _selected;
@@ -715,7 +721,7 @@ internal sealed partial class MainWindow : Window
 
     private void Outdent()
     {
-        if (_document.Root.FindParent(_selected) is not ViewNode parent || _document.Root.FindParent(parent) is not ViewNode grandparent)
+        if (_document.Root.FindParent(_selected) is not { } parent || _document.Root.FindParent(parent) is not { } grandparent)
         {
             Status(Strings.StatusAlreadyOnScreen);
             return;
@@ -862,6 +868,7 @@ internal sealed partial class MainWindow : Window
             switch (section.Key)
             {
                 case "Placement":
+                {
                     // Switching goes through ToggleAbsolute, which keeps the element where it is on screen.
                     bool free = node.Styles.GetValueOrDefault("Position.Position") == "Absolute";
                     rows.Children.Add(Segment([Strings.PlacementLayout, Strings.PlacementFree], free ? 1 : 0, false, index =>
@@ -874,6 +881,7 @@ internal sealed partial class MainWindow : Window
                         rows.Children.Add(Sides(node, ["Position.Top", "Position.Right", "Position.Bottom", "Position.Left"]));
 
                     break;
+                }
                 case "Size" or "Margin" or "Padding":
                     rows.Children.Add(Sides(node, [.. common.Select(p => p.Member)]));
                     break;
@@ -1035,10 +1043,10 @@ internal sealed partial class MainWindow : Window
         return combo;
     }
 
-    private Control ColorEditor(StyleProperty property, string? value, Action<string?> set)
+    private Grid ColorEditor(StyleProperty property, string? value, Action<string?> set)
     {
         bool syncing = false;
-        Color.TryParse(value ?? "", out Color color);
+        _ = Color.TryParse(value ?? "", out Color color);
 
         ColorPicker picker = new() { Color = color, IsAlphaEnabled = true };
         TextBox hex = Field(value ?? "", "none");
@@ -1285,20 +1293,21 @@ internal sealed partial class MainWindow : Window
             Title = Strings.DialogOpenProjectTitle,
         });
 
-        if (folders.Count > 0 && folders[0].TryGetLocalPath() is string path)
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
             OpenProject(path);
     }
 
     // Opens the first view of the project, or a new view in its namespace when it has none yet.
     private void OpenProject(string directory)
     {
-        if (IrisProject.Find(directory) is not IrisProject project)
+        if (IrisProject.Find(directory) is not { } project)
         {
             Status(L.F(Strings.StatusNoProject, directory), true);
             return;
         }
 
         _project = project;
+        Remember(project);
         List<string> views = RefreshProjectViews();
 
         if (views.Count > 0)
@@ -1363,7 +1372,7 @@ internal sealed partial class MainWindow : Window
             FileTypeFilter = [ViewFileType],
         });
 
-        if (files.Count > 0 && files[0].TryGetLocalPath() is string path)
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
             Load(path);
     }
 
@@ -1373,6 +1382,10 @@ internal sealed partial class MainWindow : Window
         {
             ViewDocument document = ViewDocument.Load(path);
             _project = IrisProject.Find(Path.GetDirectoryName(Path.GetFullPath(path))!) ?? _project;
+
+            if (_project != null)
+                Remember(_project);
+
             Reset(document, path);
             Status(L.F(Strings.StatusOpened, path));
         }
@@ -1387,6 +1400,7 @@ internal sealed partial class MainWindow : Window
     {
         _document = document;
         _path = path;
+        _welcome.IsVisible = false;
         _selected = document.Root;
         _dirty = false;
         _lastChangeKey = null;
@@ -1616,7 +1630,7 @@ internal sealed partial class MainWindow : Window
         bool ctrl = e.KeyModifiers == KeyModifiers.Control;
         bool alt = e.KeyModifiers == KeyModifiers.Alt;
         bool ctrlShift = e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift);
-        bool typing = FocusManager?.GetFocusedElement() is TextBox;
+        bool typing = FocusManager.GetFocusedElement() is TextBox;
 
         if (_tutorial.IsVisible && !typing && TutorialKey(e.Key))
         {
@@ -1655,7 +1669,7 @@ internal sealed partial class MainWindow : Window
 
     // --- Small builders ---
 
-    private Control TreeLabel(ViewNode node)
+    private StackPanel TreeLabel(ViewNode node)
     {
         StackPanel label = new() { Orientation = Orientation.Horizontal, Spacing = 8, Background = Brushes.Transparent };
         _labels[node] = label;
@@ -1764,7 +1778,7 @@ internal sealed partial class MainWindow : Window
         return line.Length <= length ? line : line[..length] + "...";
     }
 
-    private static IBrush Brush(string color)
+    private static SolidColorBrush Brush(string color)
     {
         return new SolidColorBrush(Color.Parse(color));
     }

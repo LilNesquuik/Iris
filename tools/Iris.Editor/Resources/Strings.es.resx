@@ -208,7 +208,7 @@
     <value>Contenido</value>
   </data>
   <data name="FieldContentTip" xml:space="preserve">
-    <value>El texto mostrado en el juego. Para valores que cambian, como un temporizador, expón el texto como campo y cambia su Content desde el código.</value>
+    <value>El texto mostrado en el juego. Para valores que cambian, como un temporizador, expón el texto como campo y cambia su Content desde el código. Las etiquetas rich text de Unity funcionan: &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;...</value>
   </data>
   <data name="FieldName" xml:space="preserve">
     <value>Nombre</value>
@@ -246,11 +246,17 @@
   <data name="FormatUiScale" xml:space="preserve">
     <value>Escala de la interfaz x{0:0.##} ({1} x {2} unidades)</value>
   </data>
+  <data name="FormatWrote" xml:space="preserve">
+    <value>Archivo escrito: {0}</value>
+  </data>
   <data name="HeadingElements" xml:space="preserve">
     <value>Elementos</value>
   </data>
   <data name="HintAlignAlignContent" xml:space="preserve">
     <value>Solo con Varias líneas: dónde se colocan las líneas en el eje secundario cuando sobra espacio. Estirar reparte ese espacio entre ellas.</value>
+  </data>
+  <data name="HeadingRecentProjects" xml:space="preserve">
+    <value>Proyectos recientes</value>
   </data>
   <data name="HintAlignAlignItems" xml:space="preserve">
     <value>Dónde se colocan los hijos de través a la dirección. Estirar (por defecto) los hace tan anchos como una columna, o tan altos como una fila. Los demás conservan su tamaño.</value>
@@ -799,6 +805,9 @@ Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
   <data name="ToolAddText" xml:space="preserve">
     <value>+ Texto</value>
   </data>
+  <data name="ToolClearRecent" xml:space="preserve">
+    <value>Borrar proyectos recientes</value>
+  </data>
   <data name="ToolConvertToPercent" xml:space="preserve">
     <value>Convertir a %</value>
   </data>
@@ -832,11 +841,17 @@ Añade una caja con + Caja (Ctrl+B) o un texto con + Texto (Ctrl+T)</value>
   <data name="ToolOpenProject" xml:space="preserve">
     <value>Abrir un proyecto...</value>
   </data>
+  <data name="ToolOpenRecent" xml:space="preserve">
+    <value>Abrir reciente</value>
+  </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Sacar de la caja</value>
   </data>
   <data name="ToolRedo" xml:space="preserve">
     <value>Rehacer</value>
+  </data>
+  <data name="ToolRemoveRecent" xml:space="preserve">
+    <value>Quitar de la lista</value>
   </data>
   <data name="ToolTutorial" xml:space="preserve">
     <value>Tutorial</value>

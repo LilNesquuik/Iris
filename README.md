@@ -139,7 +139,8 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin
 - **Elements** (left): the tree of the view. The Screen is the DisplayKit canvas; reorder with Alt+Up/Down, nest
   with Alt+Right/Left. `{ }` marks an element exposed as a field.
 - **Preview** (center): the view drawn over in-game screenshots (with or without the vanilla HUD), with the same flexbox rules as UI Toolkit. Click an
-  element to select it, switch the resolution to check anchoring. **Code**, next to **Preview**, shows what is exported.
+  element to select it, switch the resolution to check anchoring. **Code**, next to **Preview**, shows what is exported. Texts accept Unity rich text tags
+  (`<b>`, `<color=#FF0000>`, `<size=24>`...): the game parses them and the preview draws them.
 - **Inspector** (right): every DisplayKit style of the selection, grouped by Layout, Placement, Size, Margin,
   Padding, Appearance and Text; rarely needed ones (grow, shrink, min width, opacity, rotation, outline...) are folded under **More
   options**. Select the Screen to name the generated class and its namespace. Hover a field for its explanation;

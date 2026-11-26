@@ -4,6 +4,8 @@
     <RepositoryType>git</RepositoryType>
     <!-- Deterministic paths in CI, so a published assembly can be rebuilt from its tag. -->
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Applies the .editorconfig code style rules at build time, not only in the IDE. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <!-- Game assemblies: SL_REFERENCES (set by CI), else EXILED_REFERENCES, else the dedicated server installed by

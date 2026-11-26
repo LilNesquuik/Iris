@@ -73,7 +73,7 @@ internal sealed class ViewDocument
     {
         List<int> path = [];
 
-        for (ViewNode current = node; Root.FindParent(current) is ViewNode parent; current = parent)
+        for (ViewNode current = node; Root.FindParent(current) is { } parent; current = parent)
             path.Insert(0, parent.Children.IndexOf(current));
 
         return [.. path];
@@ -133,7 +133,7 @@ internal sealed class ViewNode
             if (node == child)
                 return this;
 
-            if (node.FindParent(child) is ViewNode parent)
+            if (node.FindParent(child) is { } parent)
                 return parent;
         }
 

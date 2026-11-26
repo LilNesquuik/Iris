@@ -25,7 +25,7 @@ internal sealed class NodeView : Control
         _parent = parent;
         _hidden = Style("Display.Visibility") is string visibility ? visibility == "Hidden" : parent?._hidden ?? false;
 
-        Opacity = Number("Display.Opacity") is float opacity ? Math.Clamp(opacity, 0, 1) : 1;
+        Opacity = Number("Display.Opacity") is { } opacity ? Math.Clamp(opacity, 0, 1) : 1;
         ClipToBounds = Style("Display.Overflow") == "Hidden";
 
         if (node.Kind == NodeKind.Text)
@@ -99,7 +99,7 @@ internal sealed class NodeView : Control
 
         foreach (NodeView child in _children)
         {
-            if (child.Find(node) is NodeView view)
+            if (child.Find(node) is { } view)
                 return view;
         }
 
@@ -440,7 +440,7 @@ internal sealed class NodeView : Control
             Thickness margin = child.ResolvedMargin;
             double crossStart = row ? margin.Top : margin.Left;
             double crossEnd = row ? margin.Bottom : margin.Right;
-            string align = child.Style("Align.AlignSelf") is string self && self != "Auto" ? self : alignItems;
+            string align = child.Style("Align.AlignSelf") is { } self && self != "Auto" ? self : alignItems;
             bool crossFixed = (row ? child.FixedHeight : child.FixedWidth) != null;
 
             double crossSize = align == "Stretch" && !crossFixed
@@ -670,10 +670,11 @@ internal sealed class NodeView : Control
         string style = Style("Text.FontStyle") ?? "Normal";
         bool noWrap = Style("Text.Wrap") == "NoWrap";
 
+        Color color = ColorOf("Text.Color") ?? StyleCatalog.DefaultTextColor;
         TextBlock text = new()
         {
-            FontSize = Length("Text.FontSize", 0) is double size && size > 0 ? size : StyleCatalog.DefaultFontSize,
-            Foreground = new SolidColorBrush(ColorOf("Text.Color") ?? StyleCatalog.DefaultTextColor),
+            FontSize = Length("Text.FontSize", 0) is { } size && size > 0 ? size : StyleCatalog.DefaultFontSize,
+            Foreground = new SolidColorBrush(color),
             TextWrapping = noWrap ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextAlignment = anchor.EndsWith("Center") ? TextAlignment.Center : anchor.EndsWith("Right") ? TextAlignment.Right : TextAlignment.Left,
             FontStyle = font.Contains("Italic") || style.Contains("Italic") ? FontStyle.Italic : FontStyle.Normal,
@@ -691,26 +692,9 @@ internal sealed class NodeView : Control
         if (font.Contains("Mono"))
             text.FontFamily = new FontFamily("Consolas, Courier New, monospace");
 
-        // Word spacing: a spacer after each space. Negative values are not previewed.
-        double wordSpacing = Length("Text.WordSpacing", 0) ?? 0;
-        if (wordSpacing <= 0)
-        {
-            text.Text = content;
-            return text;
-        }
-
-        string[] words = content.Split(' ');
-        for (int i = 0; i < words.Length; i++)
-        {
-            if (i > 0)
-            {
-                text.Inlines!.Add(new Run(" "));
-                text.Inlines.Add(new InlineUIContainer(new Border { Width = wordSpacing, Height = 1 }));
-            }
-
-            text.Inlines!.Add(new Run(words[i]));
-        }
-
+        // Negative word spacing is not previewed.
+        text.Inlines = [];
+        RichText.Fill(text.Inlines, content, text.FontSize, color, Math.Max(0, Length("Text.WordSpacing", 0) ?? 0));
         return text;
     }
 
@@ -727,13 +711,13 @@ internal sealed class NodeView : Control
 
     private float? Number(string member)
     {
-        return Style(member) is string raw && StyleCatalog.TryParseNumber(raw, out float value) ? value : null;
+        return Style(member) is { } raw && StyleCatalog.TryParseNumber(raw, out float value) ? value : null;
     }
 
     // Null when unset, auto, invalid, or a percent of an unknown size.
     private double? Length(string member, double basis)
     {
-        if (Style(member) is not string raw || !StyleCatalog.TryParseLength(raw, out LengthValue length) || length.IsAuto)
+        if (Style(member) is not { } raw || !StyleCatalog.TryParseLength(raw, out LengthValue length) || length.IsAuto)
             return null;
 
         if (!length.IsPercent)
@@ -764,7 +748,7 @@ internal sealed class NodeView : Control
 
     private Color? ColorOf(string member)
     {
-        return Style(member) is string raw && Color.TryParse(raw, out Color color) ? color : null;
+        return Style(member) is { } raw && Color.TryParse(raw, out Color color) ? color : null;
     }
 }
 
@@ -786,7 +770,7 @@ internal sealed class GuideGrid : Control
     public override void Render(DrawingContext context)
     {
         // Lines stay one screen pixel thin whatever the preview zoom.
-        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is Matrix matrix && matrix.M11 > 0 ? matrix.M11 : 1;
+        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is { } matrix && matrix.M11 > 0 ? matrix.M11 : 1;
         Pen minor = new(Minor, 1 / scale);
         Pen center = new(Center, 1.5 / scale);
         double width = Bounds.Width;

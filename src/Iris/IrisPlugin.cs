@@ -93,6 +93,8 @@ public sealed class IrisPlugin : Plugin
 
     private static void OnChangedSpectator(PlayerChangedSpectatorEventArgs ev)
     {
+        // Null when the spectator stops following anyone, despite the annotation.
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (ev.NewTarget == null)
             SpectatorTargets.Remove(ev.Player);
         else

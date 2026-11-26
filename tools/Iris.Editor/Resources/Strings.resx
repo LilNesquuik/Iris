@@ -208,7 +208,7 @@
     <value>Content</value>
   </data>
   <data name="FieldContentTip" xml:space="preserve">
-    <value>The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code.</value>
+    <value>The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code. Unity rich text tags work: &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;...</value>
   </data>
   <data name="FieldName" xml:space="preserve">
     <value>Name</value>
@@ -246,11 +246,17 @@
   <data name="FormatUiScale" xml:space="preserve">
     <value>UI scale x{0:0.##} ({1} x {2} units)</value>
   </data>
+  <data name="FormatWrote" xml:space="preserve">
+    <value>Wrote {0}</value>
+  </data>
   <data name="HeadingElements" xml:space="preserve">
     <value>Elements</value>
   </data>
   <data name="HintAlignAlignContent" xml:space="preserve">
     <value>Only with Wrap lines: where the lines sit along the cross axis when there is room left. Stretch shares that room between them.</value>
+  </data>
+  <data name="HeadingRecentProjects" xml:space="preserve">
+    <value>Recent projects</value>
   </data>
   <data name="HintAlignAlignItems" xml:space="preserve">
     <value>Where children sit across the direction. Stretch (default) makes them as wide as a column, or as tall as a row. The others keep their own size.</value>
@@ -799,6 +805,9 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   <data name="ToolAddText" xml:space="preserve">
     <value>+ Text</value>
   </data>
+  <data name="ToolClearRecent" xml:space="preserve">
+    <value>Clear recent projects</value>
+  </data>
   <data name="ToolConvertToPercent" xml:space="preserve">
     <value>Convert to %</value>
   </data>
@@ -832,11 +841,17 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   <data name="ToolOpenProject" xml:space="preserve">
     <value>Open project...</value>
   </data>
+  <data name="ToolOpenRecent" xml:space="preserve">
+    <value>Open recent</value>
+  </data>
   <data name="ToolOutOfBox" xml:space="preserve">
     <value>Out of box</value>
   </data>
   <data name="ToolRedo" xml:space="preserve">
     <value>Redo</value>
+  </data>
+  <data name="ToolRemoveRecent" xml:space="preserve">
+    <value>Remove from the list</value>
   </data>
   <data name="ToolTutorial" xml:space="preserve">
     <value>Tutorial</value>
