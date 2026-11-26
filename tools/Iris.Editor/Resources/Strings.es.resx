@@ -187,7 +187,7 @@
     <value>Contenido</value>
   </data>
   <data name="FieldContentTip" xml:space="preserve">
-    <value>El texto mostrado en el juego. Para valores que cambian, como un temporizador, expón el texto como campo y cambia su Content desde el código.</value>
+    <value>El texto mostrado en el juego. Para valores que cambian, como un temporizador, expón el texto como campo y cambia su Content desde el código. Las etiquetas rich text de Unity funcionan: &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;...</value>
   </data>
   <data name="FieldName" xml:space="preserve">
     <value>Nombre</value>

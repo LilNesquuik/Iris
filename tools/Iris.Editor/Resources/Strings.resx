@@ -187,7 +187,7 @@
     <value>Content</value>
   </data>
   <data name="FieldContentTip" xml:space="preserve">
-    <value>The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code.</value>
+    <value>The text shown in game. For values that change, such as a timer, expose the text as a field and set its Content from code. Unity rich text tags work: &lt;b&gt;, &lt;i&gt;, &lt;color=#FF0000&gt;, &lt;size=24&gt;...</value>
   </data>
   <data name="FieldName" xml:space="preserve">
     <value>Name</value>
