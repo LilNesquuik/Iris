@@ -34,7 +34,7 @@ public sealed class IrisPlugin : Plugin
     /// <summary>
     /// High, so Iris is enabled before the plugins that add elements.
     /// </summary>
-    public override LoadPriority Priority => LoadPriority.High;
+    public override LoadPriority Priority => LoadPriority.Highest;
 
     /// <inheritdoc/>
     public override void Enable()
@@ -75,6 +75,7 @@ public sealed class IrisPlugin : Plugin
 
     private static void OnJoined(PlayerJoinedEventArgs ev)
     {
+        IrisElement.ForgetViewer(ev.Player);
         IrisCollection.CreateDefaults(ev.Player);
         IrisElement.RefreshViewer(ev.Player);
     }

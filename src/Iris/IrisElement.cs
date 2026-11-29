@@ -218,6 +218,26 @@ public abstract class IrisElement
         Active.Clear();
     }
 
+    // A joining player has a fresh client with no canvas. DisplayKit only drops observers on disconnect, but a fast
+    // round restart reloads the scene of ready clients without disconnecting them: their observers would be stale.
+    internal static void ForgetViewer(Player viewer)
+    {
+        if (!viewer.IsPlayer)
+            return;
+
+        int connectionId = viewer.Connection.connectionId;
+
+        for (int i = 0; i < Active.Count; i++)
+        {
+            IrisElement element = Active[i];
+            if (element.IsDestroyed)
+                continue;
+
+            element.Canvas.Observers.Remove(connectionId);
+            element._shown.Remove(connectionId);
+        }
+    }
+
     // Everything a player sees can change on join, role change or spectated target change.
     internal static void RefreshViewer(Player viewer)
     {
@@ -267,7 +287,7 @@ public abstract class IrisElement
         int connectionId = viewer.Connection.connectionId;
         bool show = ShouldShow(viewer);
 
-        // DisplayKit drops an observer on disconnect: a reused connection id starts over.
+        // A missing observer is a viewer to spawn: DisplayKit drops it on disconnect and ForgetViewer on join.
         if (!Canvas.Observers.TryGetValue(connectionId, out ObserverStatus status))
         {
             _shown.Remove(connectionId);
