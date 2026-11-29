@@ -184,7 +184,7 @@ internal static partial class CodeGenerator
             namespace {{document.Namespace}};
 
             /// <summary>
-            /// Behavior of the view laid out in {{document.ClassName}}.g.cs. Override OnUpdate, IsVisibleTo and the
+            /// Behavior of the view laid out in {{document.ClassName}}.g.cs. Override OnUpdate, Audience and the
             /// other IrisElement members here, and change the elements exposed as fields.
             /// </summary>
             public sealed partial class {{document.ClassName}}

@@ -18,20 +18,25 @@ leave. Layout and styling stay pure DisplayKit.
 
 | Collection | Shown to |
 |------------|----------|
-| Player collection | The owner, and every player spectating the owner. |
+| Player collection | Those picked by `Audience` among the owner and the players spectating them. |
 | `Global` | Every player, late joiners included. |
 
 Then, in both cases:
 
 - `IsVisible` (`Show`, `Hide`, `SetVisible`) hides the element from everyone when false.
-- `IsVisibleTo(viewer)` filters the remaining viewers.
-- While spectating, a player sees the elements of their target instead of their own, unless an element overrides
-  `IsVisibleWhileSpectating` to `true`.
+- `Audience` (`IrisAudience` flags) picks who sees an element of a player's collection. Default: `All`.
+  - `Owner`: the owner, while they spectate nobody.
+  - `Spectators`: the players spectating the owner, except those in the Overwatch role.
+  - `Overwatch`: the players in the Overwatch role spectating the owner.
+- While spectating, a player sees the elements of their target instead of their own.
+- `Audience` is ignored by `Global` elements, which everyone sees.
+- `IsVisibleTo` and `IsVisibleWhileSpectating` are obsolete: they are never called anymore, and overriding them only
+  raises a compiler warning. Move the logic to `Audience`.
 - Only authenticated real players view canvases. The host, NPCs and players still joining are skipped as viewers, but an NPC can still own elements, which
   its spectators see.
 
 Visibility is re-evaluated automatically when a player joins, changes role or changes spectated target. Call
-`Refresh()` when other data read by `IsVisibleTo` changes.
+`Refresh()` when `Audience` changes.
 
 ## Quick start
 
@@ -82,20 +87,18 @@ RoundTimer timer = IrisCollection.Get(player).GetOrAdd<RoundTimer>();
 timer.Hide();
 ```
 
-### A global element filtered by team
+### An element only its owner sees
 
 ```csharp
-public sealed class FoundationNotice : IrisElement
+public sealed class PrivateHint : IrisElement
 {
+    public override IrisAudience Audience => IrisAudience.Owner;
+
     protected override void Build(DisplayCanvas canvas)
     {
-        canvas.AddText("Containment breach");
+        canvas.AddText("Only you see this");
     }
-
-    public override bool IsVisibleTo(Player viewer) => viewer.Team == Team.FoundationForces;
 }
-
-IrisCollection.Global.Add(new FoundationNotice());
 ```
 
 Since a role change re-evaluates visibility, this element follows team changes without any extra code.
@@ -186,7 +189,7 @@ A view is saved as `<Class>.iris.json`. Keep it next to the plugin's code: **Exp
 folder, two halves of a partial class:
 
 - `<Class>.g.cs`: the layout, rebuilt in `Build`. Overwritten on every export: never edit it.
-- `<Class>.cs`: your code (`OnUpdate`, `IsVisibleTo`, ...). Created once, never overwritten.
+- `<Class>.cs`: your code (`OnUpdate`, `Audience`, ...). Created once, never overwritten.
 
 Tick **Expose as field** on an element to get a typed `_name` field (`DisplayText` or `DisplayElement`) and update it
 from your half. `partial void OnBuilt()` runs at the end of `Build`.
@@ -253,8 +256,7 @@ Views drawn for the previous panel (Constant Physical Size) at a display scaling
 | `Build(canvas)` | Required. Fills the canvas once, before it is sent to anyone. |
 | `OnUpdate()` | Called every frame, visible or not. May add or remove elements. |
 | `OnDestroyed()` | Called before the canvas is destroyed. |
-| `IsVisibleTo(viewer)` | Per-viewer filter. Must stay cheap. |
-| `IsVisibleWhileSpectating` | Keep showing the element to its owner while they spectate. |
+| `Audience` | `IrisAudience` flags: who sees the element among the owner and their spectators. Must stay cheap. |
 | `SortOrder` | Canvas sort order, read once on creation. |
 | `Show()` / `Hide()` / `SetVisible(bool)` | Global visibility switch. |
 | `Refresh()` | Re-evaluates visibility for every potential viewer. |
@@ -269,13 +271,13 @@ Views drawn for the previous panel (Constant Physical Size) at a display scaling
 
 An element instance belongs to one collection. Once destroyed, create a new instance instead of adding it again.
 
-Exceptions thrown by `OnUpdate`, `OnDestroyed`, `IsVisibleTo` and default factories are logged and isolated: they never
+Exceptions thrown by `OnUpdate`, `OnDestroyed`, `Audience` and default factories are logged and isolated: they never
 break other elements or the event that triggered them. An exception in `Build` destroys the canvas and propagates to
 the caller of `Add`.
 
 ## Performance
 
-- Spectator routing is checked before `IsVisibleTo`, so the user filter only runs for real candidates.
+- Spectator routing is checked before `Audience`, so the user code only runs for real candidates.
 - A viewer is spawned only when first shown, then toggled with show and hide messages. No message is sent when the
   state does not change.
 - The per-frame loop is a single pass over a list, with no allocation, compacting destroyed elements in place.
