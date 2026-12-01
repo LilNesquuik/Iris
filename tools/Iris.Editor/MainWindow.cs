@@ -324,7 +324,8 @@ internal sealed partial class MainWindow : Window
 
         _views.ItemTemplate = new FuncDataTemplate<string>((path, _) =>
         {
-            string file = Path.GetFileName(path);
+            // The template is also invoked with null when a container is recycled.
+            string file = Path.GetFileName(path) ?? "";
             TextBlock name = new() { Text = file.EndsWith(".iris.json", StringComparison.OrdinalIgnoreCase) ? file[..^".iris.json".Length] : file, TextTrimming = TextTrimming.CharacterEllipsis };
             ToolTip.SetTip(name, _project == null ? path : Path.GetRelativePath(_project.Root, path));
             return name;
@@ -1350,9 +1351,19 @@ internal sealed partial class MainWindow : Window
 
         _viewsHeading.Text = L.F(Strings.FormatHeadingViews, _project.Name);
         _syncing = true;
-        _views.ItemsSource = views;
-        _views.SelectedItem = views.FirstOrDefault(view => _path != null && SamePath(view, _path));
-        _syncing = false;
+        try
+        {
+            // Replacing an unchanged source recycles the item containers and leaves a stale highlight.
+            if (_views.ItemsSource is not List<string> shown || !shown.SequenceEqual(views))
+                _views.ItemsSource = views;
+
+            _views.SelectedItem = views.FirstOrDefault(view => _path != null && SamePath(view, _path));
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
         return views;
     }
 

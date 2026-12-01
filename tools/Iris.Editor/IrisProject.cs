@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using System.Xml.Linq;
 
 namespace Iris.Editor;
@@ -56,8 +57,11 @@ internal sealed class IrisProject
     {
         return
         [
-            .. Directory.EnumerateFiles(Root, "*.iris.json", new EnumerationOptions { RecurseSubdirectories = true })
-                .Where(path => !Path.GetRelativePath(Root, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".git"))
+            .. new FileSystemEnumerable<string>(Root, (ref FileSystemEntry entry) => entry.ToFullPath(), new EnumerationOptions { RecurseSubdirectories = true })
+                {
+                    ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory && entry.FileName.EndsWith(".iris.json", StringComparison.OrdinalIgnoreCase),
+                    ShouldRecursePredicate = (ref FileSystemEntry entry) => !(entry.FileName is "bin" or "obj" or ".git" or "node_modules"),
+                }
                 .Order(StringComparer.OrdinalIgnoreCase),
         ];
     }
