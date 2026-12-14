@@ -132,13 +132,14 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin
   **Export C#**, and the **?** menu (tutorial, language). Element actions (duplicate, delete, reorder, nest,
   convert to %) are in the right-click menu and on the shortcuts.
 - **Project** (Ctrl+Shift+O): pick a plugin folder, the one holding its `.csproj` (or any folder below it). The left
-  panel then lists every `.iris.json` of the project; click one to switch to it. Opening a view also opens its
-  project. A new view takes the `<RootNamespace>.Views` namespace and is saved as `Views/<Class>.iris.json` without
-  asking. **Export all views** (Ctrl+Shift+E) exports each view next to its `.iris.json`; views with problems are
+  panel then lists every `.iris.json` of the project, grouped by folder; click one to switch to it. Opening a view
+  also opens its project. As in C#, a view's namespace follows its folder: a new view is saved without asking in the
+  folder of its namespace, `<RootNamespace>.Views.Hud` as `Views/Hud/<Class>.iris.json`. It takes the namespace of the
+  open view's folder, or `<RootNamespace>.Views`; change it on the Screen to save it elsewhere. **Export all views** (Ctrl+Shift+E) exports each view next to its `.iris.json`; views with problems are
   listed and skipped.
 - **Elements** (left): the tree of the view. The Screen is the DisplayKit canvas; reorder with Alt+Up/Down, nest
   with Alt+Right/Left. `{ }` marks an element exposed as a field.
-- **Preview** (center): the view drawn over in-game screenshots (with or without the vanilla HUD), with the same flexbox rules as UI Toolkit. Click an
+- **Preview** (center): the view drawn over a graduated grid (by default, rulers in layout pixels) or in-game screenshots (with or without the vanilla HUD), with the same flexbox rules as UI Toolkit. Click an
   element to select it, switch the resolution to check anchoring. **Code**, next to **Preview**, shows what is exported. Texts accept Unity rich text tags
   (`<b>`, `<color=#FF0000>`, `<size=24>`...): the game parses them and the preview draws them.
 - **Inspector** (right): every DisplayKit style of the selection, grouped by Layout, Placement, Size, Margin,
@@ -151,14 +152,23 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin
   **Guides** to see and snap to a 10% grid, and hold Shift to step by 8 px or 1%. Drag elements in the tree to
   reorder them or drop them into a box. Right-click anywhere for actions such as **Place freely**, double-click a
   text to edit it, and drag a numeric field's label left or right to change its value.
-- Scaling: DisplayKit's panel keeps a constant physical size (UI Toolkit *Constant Physical Size*, 96 DPI
-  reference), so the UI scale is the player's display scaling (1.5 at 150% in Windows), whatever the resolution.
-  Pixel values, texts included, take more or less of the screen from one player to another; only percents follow
-  the screen. Pick a **Resolution** and a **Display scaling** to preview a player's screen; the status bar shows
-  the factor and the layout size.
+- Scaling: DisplayKit's panel scales with the screen (UI Toolkit *Scale With Screen Size*, 1920 x 1080 reference,
+  matching the width). The layout is always 1920 units wide and as tall as the aspect ratio gives (1080 at 16:9, 1200
+  at 16:10, 810 at 21:9), whatever the resolution or the Windows display scaling. Pixel values, texts included, take
+  the same share of the width on every screen; place by edges or in percent for the height. Pick a **Resolution** to
+  preview a player's screen (it starts on this PC's main screen); the status bar shows the factor and the layout size.
 - Texts: the game's default theme gives every text a margin (4 top and right, 2 bottom and left), a padding (4 top
   and bottom, 2 right, 1 left), no wrapping and no shrinking, with a 14 px dark font unless set. The preview applies
   them and the inspector shows them as placeholders; set a value to replace one.
+- Fonts: the preview draws with the game's own fonts (NotInter by default, Liberation Sans, Roboto, Roboto Mono),
+  embedded in `tools/Iris.Editor/Fonts` with their licenses. DisplayKit sends a font with any text style, so an element
+  that sets a text style without a font gets the default font, not its parent's. The game reads letter, word and
+  paragraph spacing in hundredths of the font size, whatever the unit, and bold adds 7 hundredths after each letter.
+- Absolute elements: offsets start at the inside of the parent's border, and their percents, like those of the width
+  and height, refer to the parent's padding box. Without an offset, UI Toolkit's layout (Yoga 1.x, read in the game's
+  `UnityPlayer.dll`) leaves the element at its margin along the parent's direction, over its border and padding, and
+  inside them across it; centered or end alignment and justification place it against the parent's outer border,
+  margins ignored. Set offsets to place an element where you mean it.
 - Resolution: dragging writes positions and sizes in percent of the parent, pinned to the nearest edge, and new
   boxes start in percent, so a view keeps its place and proportions on every screen. **Convert to %** (right-click) turns the remaining pixel positions, sizes, margins and paddings of the selection and its children
   into percents, from the layout at the previewed resolution; select the Screen to convert the whole view. Text
@@ -199,8 +209,21 @@ To run **Convert to %** on a whole saved view, then save and export it:
 dotnet run --project tools/Iris.Editor -- --to-percent src/MyPlugin/Views/MyView.iris.json
 ```
 
-The conversion reads the layout of the preview at 1920 x 1080 and 100%, so the editor window opens for the time it
-takes.
+The conversion reads the layout of the preview at 1920 x 1080, so the editor window opens for the time it takes.
+
+To multiply every pixel value of a view (sizes, offsets, margins, paddings, font sizes, borders, letter spacing,
+translations, shadows), then save and export it:
+
+```
+dotnet run --project tools/Iris.Editor -- --scale-px 1.5 src/MyPlugin/Views/MyView.iris.json
+```
+
+Pass a folder to convert every `.iris.json` under it. Percents, `auto` and unitless values are kept. Results are
+rounded to whole pixels (at least 1 for a value that was not 0) so lines and edges stay sharp; text spacings keep
+their decimals. A text that sets no font size gets the theme's 14 scaled. Run it once: a second run scales again. A
+view that fails validation is left untouched and the exit code is 1.
+
+Views drawn for the previous panel (Constant Physical Size) at a display scaling of 150% convert with a factor of 1.5.
 
 `src/Iris.Example/Views/DayCycle.iris.json` and `ServerBrand.iris.json` are complete examples.
 

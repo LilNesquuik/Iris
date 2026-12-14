@@ -67,6 +67,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Graduated grid.
+        /// </summary>
+        internal static string BackdropGrid {
+            get {
+                return ResourceManager.GetString("BackdropGrid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hall HS-01.
         /// </summary>
         internal static string BackdropHall {
@@ -81,15 +90,6 @@ namespace Iris.Editor {
         internal static string BackdropMachinery {
             get {
                 return ResourceManager.GetString("BackdropMachinery", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to None.
-        /// </summary>
-        internal static string BackdropNone {
-            get {
-                return ResourceManager.GetString("BackdropNone", resourceCulture);
             }
         }
         
@@ -679,7 +679,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Namespace of the generated class, usually your plugin&apos;s views namespace, such as MyPlugin.Views..
+        ///   Looks up a localized string similar to Namespace of the generated class, such as MyPlugin.Views. In a project, a new view is saved in the folder of its namespace: MyPlugin.Views.Hud goes to Views/Hud..
         /// </summary>
         internal static string FieldNamespaceTip {
             get {
@@ -747,6 +747,15 @@ namespace Iris.Editor {
         internal static string FormatSaveChanges {
             get {
                 return ResourceManager.GetString("FormatSaveChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (this screen).
+        /// </summary>
+        internal static string FormatThisScreen {
+            get {
+                return ResourceManager.GetString("FormatThisScreen", resourceCulture);
             }
         }
         
@@ -841,7 +850,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Rounding of this corner only. Pixels, or percent of the shorter side. Wins over Corner radius..
+        ///   Looks up a localized string similar to Rounding of this corner only. Pixels, or percent of the width across and of the height down. Wins over Corner radius..
         /// </summary>
         internal static string HintBorderCorner {
             get {
@@ -850,7 +859,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Rounds the corners. Pixels, or 50% for a circle or a pill..
+        ///   Looks up a localized string similar to Rounds the corners. Pixels, or percent of the width across and of the height down: 50% makes an ellipse, a circle on a square. For a pill, use half the height in pixels..
         /// </summary>
         internal static string HintBorderRadius {
             get {
@@ -1075,7 +1084,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers. Set on a box or the screen, the texts inside inherit it..
+        ///   Looks up a localized string similar to Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers. Set on a box or the screen, the texts inside inherit it, unless they or a box in between set another text style without the font: the game then gives them the default font..
         /// </summary>
         internal static string HintTextFont {
             get {
@@ -1102,7 +1111,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extra space between letters, in pixels. Small values (1 or 2) suit uppercase titles. Set on a box or the screen, the texts inside inherit it..
+        ///   Looks up a localized string similar to Extra space between letters, in hundredths of the font size: the game ignores the unit. 10 adds a tenth of the size; 5 to 10 suit uppercase titles. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextLetterSpacing {
             get {
@@ -1120,7 +1129,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extra space after each line break of the text, in pixels. Set on a box or the screen, the texts inside inherit it..
+        ///   Looks up a localized string similar to Extra space after each line break of the text, in hundredths of the font size: the game ignores the unit. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextParagraphSpacing {
             get {
@@ -1138,7 +1147,7 @@ namespace Iris.Editor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extra space between words, in pixels. Set on a box or the screen, the texts inside inherit it..
+        ///   Looks up a localized string similar to Extra space between words, in hundredths of the font size: the game ignores the unit. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextWordSpacing {
             get {
@@ -2388,16 +2397,7 @@ namespace Iris.Editor {
                 return ResourceManager.GetString("TextResolution", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Display scaling.
-        /// </summary>
-        internal static string TextScaling {
-            get {
-                return ResourceManager.GetString("TextScaling", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Snap.
         /// </summary>

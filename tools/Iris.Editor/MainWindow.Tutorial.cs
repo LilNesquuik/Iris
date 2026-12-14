@@ -25,8 +25,6 @@ internal sealed partial class MainWindow
     private readonly TextBlock _tutorialText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button _tutorialBack = new() { Content = Strings.TutorialBack };
     private readonly Button _tutorialNext = new() { Classes = { "accent" } };
-    private Control _exportButton = null!;
-    private Control _helpButton = null!;
     private int _tutorialStep;
 
     private Panel BuildTutorial()

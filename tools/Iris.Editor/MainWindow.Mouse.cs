@@ -33,15 +33,13 @@ internal sealed partial class MainWindow
 
     private static readonly IBrush GuideBrush = Brush("#FF4FD1");
 
-    private static readonly string[] PlacementKeys = ["Position.Position", "Position.Left", "Position.Top", "Position.Right", "Position.Bottom"];
-
     private readonly Border _hover = new() { BorderBrush = Brush("#B34FA3FF"), IsHitTestVisible = false, IsVisible = false };
     private readonly Border _dropLine = new() { Background = AccentBrush, IsHitTestVisible = false, IsVisible = false };
     private readonly Border _snapX = new() { Background = GuideBrush, IsHitTestVisible = false, IsVisible = false };
     private readonly Border _snapY = new() { Background = GuideBrush, IsHitTestVisible = false, IsVisible = false };
-    private readonly GuideGrid _grid = new() { IsVisible = false };
+    private readonly GuideGrid _guideGrid = new() { IsVisible = false };
     private readonly Border[] _handles = new Border[HandleKinds.Length];
-    private readonly Dictionary<ViewNode, Control> _labels = [];
+    private readonly Dictionary<ViewNode, Control> _treeLabels = [];
 
     private (Rect Rect, double Scale, bool IsAbsolute)? _overlayState;
     private DragSession? _drag;
@@ -49,18 +47,16 @@ internal sealed partial class MainWindow
     private bool _snapEnabled = true;
     private TreeDrag? _treeDrag;
     private Control? _dropAdorned;
-    private TextBox? _contentBox;
 
-    private double PreviewScale => _surface.TransformToVisual(this) is { } matrix && matrix.M11 > 0 ? matrix.M11 : 1;
+    private double PreviewScale => _surface.TransformToVisual(this) is { M11: > 0 } matrix ? matrix.M11 : 1;
 
     private void InitializeMouse()
     {
-        _selection.IsHitTestVisible = false;
         _overlay.Children.Add(_hover);
         _overlay.Children.Add(_dropLine);
         _overlay.Children.Add(_snapX);
         _overlay.Children.Add(_snapY);
-        _surface.Children.Insert(_surface.Children.IndexOf(_overlay), _grid);
+        _surface.Children.Insert(_surface.Children.IndexOf(_overlay), _guideGrid);
 
         for (int i = 0; i < HandleKinds.Length; i++)
         {
@@ -176,7 +172,7 @@ internal sealed partial class MainWindow
         NodeView? Deepest(NodeView view)
         {
             bool inside = SurfaceRect(view).Contains(position);
-            if (!inside && view.ClipToBounds)
+            if (!inside && view.ClipsChildren)
                 return null;
 
             for (int i = view.ChildViews.Count - 1; i >= 0; i--)
@@ -215,8 +211,8 @@ internal sealed partial class MainWindow
         {
             Dispatcher.UIThread.Post(() =>
             {
-                _contentBox?.Focus();
-                _contentBox?.SelectAll();
+                _textContentBox?.Focus();
+                _textContentBox?.SelectAll();
             });
 
             return;
@@ -274,7 +270,7 @@ internal sealed partial class MainWindow
         drag.Moved = true;
         _hover.IsVisible = false;
 
-        if (drag.IsMove && !drag.IsAbsolute)
+        if (drag is { IsMove: true, IsAbsolute: false })
         {
             ShowDropLine(drag, position);
             return;
@@ -284,11 +280,9 @@ internal sealed partial class MainWindow
         delta = SnapToGuides(drag, delta, _snapEnabled && !snap && !e.KeyModifiers.HasFlag(KeyModifiers.Control));
         Dictionary<string, string> styles = new(drag.Styles);
 
-        // Offsets refer to the parent's padding box, percent sizes to its content box, free or not, like the preview.
-        Axis horizontal = new("Position.Left", "Position.Right", "Size.Width", drag.Bounds.X - drag.ParentPadding.X - drag.Margin.Left,
-            drag.Bounds.Width, drag.ParentPadding.Width, drag.ParentContent.Width, drag.Margin.Left, drag.Margin.Right);
-        Axis vertical = new("Position.Top", "Position.Bottom", "Size.Height", drag.Bounds.Y - drag.ParentPadding.Y - drag.Margin.Top,
-            drag.Bounds.Height, drag.ParentPadding.Height, drag.ParentContent.Height, drag.Margin.Top, drag.Margin.Bottom);
+        Rect sizeBox = drag.IsAbsolute ? drag.ParentPadding : drag.ParentContent;
+        Axis horizontal = Axis.Horizontal(drag.Bounds, drag.ParentPadding, sizeBox, drag.Margin);
+        Axis vertical = Axis.Vertical(drag.Bounds, drag.ParentPadding, sizeBox, drag.Margin);
 
         if (drag.IsMove)
         {
@@ -310,7 +304,7 @@ internal sealed partial class MainWindow
         IEnumerable<string> changes = styles
             .Where(pair => drag.Styles.GetValueOrDefault(pair.Key) != pair.Value)
             .Select(pair => $"{StyleCatalog.Find(pair.Key)?.Label ?? pair.Key} {pair.Value}");
-        Status(L.F(Strings.StatusDragging, CodeGenerator.DisplayName(node), string.Join(", ", changes)));
+        Status(L.F(Strings.StatusDragging, node.DisplayName, string.Join(", ", changes)));
     }
 
     private void OnSurfaceReleased(object? sender, PointerReleasedEventArgs e)
@@ -325,14 +319,14 @@ internal sealed partial class MainWindow
         if (!drag.Moved)
             return;
 
-        if (drag.IsMove && !drag.IsAbsolute)
+        if (drag is { IsMove: true, IsAbsolute: false })
         {
             Reorder(drag);
             return;
         }
 
         BuildInspector();
-        Status(L.F(Strings.StatusUpdated, CodeGenerator.DisplayName(drag.Node)));
+        Status(L.F(Strings.StatusUpdated, drag.Node.DisplayName));
     }
 
     private void CancelDrag()
@@ -341,10 +335,10 @@ internal sealed partial class MainWindow
         _drag = null;
         HideDragMarks();
 
-        if (drag.Moved && !(drag.IsMove && !drag.IsAbsolute))
+        if (drag.Moved && !(drag is { IsMove: true, IsAbsolute: false }))
         {
             drag.Node.Styles = drag.Styles;
-            RefreshViews();
+            RefreshOutput();
         }
 
         Status(Strings.StatusCancelled);
@@ -378,17 +372,17 @@ internal sealed partial class MainWindow
 
         Rect parentRect = SurfaceRect(parentView);
         Add(parentView.PaddingRect.Translate(new Vector(parentRect.X, parentRect.Y)));
-        Add(new Rect(0, 0, _width, _height));
+        Add(new Rect(0, 0, _layoutWidth, _layoutHeight));
 
         if (_rootView != null)
             AddViews(_rootView);
 
-        if (_grid.IsVisible)
+        if (_guideGrid.IsVisible)
         {
             for (int i = 1; i < GuideGrid.Divisions; i++)
             {
-                x.Add(_width * i / (double)GuideGrid.Divisions);
-                y.Add(_height * i / (double)GuideGrid.Divisions);
+                x.Add(_layoutWidth * i / (double)GuideGrid.Divisions);
+                y.Add(_layoutHeight * i / (double)GuideGrid.Divisions);
             }
         }
 
@@ -422,10 +416,10 @@ internal sealed partial class MainWindow
         _snapY.IsVisible = guideY != null;
 
         if (guideX is { } lineX)
-            PlaceOnOverlay(_snapX, new Rect(lineX - thickness / 2, 0, thickness, _height));
+            PlaceOnOverlay(_snapX, new Rect(lineX - thickness / 2, 0, thickness, _layoutHeight));
 
         if (guideY is { } lineY)
-            PlaceOnOverlay(_snapY, new Rect(0, lineY - thickness / 2, _width, thickness));
+            PlaceOnOverlay(_snapY, new Rect(0, lineY - thickness / 2, _layoutWidth, thickness));
 
         return delta;
     }
@@ -460,27 +454,8 @@ internal sealed partial class MainWindow
         _snapY.IsVisible = false;
     }
 
-    // A free element is pinned to its nearest edge, in percent of its parent: it keeps its place on every
-    // resolution and never drifts off a narrower screen. Stretched elements keep both edges.
-    private static void Pin(Dictionary<string, string> styles, Axis axis, double offset, double size, bool snap)
-    {
-        bool stretched = styles.ContainsKey(axis.StartKey) && styles.ContainsKey(axis.EndKey) && !styles.ContainsKey(axis.SizeKey);
-        double end = axis.Basis - offset - size - axis.MarginStart - axis.MarginEnd;
-
-        if (stretched)
-        {
-            styles[axis.StartKey] = Percent(offset, axis.Basis, snap);
-            styles[axis.EndKey] = Percent(end, axis.Basis, snap);
-            return;
-        }
-
-        bool nearStart = offset + axis.MarginStart + size / 2 <= axis.Basis / 2;
-        styles.Remove(nearStart ? axis.EndKey : axis.StartKey);
-        styles[nearStart ? axis.StartKey : axis.EndKey] = Percent(nearStart ? offset : end, axis.Basis, snap);
-    }
-
-    // The size is written in percent of the parent so it scales with the screen; a free element is then pinned
-    // again so the opposite edge stays in place.
+    // Writes the new size, in percent when the parent allows it; a free element is pinned again so its opposite edge
+    // stays in place.
     private static void Resize(DragSession drag, Dictionary<string, string> styles, Axis axis, int side, double delta, bool snap)
     {
         bool stretched = styles.ContainsKey(axis.StartKey) && styles.ContainsKey(axis.EndKey) && !styles.ContainsKey(axis.SizeKey);
@@ -490,29 +465,13 @@ internal sealed partial class MainWindow
         {
             styles[axis.SizeKey] = drag.IsAbsolute || HasDefiniteSize(drag.Parent, axis.StartKey, axis.EndKey, axis.SizeKey)
                 ? Percent(size, axis.SizeBasis, snap)
-                : FormatLike(null, size, axis.SizeBasis, snap);
+                : SnappedPixels(size, snap);
 
             size = Pixels(styles[axis.SizeKey], axis.SizeBasis) ?? size;
         }
 
         if (drag.IsAbsolute)
             Pin(styles, axis, side < 0 ? axis.Offset + axis.Size - size : axis.Offset, size, snap);
-    }
-
-    // A percent size of a layout child needs a parent whose size does not depend on its children: UI Toolkit
-    // resolves it to auto otherwise. Such children stay in pixels.
-    private static bool HasDefiniteSize(ViewNode parent, string startKey, string endKey, string sizeKey)
-    {
-        return parent.Kind == NodeKind.Screen
-            || parent.Styles.ContainsKey(sizeKey)
-            || (parent.Styles.GetValueOrDefault("Position.Position") == "Absolute" && parent.Styles.ContainsKey(startKey) && parent.Styles.ContainsKey(endKey));
-    }
-
-    private static string Percent(double pixels, double basis, bool snap)
-    {
-        double percent = basis > 0 ? pixels / basis * 100 : 0;
-        percent = snap ? Math.Round(percent) : Math.Round(percent, 1);
-        return (percent == 0 ? 0 : percent).ToString("0.#", CultureInfo.InvariantCulture) + "%";
     }
 
     private void ShowDropLine(DragSession drag, Point position)
@@ -541,12 +500,12 @@ internal sealed partial class MainWindow
 
         _dropLine.IsVisible = true;
         drag.Insert = insert;
-        Status(L.F(Strings.StatusDropAtPosition, CodeGenerator.DisplayName(drag.Node), insert + 1, CodeGenerator.DisplayName(drag.Parent)));
+        Status(L.F(Strings.StatusDropAtPosition, drag.Node.DisplayName, insert + 1, drag.Parent.DisplayName));
     }
 
     private void Reorder(DragSession drag)
     {
-        List<ViewNode> flow = [.. drag.Parent.Children.Where(node => node != drag.Node && node.Styles.GetValueOrDefault("Position.Position") != "Absolute")];
+        List<ViewNode> flow = [.. drag.Parent.Children.Where(node => node != drag.Node && !node.IsAbsolute)];
         if (drag.Insert < 0)
             return;
 
@@ -566,23 +525,11 @@ internal sealed partial class MainWindow
             drag.Parent.Children.AddRange(order);
         }, Refresh.All);
 
-        Status(L.F(Strings.StatusMoved, CodeGenerator.DisplayName(drag.Node)));
+        Status(L.F(Strings.StatusMoved, drag.Node.DisplayName));
     }
 
-    private static double? Pixels(string? raw, double basis)
+    private static string SnappedPixels(double pixels, bool snap)
     {
-        if (raw == null || !StyleCatalog.TryParseLength(raw, out LengthValue length) || length.IsAuto)
-            return null;
-
-        return length.IsPercent ? basis * length.Value / 100 : length.Value;
-    }
-
-    // Keeps the unit of the original value: a percent stays a percent of the same basis.
-    private static string FormatLike(string? original, double pixels, double basis, bool snap)
-    {
-        if (original != null && original.TrimEnd().EndsWith('%') && basis > 0)
-            return Math.Round(pixels / basis * 100, 1).ToString("0.#", CultureInfo.InvariantCulture) + "%";
-
         double value = snap ? Math.Round(pixels / SnapStep) * SnapStep : Math.Round(pixels);
         return value.ToString("0", CultureInfo.InvariantCulture);
     }
@@ -594,7 +541,7 @@ internal sealed partial class MainWindow
         ViewNode node = _selected;
         bool isElement = node.Kind != NodeKind.Screen;
         bool isContainer = node.Kind != NodeKind.Text;
-        bool isAbsolute = node.Styles.GetValueOrDefault("Position.Position") == "Absolute";
+        bool isAbsolute = node.IsAbsolute;
 
         ContextMenu menu = new()
         {
@@ -629,170 +576,6 @@ internal sealed partial class MainWindow
 
         item.Click += (_, _) => action();
         return item;
-    }
-
-    // Switching to absolute keeps the element where it is and at its current size.
-    private void ToggleAbsolute()
-    {
-        ViewNode node = _selected;
-        string name = CodeGenerator.DisplayName(node);
-
-        if (node.Styles.GetValueOrDefault("Position.Position") == "Absolute")
-        {
-            Change(null, () =>
-            {
-                foreach (string key in PlacementKeys)
-                    node.Styles.Remove(key);
-            }, Refresh.All);
-
-            Status(L.F(Strings.StatusBackInLayout, name));
-            return;
-        }
-
-        if (_rootView?.Find(node) is not { } view
-            || _document.Root.FindParent(node) is not { } parent
-            || _rootView.Find(parent) is not { } parentView)
-        {
-            return;
-        }
-
-        // In the parent's own coordinates: the transforms of the element and its ancestors do not count.
-        Rect rect = view.Bounds;
-        Rect box = parentView.PaddingRect;
-        Rect content = parentView.ContentRect;
-        Thickness margin = view.MarginOf(box.Width);
-
-        // Percent sizes of a free element refer to the parent's content box, like the preview: the padding box would
-        // shrink the element as soon as the parent has a padding. A free element ignores grow, shrink, base size and
-        // stretching: its size is written unless the current one already gives it.
-        void KeepSize(string key, double size, double basis)
-        {
-            if (Pixels(node.Styles.GetValueOrDefault(key), basis) is not double current || Math.Abs(current - size) > 0.5)
-                node.Styles[key] = Percent(size, basis, false);
-        }
-
-        Change(null, () =>
-        {
-            node.Styles["Position.Position"] = "Absolute";
-            KeepSize("Size.Width", rect.Width, content.Width);
-            KeepSize("Size.Height", rect.Height, content.Height);
-            Pin(node.Styles, new Axis("Position.Left", "Position.Right", "Size.Width", rect.X - box.X - margin.Left, rect.Width, box.Width, content.Width, margin.Left, margin.Right),
-                rect.X - box.X - margin.Left, rect.Width, false);
-            Pin(node.Styles, new Axis("Position.Top", "Position.Bottom", "Size.Height", rect.Y - box.Y - margin.Top, rect.Height, box.Height, content.Height, margin.Top, margin.Bottom),
-                rect.Y - box.Y - margin.Top, rect.Height, false);
-        }, Refresh.All);
-
-        Status(L.F(Strings.StatusPlacedFreely, name, CodeGenerator.DisplayName(parent)));
-    }
-
-    private static readonly string[] MarginKeys = ["Spacing.MarginTop", "Spacing.MarginRight", "Spacing.MarginBottom", "Spacing.MarginLeft"];
-    private static readonly string[] PaddingKeys = ["Spacing.PaddingTop", "Spacing.PaddingRight", "Spacing.PaddingBottom", "Spacing.PaddingLeft"];
-
-    // Rewrites pixel values in percent of what UI Toolkit resolves them against: offsets and sizes against the
-    // parent, margins and paddings against the parent's width. Parents go first, so their sizes become set before
-    // their children's are checked. Values that would make a parent depend on its own children stay in pixels.
-    private void ConvertToPercent()
-    {
-        if (_rootView == null)
-            return;
-
-        List<(ViewNode Node, Dictionary<string, string> Styles)> updates = [];
-        int converted = 0;
-        int kept = 0;
-
-        void Visit(ViewNode node, ViewNode? parent)
-        {
-            if (_rootView.Find(node) is not { } view)
-                return;
-
-            Dictionary<string, string> styles = new(node.Styles);
-
-            if (parent != null && _rootView.Find(parent) is { } parentView)
-            {
-                Rect padding = parentView.PaddingRect;
-                Rect content = parentView.ContentRect;
-                bool absolute = view.IsAbsolute;
-                double widthBasis = absolute ? padding.Width : content.Width;
-
-                Convert(styles, "Position.Left", padding.Width);
-                Convert(styles, "Position.Right", padding.Width);
-                Convert(styles, "Position.Top", padding.Height);
-                Convert(styles, "Position.Bottom", padding.Height);
-
-                // Sizes, margins and paddings in percent need a parent whose size does not depend on its children:
-                // margins and paddings refer to the parent's width, even the top and bottom ones.
-                ViewNode parentState = new() { Kind = parent.Kind, Styles = updates.FirstOrDefault(u => u.Node == parent).Styles ?? parent.Styles };
-                bool definiteWidth = absolute || HasDefiniteSize(parentState, "Position.Left", "Position.Right", "Size.Width");
-                bool definiteHeight = absolute || HasDefiniteSize(parentState, "Position.Top", "Position.Bottom", "Size.Height");
-
-                ConvertIf(definiteWidth, styles, "Size.Width", content.Width);
-                ConvertIf(definiteHeight, styles, "Size.Height", content.Height);
-
-                foreach (string key in MarginKeys)
-                    ConvertIf(definiteWidth, styles, key, widthBasis);
-
-                foreach (string key in PaddingKeys)
-                    ConvertIf(definiteWidth, styles, key, widthBasis);
-            }
-            else
-            {
-                foreach (string key in PaddingKeys)
-                    Convert(styles, key, _width);
-            }
-
-            updates.Add((node, styles));
-
-            foreach (ViewNode child in node.Children)
-                Visit(child, node);
-        }
-
-        void ConvertIf(bool definite, Dictionary<string, string> styles, string key, double basis)
-        {
-            if (definite)
-                Convert(styles, key, basis);
-            else if (IsPixels(styles.GetValueOrDefault(key)))
-                kept++;
-        }
-
-        void Convert(Dictionary<string, string> styles, string key, double basis)
-        {
-            if (!IsPixels(styles.GetValueOrDefault(key)) || basis <= 0)
-                return;
-
-            styles[key] = Percent(Pixels(styles[key], basis) ?? 0, basis, false);
-            converted++;
-        }
-
-        Visit(_selected, _document.Root.FindParent(_selected));
-
-        if (converted == 0)
-        {
-            Status(kept > 0
-                ? L.F(Strings.FormatNothingToConvertKept, kept)
-                : Strings.StatusNothingToConvert);
-            return;
-        }
-
-        Change(null, () =>
-        {
-            foreach ((ViewNode node, Dictionary<string, string> styles) in updates)
-                node.Styles = styles;
-        }, Refresh.All);
-
-        Status(kept > 0
-            ? L.F(Strings.FormatConvertedKept, converted, kept)
-            : L.F(Strings.FormatConverted, converted));
-    }
-
-    private static bool IsPixels(string? raw)
-    {
-        return raw != null && StyleCatalog.TryParseLength(raw, out LengthValue length) && !length.IsAuto && !length.IsPercent && length.Value != 0;
-    }
-
-    private void ToggleBound()
-    {
-        ViewNode node = _selected;
-        Change(null, () => node.IsBound = !node.IsBound, Refresh.All);
     }
 
     // --- Tree drag and drop ---
@@ -848,7 +631,7 @@ internal sealed partial class MainWindow
 
         if (_tree.InputHitTest(position) is not Visual hit
             || hit.FindAncestorOfType<TreeViewItem>(includeSelf: true)?.DataContext is not ViewNode target
-            || !_labels.TryGetValue(target, out Control? label)
+            || !_treeLabels.TryGetValue(target, out Control? label)
             || _tree.TranslatePoint(position, label) is not { } local)
         {
             Status(Strings.StatusDropOnTree);
@@ -895,7 +678,7 @@ internal sealed partial class MainWindow
             _ => Strings.StatusDropInto,
         };
 
-        Status(L.F(template, CodeGenerator.DisplayName(drag.Node), CodeGenerator.DisplayName(target)));
+        Status(L.F(template, drag.Node.DisplayName, target.DisplayName));
     }
 
     private void DropInTree(ViewNode node, ViewNode target, int zone)
@@ -918,7 +701,7 @@ internal sealed partial class MainWindow
             _ => Strings.StatusMovedInto,
         };
 
-        Status(L.F(template, CodeGenerator.DisplayName(node), CodeGenerator.DisplayName(target)));
+        Status(L.F(template, node.DisplayName, target.DisplayName));
     }
 
     private void EndTreeDrag()
@@ -1012,8 +795,8 @@ internal sealed partial class MainWindow
         public bool IsMove => HandleX == 0 && HandleY == 0;
     }
 
-    // One axis of a free element at drag start: its keys, its offset from the parent's start edge and its size, in
-    // pixels, and the sizes percents refer to.
+    // One axis of an element: its style keys, its offset from the parent's padding box and its size, in pixels, and
+    // the sizes percents refer to (padding box for offsets; for sizes, padding box when absolute, else content box).
     private readonly record struct Axis(
         string StartKey,
         string EndKey,
@@ -1023,7 +806,20 @@ internal sealed partial class MainWindow
         double Basis,
         double SizeBasis,
         double MarginStart,
-        double MarginEnd);
+        double MarginEnd)
+    {
+        public static Axis Horizontal(Rect bounds, Rect parentPadding, Rect parentContent, Thickness margin)
+        {
+            return new Axis("Position.Left", "Position.Right", "Size.Width", bounds.X - parentPadding.X - margin.Left, bounds.Width,
+                parentPadding.Width, parentContent.Width, margin.Left, margin.Right);
+        }
+
+        public static Axis Vertical(Rect bounds, Rect parentPadding, Rect parentContent, Thickness margin)
+        {
+            return new Axis("Position.Top", "Position.Bottom", "Size.Height", bounds.Y - parentPadding.Y - margin.Top, bounds.Height,
+                parentPadding.Height, parentContent.Height, margin.Top, margin.Bottom);
+        }
+    }
 
     private sealed record TreeDrag(ViewNode Node, Point Start)
     {

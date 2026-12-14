@@ -15,14 +15,14 @@
   <data name="BackdropCorridor" xml:space="preserve">
     <value>Couloir rouge</value>
   </data>
+  <data name="BackdropGrid" xml:space="preserve">
+    <value>Grille graduée</value>
+  </data>
   <data name="BackdropHall" xml:space="preserve">
     <value>Hall HS-01</value>
   </data>
   <data name="BackdropMachinery" xml:space="preserve">
     <value>Machinerie</value>
-  </data>
-  <data name="BackdropNone" xml:space="preserve">
-    <value>Aucun</value>
   </data>
   <data name="BackdropOffice" xml:space="preserve">
     <value>Bureau</value>
@@ -220,7 +220,7 @@
     <value>Espace de noms</value>
   </data>
   <data name="FieldNamespaceTip" xml:space="preserve">
-    <value>Espace de noms de la classe générée, en général celui des vues de votre plugin, par exemple MyPlugin.Views.</value>
+    <value>Espace de noms de la classe générée, par exemple MyPlugin.Views. Dans un projet, une nouvelle vue est enregistrée dans le dossier de son espace de noms : MyPlugin.Views.Hud va dans Views/Hud.</value>
   </data>
   <data name="FileTypeView" xml:space="preserve">
     <value>Vue Iris</value>
@@ -242,6 +242,9 @@
   </data>
   <data name="FormatSaveChanges" xml:space="preserve">
     <value>Enregistrer les modifications de {0} ?</value>
+  </data>
+  <data name="FormatThisScreen" xml:space="preserve">
+    <value>{0} (cet écran)</value>
   </data>
   <data name="FormatUiScale" xml:space="preserve">
     <value>Échelle de l'interface x{0:0.##} ({1} x {2} unités)</value>
@@ -274,10 +277,10 @@
     <value>Couleur de la bordure sur tous les côtés. Il faut une Épaisseur de bordure pour la voir.</value>
   </data>
   <data name="HintBorderCorner" xml:space="preserve">
-    <value>Arrondi de ce coin seulement. Pixels, ou pourcentage du côté le plus court. Remplace l'Arrondi des coins.</value>
+    <value>Arrondi de ce coin seulement. Pixels, ou pourcentage de la largeur à l'horizontale et de la hauteur à la verticale. Remplace l'Arrondi des coins.</value>
   </data>
   <data name="HintBorderRadius" xml:space="preserve">
-    <value>Arrondit les coins. Pixels, ou 50% pour un cercle ou une pilule.</value>
+    <value>Arrondit les coins. Pixels, ou pourcentage de la largeur à l'horizontale et de la hauteur à la verticale : 50% donne une ellipse, un cercle sur un carré. Pour une pilule, mettez la moitié de la hauteur en pixels.</value>
   </data>
   <data name="HintBorderSide" xml:space="preserve">
     <value>Épaisseur de la bordure de ce côté seulement, en pixels. Remplace l'Épaisseur de bordure.</value>
@@ -352,7 +355,7 @@
     <value>Couleur du texte. Vide : la couleur par défaut du jeu. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextFont" xml:space="preserve">
-    <value>Polices fournies avec le jeu. Choisissez la graisse et le style dans le nom, par exemple Roboto Bold, ou Roboto Mono Medium pour des chiffres alignés. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
+    <value>Polices fournies avec le jeu. Choisissez la graisse et le style dans le nom, par exemple Roboto Bold, ou Roboto Mono Medium pour des chiffres alignés. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent, sauf si eux ou une boîte intermédiaire règlent un autre style de texte sans la police : le jeu leur donne alors la police par défaut.</value>
   </data>
   <data name="HintTextFontSize" xml:space="preserve">
     <value>Taille de police en pixels. Vide : la taille par défaut du jeu. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
@@ -361,19 +364,19 @@
     <value>Gras ou italique en plus de la police. Les polices qui ont déjà une graisse, comme Roboto Bold, n'en ont pas besoin. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextLetterSpacing" xml:space="preserve">
-    <value>Espace supplémentaire entre les lettres, en pixels. De petites valeurs (1 ou 2) conviennent aux titres en majuscules. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
+    <value>Espace supplémentaire entre les lettres, en centièmes de la taille de police : le jeu ignore l'unité. 10 ajoute un dixième de la taille ; de 5 à 10 pour des titres en majuscules. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextOverflow" xml:space="preserve">
     <value>Points de suspension termine par ... un texte qui ne tient pas. Il faut Retour à la ligne sur Sans retour et Débordement sur Masqué.</value>
   </data>
   <data name="HintTextParagraphSpacing" xml:space="preserve">
-    <value>Espace supplémentaire après chaque retour à la ligne du texte, en pixels. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
+    <value>Espace supplémentaire après chaque retour à la ligne du texte, en centièmes de la taille de police : le jeu ignore l'unité. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextTextShadow" xml:space="preserve">
     <value>Ombre sous les lettres : décalage x, décalage y, flou facultatif, puis couleur, par exemple 2 2 4 #80000000. Garde le texte lisible sur les scènes claires. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextWordSpacing" xml:space="preserve">
-    <value>Espace supplémentaire entre les mots, en pixels. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
+    <value>Espace supplémentaire entre les mots, en centièmes de la taille de police : le jeu ignore l'unité. Réglé sur une boîte ou l'écran, les textes à l'intérieur en héritent.</value>
   </data>
   <data name="HintTextWrap" xml:space="preserve">
     <value>Sans retour (par défaut) garde une seule ligne. Normal coupe les textes longs en lignes quand la largeur est limitée.</value>
@@ -789,9 +792,6 @@ Ajoutez une boîte avec + Boîte (Ctrl+B) ou un texte avec + Texte (Ctrl+T)</val
   </data>
   <data name="TextResolution" xml:space="preserve">
     <value>Résolution</value>
-  </data>
-  <data name="TextScaling" xml:space="preserve">
-    <value>Mise à l'échelle</value>
   </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Aimanter</value>

@@ -16,6 +16,9 @@ A view is three files side by side, one partial class:
 - `<Class>.cs`: behavior only (`OnUpdate`, `IsVisibleTo`, `SortOrder`, public methods, content updates of the
   exposed `_name` fields).
 
+Views may be grouped in subfolders of `Views/`. The namespace follows the folder: `Views/Hud/` is
+`<RootNamespace>.Views.Hud`.
+
 Rule: what the editor shows is what the game builds. Do not add elements or set visual styles from `<Class>.cs`.
 When a view needs a style the editor lacks, add it to the editor (`StyleCatalog.cs`, `Preview.cs`, the three
 `.resx` files) instead of setting it in code. The only exception is runtime state, such as an element hidden until an

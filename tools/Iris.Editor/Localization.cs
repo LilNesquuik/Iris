@@ -14,8 +14,9 @@ internal enum Language
 }
 
 /// <summary>
-/// The editor's language and tutorial state, saved between sessions. Texts live in Resources/Strings.resx (English) and its .fr and .es
-/// translations, read through the generated <see cref="Strings"/> class.
+/// The editor's language, tutorial state and recent projects, saved between sessions. Texts live in
+/// Resources/Strings.resx (English) and its .fr and .es translations, read through the generated <see cref="Strings"/>
+/// class.
 /// </summary>
 internal static class L
 {
@@ -25,8 +26,6 @@ internal static class L
     private const int MaxRecent = 10;
 
     private static readonly List<string> Recent = [];
-
-    private static Language _current;
 
     /// <summary>
     /// Reads the saved settings. Call before any text is read: until then <see cref="Strings"/> follows the system
@@ -51,10 +50,10 @@ internal static class L
     /// </summary>
     public static Language Current
     {
-        get => _current;
+        get;
         set
         {
-            _current = value;
+            field = value;
             Strings.Culture = value switch
             {
                 Language.French => CultureInfo.GetCultureInfo("fr"),
@@ -79,10 +78,10 @@ internal static class L
     /// </summary>
     public static bool AddRecent(string directory)
     {
-        if (Recent.Count > 0 && SamePath(Recent[0], directory))
+        if (Recent.Count > 0 && IrisProject.SamePath(Recent[0], directory))
             return false;
 
-        Recent.RemoveAll(path => SamePath(path, directory));
+        Recent.RemoveAll(path => IrisProject.SamePath(path, directory));
         Recent.Insert(0, directory);
 
         if (Recent.Count > MaxRecent)
@@ -94,7 +93,7 @@ internal static class L
 
     public static void RemoveRecent(string directory)
     {
-        Recent.RemoveAll(path => SamePath(path, directory));
+        Recent.RemoveAll(path => IrisProject.SamePath(path, directory));
         Save();
     }
 
@@ -148,11 +147,6 @@ internal static class L
         {
             return null;
         }
-    }
-
-    private static bool SamePath(string a, string b)
-    {
-        return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     }
 
     private static Language SystemLanguage()

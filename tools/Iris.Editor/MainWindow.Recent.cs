@@ -13,7 +13,7 @@ internal sealed partial class MainWindow
 {
     private readonly MenuItem _recentMenu = new() { Header = Strings.ToolOpenRecent };
     private readonly ListBox _recentList = new() { MaxHeight = 360, Background = Brushes.Transparent };
-    private readonly Panel _welcome = new() { Background = Brush("#16191D"), IsVisible = false };
+    private readonly Panel _welcome = new() { Background = WindowBrush, IsVisible = false };
 
     private Control BuildWelcome()
     {

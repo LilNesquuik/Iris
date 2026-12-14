@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Backdrops\*.jpg" />
+    <AvaloniaResource Include="Fonts\*.ttf" />
     <EmbeddedResource Update="Resources\Strings.resx" Generator="ResXFileCodeGenerator" LastGenOutput="Strings.Designer.cs"
                       CustomToolNamespace="Iris.Editor" />
     <Compile Update="Resources\Strings.Designer.cs" AutoGen="True" DesignTime="True" DependentUpon="Strings.resx" />
