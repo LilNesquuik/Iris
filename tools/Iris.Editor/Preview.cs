@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -14,37 +13,65 @@ internal sealed class NodeView : Control
 {
     private readonly NodeView? _parent;
     private readonly Control? _text;
+    private readonly ChildClip? _clip;
     private readonly List<NodeView> _children = [];
+
+    // Main-axis justification offset of the first flow line, which absolute children without offsets take.
+    // ponytail: first line only; with wrapping, Yoga uses the line the child falls in.
+    private double? _justifyOffset;
 
     // Visibility is inherited, like in UI Toolkit: a child can set Visible again.
     private readonly bool _hidden;
 
-    public NodeView(ViewNode node, NodeView? parent = null)
+    // Screen pixels per layout unit: TextCore rounds font sizes to whole screen pixels.
+
+    public NodeView(ViewNode node, double pixelsPerPoint, NodeView? parent = null)
     {
         Node = node;
         _parent = parent;
+        RenderedFontSize = pixelsPerPoint;
         _hidden = Style("Display.Visibility") is string visibility ? visibility == "Hidden" : parent?._hidden ?? false;
 
         Opacity = Number("Display.Opacity") is { } opacity ? Math.Clamp(opacity, 0, 1) : 1;
-        ClipToBounds = Style("Display.Overflow") == "Hidden";
+        ClipsChildren = Style("Display.Overflow") == "Hidden";
 
         if (node.Kind == NodeKind.Text)
         {
+            ClipToBounds = ClipsChildren;
             _text = CreateText();
             VisualChildren.Add(_text);
             LogicalChildren.Add(_text);
         }
+        else if (ClipsChildren)
+        {
+            _clip = new ChildClip();
+            VisualChildren.Add(_clip);
+            LogicalChildren.Add(_clip);
+        }
 
         foreach (ViewNode child in node.Children)
         {
-            NodeView view = new(child, this);
+            NodeView view = new(child, pixelsPerPoint, this);
             _children.Add(view);
-            VisualChildren.Add(view);
-            LogicalChildren.Add(view);
+
+            if (_clip != null)
+            {
+                _clip.Add(view);
+            }
+            else
+            {
+                VisualChildren.Add(view);
+                LogicalChildren.Add(view);
+            }
         }
     }
 
     public ViewNode Node { get; }
+
+    /// <summary>
+    /// True when Overflow is Hidden: children are cut at the padding box, rounded corners included.
+    /// </summary>
+    public bool ClipsChildren { get; }
 
     /// <summary>
     /// Size resolved by the parent (pixels or percent), or null to size by content.
@@ -146,6 +173,7 @@ internal sealed class NodeView : Control
             content = MeasureChildren(inner, new Size(
                 Math.Max(0, availableSize.Width - border.Left - border.Right),
                 Math.Max(0, availableSize.Height - border.Top - border.Bottom)));
+            _clip?.Measure(availableSize);
         }
 
         return new Size(
@@ -171,7 +199,13 @@ internal sealed class NodeView : Control
         foreach (NodeView child in _children)
         {
             if (child.IsAbsolute)
-                ArrangeAbsolute(child, paddingBox, inner);
+                ArrangeAbsolute(child, finalSize, paddingBox, inner);
+        }
+
+        if (_clip != null)
+        {
+            _clip.Arrange(new Rect(finalSize));
+            _clip.Clip = Rounded(paddingBox, InnerRadii(Radii(finalSize), BorderThickness));
         }
 
         return finalSize;
@@ -189,29 +223,24 @@ internal sealed class NodeView : Control
         if (_hidden)
             return;
 
-        CornerRadius radii = Radii(bounds.Size);
+        Size[] radii = Radii(bounds.Size);
         Geometry outer = Rounded(bounds, radii);
 
         if (ColorOf("Background.Color") is Color fill)
             context.DrawGeometry(new SolidColorBrush(fill), null, outer);
 
+        // UI Toolkit draws each border side at most half the box wide.
+        double w = bounds.Width;
+        double h = bounds.Height;
         Thickness border = BorderThickness;
+        border = new Thickness(Math.Min(border.Left, w / 2), Math.Min(border.Top, h / 2), Math.Min(border.Right, w / 2), Math.Min(border.Bottom, h / 2));
         if (border == default)
             return;
 
-        Rect inside = Deflate(bounds, border);
-        CornerRadius insideRadii = new(
-            Math.Max(0, radii.TopLeft - Math.Max(border.Left, border.Top)),
-            Math.Max(0, radii.TopRight - Math.Max(border.Right, border.Top)),
-            Math.Max(0, radii.BottomRight - Math.Max(border.Right, border.Bottom)),
-            Math.Max(0, radii.BottomLeft - Math.Max(border.Left, border.Bottom)));
-
         // Each side is the border ring cut by its wedge, so sides of different colors meet on the corner diagonals like
         // in UI Toolkit.
-        Geometry ring = new CombinedGeometry(GeometryCombineMode.Exclude, outer, Rounded(inside, insideRadii));
+        Geometry ring = new CombinedGeometry(GeometryCombineMode.Exclude, outer, Rounded(Deflate(bounds, border), InnerRadii(radii, border)));
         (double l, double t, double r, double b) = (border.Left, border.Top, border.Right, border.Bottom);
-        double w = bounds.Width;
-        double h = bounds.Height;
 
         DrawSide(context, ring, "Top", t, Wedge(bounds.TopLeft, new Vector(l, t), bounds.TopRight, new Vector(-r, t), t, h, l + r, w));
         DrawSide(context, ring, "Bottom", b, Wedge(bounds.BottomRight, new Vector(-r, -b), bounds.BottomLeft, new Vector(l, -b), b, h, l + r, w));
@@ -221,7 +250,7 @@ internal sealed class NodeView : Control
 
     // --- Layout ---
 
-    // Absolute children are placed in the padding box, flow children in the inner (content) box.
+    // Absolute children are placed and sized in the padding box, flow children in the inner (content) box.
     private Size MeasureChildren(Size inner, Size box)
     {
         bool row = IsRow;
@@ -231,11 +260,12 @@ internal sealed class NodeView : Control
 
         foreach (NodeView child in _children)
         {
-            child.ParentWidth = child.IsAbsolute ? box.Width : inner.Width;
-            child.SizeBasis = inner;
+            Size sizeBox = child.IsAbsolute ? box : inner;
+            child.ParentWidth = sizeBox.Width;
+            child.SizeBasis = sizeBox;
             Thickness margin = child.ResolvedMargin;
-            child.FixedWidth = child.Length("Size.Width", inner.Width);
-            child.FixedHeight = child.Length("Size.Height", inner.Height);
+            child.FixedWidth = child.Length("Size.Width", sizeBox.Width);
+            child.FixedHeight = child.Length("Size.Height", sizeBox.Height);
 
             if (child.IsAbsolute)
             {
@@ -314,6 +344,7 @@ internal sealed class NodeView : Control
 
     private void ArrangeFlow(Rect inner)
     {
+        _justifyOffset = null;
         bool row = IsRow;
         List<NodeView> flow = [.. _children.Where(child => !child.IsAbsolute)];
         double innerMain = row ? inner.Width : inner.Height;
@@ -431,6 +462,7 @@ internal sealed class NodeView : Control
             }
         }
 
+        _justifyOffset ??= offset;
         string alignItems = Style("Align.AlignItems") ?? "Stretch";
         double cursor = (row ? inner.X : inner.Y) + offset;
 
@@ -472,7 +504,10 @@ internal sealed class NodeView : Control
         return row ? (width, height) : (height, width);
     }
 
-    private static void ArrangeAbsolute(NodeView child, Rect box, Rect inner)
+    // Without offsets, Yoga in UnityPlayer.dll leaves an absolute child at its margin plus the justification offset
+    // along the main axis, ignoring the border and padding, and inside them across it. Center and end place its border
+    // box against the parent's border box, margins ignored.
+    private void ArrangeAbsolute(NodeView child, Size size, Rect box, Rect inner)
     {
         Thickness margin = child.ResolvedMargin;
         double? left = child.Length("Position.Left", box.Width);
@@ -482,15 +517,31 @@ internal sealed class NodeView : Control
         double width = child.FixedWidth ?? child.DesiredSize.Width;
         double height = child.FixedHeight ?? child.DesiredSize.Height;
 
+        bool row = IsRow;
+        string main = Style("Align.JustifyContent") ?? "FlexStart";
+        string align = child.Style("Align.AlignSelf") is { } self && self != "Auto" ? self : Style("Align.AlignItems") ?? "Stretch";
+        string cross = align == "Center" ? "Center" : (align == "FlexEnd") != (Style("Flex.Wrap") == "WrapReverse") ? "FlexEnd" : "FlexStart";
+        double mainStart = _justifyOffset ?? 0;
+
         double x = left != null ? box.X + left.Value + margin.Left
             : right != null ? box.Right - right.Value - width - margin.Right
-            : inner.X + margin.Left;
+            : Place(row ? main : cross, size.Width, width, row ? mainStart + margin.Left : inner.X + margin.Left);
 
         double y = top != null ? box.Y + top.Value + margin.Top
             : bottom != null ? box.Bottom - bottom.Value - height - margin.Bottom
-            : inner.Y + margin.Top;
+            : Place(row ? cross : main, size.Height, height, row ? inner.Y + margin.Top : mainStart + margin.Top);
 
         child.Arrange(new Rect(x, y, width, height));
+    }
+
+    private static double Place(string place, double outer, double self, double start)
+    {
+        return place switch
+        {
+            "Center" => (outer - self) / 2,
+            "FlexEnd" => outer - self,
+            _ => start,
+        };
     }
 
     private void ArrangeText(Rect inner)
@@ -563,18 +614,44 @@ internal sealed class NodeView : Control
         return Math.Max(0, Number($"Border.{side}Width") ?? Number("Border.Width") ?? 0);
     }
 
-    // Each corner on its own or Border.Radius, at most half the shorter side. Percents refer to the shorter side.
-    private CornerRadius Radii(Size size)
+    // Top-left, top-right, bottom-right, bottom-left: each corner on its own or Border.Radius, like UI Toolkit. A percent
+    // is of the width across and of the height down, so corners can be elliptic, and each axis stops at half the box.
+    private Size[] Radii(Size size)
     {
-        double basis = Math.Min(size.Width, size.Height);
-
-        double Corner(string corner)
+        Size Corner(string corner)
         {
-            double radius = Length($"Border.{corner}Radius", basis) ?? Length("Border.Radius", basis) ?? 0;
-            return Math.Clamp(radius, 0, basis / 2);
+            if (!TryRadius($"Border.{corner}Radius", out LengthValue radius) && !TryRadius("Border.Radius", out radius))
+                return default;
+
+            double x = radius.IsPercent ? size.Width * radius.Value / 100 : radius.Value;
+            double y = radius.IsPercent ? size.Height * radius.Value / 100 : radius.Value;
+            return new Size(Math.Clamp(x, 0, size.Width / 2), Math.Clamp(y, 0, size.Height / 2));
         }
 
-        return new CornerRadius(Corner("TopLeft"), Corner("TopRight"), Corner("BottomRight"), Corner("BottomLeft"));
+        return [Corner("TopLeft"), Corner("TopRight"), Corner("BottomRight"), Corner("BottomLeft")];
+    }
+
+    private bool TryRadius(string member, out LengthValue radius)
+    {
+        radius = default;
+        return Style(member) is { } raw && StyleCatalog.TryParseLength(raw, out radius) && !radius.IsAuto;
+    }
+
+    // Inside the border, each corner loses the width of its two sides, one per axis.
+    private static Size[] InnerRadii(Size[] radii, Thickness border)
+    {
+        static Size Inner(Size radius, double x, double y)
+        {
+            return new Size(Math.Max(0, radius.Width - x), Math.Max(0, radius.Height - y));
+        }
+
+        return
+        [
+            Inner(radii[0], border.Left, border.Top),
+            Inner(radii[1], border.Right, border.Top),
+            Inner(radii[2], border.Right, border.Bottom),
+            Inner(radii[3], border.Left, border.Bottom),
+        ];
     }
 
     // The area of one side: from its two outer corners along the corner diagonals (outer corner towards the inner
@@ -600,33 +677,37 @@ internal sealed class NodeView : Control
         context.DrawGeometry(new SolidColorBrush(color), null, part);
     }
 
-    private static StreamGeometry Rounded(Rect rect, CornerRadius radii)
+    // Radii in the order of Radii, each axis kept within half the rectangle.
+    private static StreamGeometry Rounded(Rect rect, Size[] radii)
     {
-        double limit = Math.Min(rect.Width, rect.Height) / 2;
-        double topLeft = Math.Min(radii.TopLeft, limit);
-        double topRight = Math.Min(radii.TopRight, limit);
-        double bottomRight = Math.Min(radii.BottomRight, limit);
-        double bottomLeft = Math.Min(radii.BottomLeft, limit);
+        Size Fit(Size radius)
+        {
+            return new Size(Math.Min(radius.Width, rect.Width / 2), Math.Min(radius.Height, rect.Height / 2));
+        }
+
+        (Size topLeft, Size topRight, Size bottomRight, Size bottomLeft) = (Fit(radii[0]), Fit(radii[1]), Fit(radii[2]), Fit(radii[3]));
 
         StreamGeometry geometry = new();
         using StreamGeometryContext path = geometry.Open();
-        path.BeginFigure(new Point(rect.Left + topLeft, rect.Top), true);
-        path.LineTo(new Point(rect.Right - topRight, rect.Top));
-        Arc(path, new Point(rect.Right, rect.Top + topRight), topRight);
-        path.LineTo(new Point(rect.Right, rect.Bottom - bottomRight));
-        Arc(path, new Point(rect.Right - bottomRight, rect.Bottom), bottomRight);
-        path.LineTo(new Point(rect.Left + bottomLeft, rect.Bottom));
-        Arc(path, new Point(rect.Left, rect.Bottom - bottomLeft), bottomLeft);
-        path.LineTo(new Point(rect.Left, rect.Top + topLeft));
-        Arc(path, new Point(rect.Left + topLeft, rect.Top), topLeft);
+        path.BeginFigure(new Point(rect.Left + topLeft.Width, rect.Top), true);
+        path.LineTo(new Point(rect.Right - topRight.Width, rect.Top));
+        Arc(path, new Point(rect.Right, rect.Top + topRight.Height), topRight);
+        path.LineTo(new Point(rect.Right, rect.Bottom - bottomRight.Height));
+        Arc(path, new Point(rect.Right - bottomRight.Width, rect.Bottom), bottomRight);
+        path.LineTo(new Point(rect.Left + bottomLeft.Width, rect.Bottom));
+        Arc(path, new Point(rect.Left, rect.Bottom - bottomLeft.Height), bottomLeft);
+        path.LineTo(new Point(rect.Left, rect.Top + topLeft.Height));
+        Arc(path, new Point(rect.Left + topLeft.Width, rect.Top), topLeft);
         path.EndFigure(true);
         return geometry;
     }
 
-    private static void Arc(StreamGeometryContext path, Point end, double radius)
+    private static void Arc(StreamGeometryContext path, Point end, Size radius)
     {
-        if (radius > 0)
-            path.ArcTo(end, new Size(radius, radius), 0, false, SweepDirection.Clockwise);
+        if (radius is { Width: > 0, Height: > 0 })
+            path.ArcTo(end, radius, 0, false, SweepDirection.Clockwise);
+        else
+            path.LineTo(end);
     }
 
     // --- Text ---
@@ -634,7 +715,7 @@ internal sealed class NodeView : Control
     private Control CreateText()
     {
         string content = Node.Text ?? "";
-        double paragraphSpacing = Math.Max(0, Length("Text.ParagraphSpacing", 0) ?? 0);
+        double paragraphSpacing = Math.Max(0, Spacing("Text.ParagraphSpacing"));
 
         // Paragraphs stacked with the spacing between them, as UI Toolkit adds it after each line break.
         Control text = TextBlockOf(content);
@@ -665,37 +746,75 @@ internal sealed class NodeView : Control
 
     private TextBlock TextBlockOf(string content)
     {
-        string font = Style("Text.Font") ?? "Default";
         string anchor = Style("Text.Align") ?? "UpperLeft";
         string style = Style("Text.FontStyle") ?? "Normal";
+        bool bold = style.Contains("Bold");
         bool noWrap = Style("Text.Wrap") == "NoWrap";
+        double fontSize = RenderedFontSize;
 
+        // The face of the font carries its own weight and slant; Bold and Italic are synthesized on top, like TextCore.
         Color color = ColorOf("Text.Color") ?? StyleCatalog.DefaultTextColor;
         TextBlock text = new()
         {
-            FontSize = Length("Text.FontSize", 0) is { } size && size > 0 ? size : StyleCatalog.DefaultFontSize,
+            FontFamily = StyleCatalog.FontFamilyOf(Font),
+            FontSize = fontSize,
             Foreground = new SolidColorBrush(color),
             TextWrapping = noWrap ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextAlignment = anchor.EndsWith("Center") ? TextAlignment.Center : anchor.EndsWith("Right") ? TextAlignment.Right : TextAlignment.Left,
-            FontStyle = font.Contains("Italic") || style.Contains("Italic") ? FontStyle.Italic : FontStyle.Normal,
-            LetterSpacing = Length("Text.LetterSpacing", 0) ?? 0,
-            FontWeight = style.Contains("Bold") || font.Contains("Bold") ? FontWeight.Bold
-                : font.Contains("Thin") ? FontWeight.Thin
-                : font.Contains("Light") ? FontWeight.Light
-                : font.Contains("Medium") ? FontWeight.Medium
-                : FontWeight.Normal,
+            FontStyle = style.Contains("Italic") ? FontStyle.Italic : FontStyle.Normal,
+            FontWeight = bold ? FontWeight.Bold : FontWeight.Normal,
+            LetterSpacing = Spacing("Text.LetterSpacing") + (bold ? StyleCatalog.BoldSpacing * fontSize / 100 : 0),
 
             // UI Toolkit only shows the ellipsis on a single line clipped by its element.
             TextTrimming = Style("Text.Overflow") == "Ellipsis" && noWrap && ClipToBounds ? TextTrimming.CharacterEllipsis : TextTrimming.None,
         };
 
-        if (font.Contains("Mono"))
-            text.FontFamily = new FontFamily("Consolas, Courier New, monospace");
-
         // Negative word spacing is not previewed.
         text.Inlines = [];
-        RichText.Fill(text.Inlines, content, text.FontSize, color, Math.Max(0, Length("Text.WordSpacing", 0) ?? 0));
+        RichText.Fill(text.Inlines, content, fontSize, color, Math.Max(0, Spacing("Text.WordSpacing")));
         return text;
+    }
+
+    // DisplayKit sends the font of an element with any of its text styles, the default font when unset: an element that
+    // sets a text style no longer inherits its parent's font.
+    private string Font
+    {
+        get
+        {
+            if (Node.Styles.GetValueOrDefault("Text.Font") is { } font)
+                return font;
+
+            Targets target = StyleCatalog.TargetOf(Node.Kind);
+            bool setsText = Node.Styles.Keys.Any(member => member.StartsWith("Text.", StringComparison.Ordinal)
+                && StyleCatalog.Find(member) is { } property && property.Targets.HasFlag(target));
+
+            return setsText ? "Default" : _parent?.Font ?? "Default";
+        }
+    }
+
+    // Its own size, in pixels or percent of the parent's, else the parent's, else the theme's.
+    private double FontSize
+    {
+        get
+        {
+            double inherited = _parent?.FontSize ?? StyleCatalog.DefaultFontSize;
+            if (!Node.Styles.TryGetValue("Text.FontSize", out string? raw) || !StyleCatalog.TryParseLength(raw, out LengthValue size) || size.IsAuto)
+                return inherited;
+
+            double value = size.IsPercent ? inherited * size.Value / 100 : size.Value;
+            return value > 0 ? value : inherited;
+        }
+    }
+
+    // TextCore renders at a whole number of screen pixels.
+    private double RenderedFontSize => Math.Max(1, Math.Round(FontSize * field, MidpointRounding.AwayFromZero)) / field;
+
+    // TextCore reads letter, word and paragraph spacing in hundredths of the font size, whatever the unit.
+    private double Spacing(string member)
+    {
+        return Style(member) is { } raw && StyleCatalog.TryParseLength(raw, out LengthValue spacing) && !spacing.IsAuto
+            ? spacing.Value * RenderedFontSize / 100
+            : 0;
     }
 
     // --- Styles ---
@@ -750,6 +869,27 @@ internal sealed class NodeView : Control
     {
         return Style(member) is { } raw && Color.TryParse(raw, out Color color) ? color : null;
     }
+
+    // Holds the children of a clipping box, so its clip leaves the box's own background and border alone. Spans the box:
+    // the box measures and places the children itself.
+    private sealed class ChildClip : Control
+    {
+        public void Add(Control child)
+        {
+            VisualChildren.Add(child);
+            LogicalChildren.Add(child);
+        }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            return default;
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            return finalSize;
+        }
+    }
 }
 
 /// <summary>
@@ -770,7 +910,7 @@ internal sealed class GuideGrid : Control
     public override void Render(DrawingContext context)
     {
         // Lines stay one screen pixel thin whatever the preview zoom.
-        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is { } matrix && matrix.M11 > 0 ? matrix.M11 : 1;
+        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is { M11: > 0 } matrix ? matrix.M11 : 1;
         Pen minor = new(Minor, 1 / scale);
         Pen center = new(Center, 1.5 / scale);
         double width = Bounds.Width;
@@ -784,5 +924,75 @@ internal sealed class GuideGrid : Control
             context.DrawLine(pen, new Point(x, 0), new Point(x, height));
             context.DrawLine(pen, new Point(0, y), new Point(width, y));
         }
+    }
+}
+
+/// <summary>
+/// Plain backdrop with a grid every 100 layout units and rulers along the top and left edges, graduated every 10.
+/// </summary>
+internal sealed class ReferenceBackdrop : Control
+{
+    private const int Step = 10;
+
+    private static readonly IBrush Fill = new SolidColorBrush(Color.Parse("#3A3F47"));
+    private static readonly IBrush Line = new SolidColorBrush(Color.Parse("#1FFFFFFF"));
+    private static readonly IBrush Tick = new SolidColorBrush(Color.Parse("#80FFFFFF"));
+    private static readonly IBrush Label = new SolidColorBrush(Color.Parse("#B3FFFFFF"));
+    private static readonly Typeface LabelFace = new(StyleCatalog.FontFamilyOf("Default"));
+
+    public ReferenceBackdrop()
+    {
+        IsHitTestVisible = false;
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        // Lines, ticks and labels keep their screen size whatever the preview zoom.
+        double scale = TopLevel.GetTopLevel(this) is Visual top && this.TransformToVisual(top) is { M11: > 0 } matrix ? matrix.M11 : 1;
+        double width = Bounds.Width;
+        double height = Bounds.Height;
+        Pen line = new(Line, 1 / scale);
+        Pen tick = new(Tick, 1 / scale);
+
+        context.FillRectangle(Fill, new Rect(Bounds.Size));
+
+        for (int i = 0; i <= Math.Max(width, height); i += Step)
+        {
+            double length = (i % 100 == 0 ? 14 : i % 50 == 0 ? 9 : 5) / scale;
+
+            if (i <= width)
+            {
+                if (i % 100 == 0)
+                    context.DrawLine(line, new Point(i, 0), new Point(i, height));
+
+                context.DrawLine(tick, new Point(i, 0), new Point(i, length));
+            }
+
+            if (i <= height)
+            {
+                if (i % 100 == 0)
+                    context.DrawLine(line, new Point(0, i), new Point(width, i));
+
+                context.DrawLine(tick, new Point(0, i), new Point(length, i));
+            }
+
+            if (i % 100 != 0 || i == 0)
+                continue;
+
+            // Labels that would run past the edge are left out.
+            double offset = 16 / scale;
+            FormattedText label = Text(i, scale);
+            if (i + 3 / scale + label.Width <= width)
+                context.DrawText(label, new Point(i + 3 / scale, offset - 2 / scale));
+
+            if (i + 2 / scale + label.Height <= height)
+                context.DrawText(label, new Point(offset, i + 2 / scale));
+        }
+    }
+
+    private static FormattedText Text(int value, double scale)
+    {
+        return new FormattedText(value.ToString(System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture,
+            FlowDirection.LeftToRight, LabelFace, 11 / scale, Label);
     }
 }

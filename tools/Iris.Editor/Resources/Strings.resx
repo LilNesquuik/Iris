@@ -15,14 +15,14 @@
   <data name="BackdropCorridor" xml:space="preserve">
     <value>Red corridor</value>
   </data>
+  <data name="BackdropGrid" xml:space="preserve">
+    <value>Graduated grid</value>
+  </data>
   <data name="BackdropHall" xml:space="preserve">
     <value>Hall HS-01</value>
   </data>
   <data name="BackdropMachinery" xml:space="preserve">
     <value>Machinery</value>
-  </data>
-  <data name="BackdropNone" xml:space="preserve">
-    <value>None</value>
   </data>
   <data name="BackdropOffice" xml:space="preserve">
     <value>Office</value>
@@ -220,7 +220,7 @@
     <value>Namespace</value>
   </data>
   <data name="FieldNamespaceTip" xml:space="preserve">
-    <value>Namespace of the generated class, usually your plugin's views namespace, such as MyPlugin.Views.</value>
+    <value>Namespace of the generated class, such as MyPlugin.Views. In a project, a new view is saved in the folder of its namespace: MyPlugin.Views.Hud goes to Views/Hud.</value>
   </data>
   <data name="FileTypeView" xml:space="preserve">
     <value>Iris view</value>
@@ -242,6 +242,9 @@
   </data>
   <data name="FormatSaveChanges" xml:space="preserve">
     <value>Save the changes to {0}?</value>
+  </data>
+  <data name="FormatThisScreen" xml:space="preserve">
+    <value>{0} (this screen)</value>
   </data>
   <data name="FormatUiScale" xml:space="preserve">
     <value>UI scale x{0:0.##} ({1} x {2} units)</value>
@@ -274,10 +277,10 @@
     <value>Color of the border on every side. Needs a Border width to show.</value>
   </data>
   <data name="HintBorderCorner" xml:space="preserve">
-    <value>Rounding of this corner only. Pixels, or percent of the shorter side. Wins over Corner radius.</value>
+    <value>Rounding of this corner only. Pixels, or percent of the width across and of the height down. Wins over Corner radius.</value>
   </data>
   <data name="HintBorderRadius" xml:space="preserve">
-    <value>Rounds the corners. Pixels, or 50% for a circle or a pill.</value>
+    <value>Rounds the corners. Pixels, or percent of the width across and of the height down: 50% makes an ellipse, a circle on a square. For a pill, use half the height in pixels.</value>
   </data>
   <data name="HintBorderSide" xml:space="preserve">
     <value>Border thickness of this side only, in pixels. Wins over Border width.</value>
@@ -352,7 +355,7 @@
     <value>Text color. Empty: the game's default color. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextFont" xml:space="preserve">
-    <value>Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers. Set on a box or the screen, the texts inside inherit it.</value>
+    <value>Fonts shipped with the game. Pick the weight and style in the name, such as Roboto Bold or Roboto Mono Medium for aligned numbers. Set on a box or the screen, the texts inside inherit it, unless they or a box in between set another text style without the font: the game then gives them the default font.</value>
   </data>
   <data name="HintTextFontSize" xml:space="preserve">
     <value>Font size in pixels. Empty: the game's default size. Set on a box or the screen, the texts inside inherit it.</value>
@@ -361,19 +364,19 @@
     <value>Bold or italic on top of the font. Fonts that already have a weight, such as Roboto Bold, do not need it. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextLetterSpacing" xml:space="preserve">
-    <value>Extra space between letters, in pixels. Small values (1 or 2) suit uppercase titles. Set on a box or the screen, the texts inside inherit it.</value>
+    <value>Extra space between letters, in hundredths of the font size: the game ignores the unit. 10 adds a tenth of the size; 5 to 10 suit uppercase titles. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextOverflow" xml:space="preserve">
     <value>Ellipsis ends a text that does not fit with ... It needs Wrap set to No Wrap and Overflow set to Hidden.</value>
   </data>
   <data name="HintTextParagraphSpacing" xml:space="preserve">
-    <value>Extra space after each line break of the text, in pixels. Set on a box or the screen, the texts inside inherit it.</value>
+    <value>Extra space after each line break of the text, in hundredths of the font size: the game ignores the unit. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextTextShadow" xml:space="preserve">
     <value>Shadow under the letters: x offset, y offset, optional blur, then color, such as 2 2 4 #80000000. Keeps the text readable over bright scenes. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextWordSpacing" xml:space="preserve">
-    <value>Extra space between words, in pixels. Set on a box or the screen, the texts inside inherit it.</value>
+    <value>Extra space between words, in hundredths of the font size: the game ignores the unit. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
   <data name="HintTextWrap" xml:space="preserve">
     <value>No Wrap (default) keeps a single line. Normal breaks long text into lines when its width is limited.</value>
@@ -789,9 +792,6 @@ Add a box with + Box (Ctrl+B) or a text with + Text (Ctrl+T)</value>
   </data>
   <data name="TextResolution" xml:space="preserve">
     <value>Resolution</value>
-  </data>
-  <data name="TextScaling" xml:space="preserve">
-    <value>Display scaling</value>
   </data>
   <data name="TextSnap" xml:space="preserve">
     <value>Snap</value>

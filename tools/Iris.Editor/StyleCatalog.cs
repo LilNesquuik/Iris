@@ -223,6 +223,34 @@ internal static class StyleCatalog
     public static readonly Color DefaultTextColor = Color.FromRgb(27, 27, 27);
 
     /// <summary>
+    /// Advance TextCore adds after each character of a bold text, in hundredths of the font size
+    /// (FontAsset.boldStyleSpacing): the game's fonts have no bold variant registered, so bold is synthesized.
+    /// </summary>
+    public const double BoldSpacing = 7;
+
+    // DisplayKitManager.DefinedFonts, read from the game files: file in Fonts/, then its family name.
+    private static readonly Dictionary<string, FontFamily> FontFamilies = Fonts.ToDictionary(font => font, font =>
+    {
+        (string file, string family) = font switch
+        {
+            "Default" => ("NotInter-Regular", "NotInter"),
+            "LiberationSans" => ("LiberationSans", "Liberation Sans"),
+            _ when font.StartsWith("RobotoMono", StringComparison.Ordinal) => ("RobotoMono-" + font[10..], "Roboto Mono"),
+            _ => ("Roboto-" + font[6..], "Roboto"),
+        };
+
+        return new FontFamily($"avares://iris-editor/Fonts/{file}.ttf#{family}");
+    });
+
+    /// <summary>
+    /// The game's font for a <c>FontType</c> name, the default one for an unknown name.
+    /// </summary>
+    public static FontFamily FontFamilyOf(string font)
+    {
+        return FontFamilies.GetValueOrDefault(font) ?? FontFamilies["Default"];
+    }
+
+    /// <summary>
     /// The value the game's default theme gives a text for <paramref name="member"/>, or null if it sets none.
     /// </summary>
     public static string? TextDefault(string member)
@@ -231,7 +259,8 @@ internal static class StyleCatalog
     }
 
     /// <summary>
-    /// True if texts inside a box inherit the member from it. Wrapping is not: the theme sets it on every text.
+    /// True if texts inside a box inherit the member from it. Wrapping is not: the theme sets it on every text. The
+    /// font has its own rule, see NodeView.
     /// </summary>
     public static bool IsInherited(string member)
     {

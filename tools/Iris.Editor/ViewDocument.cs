@@ -9,6 +9,8 @@ namespace Iris.Editor;
 /// </summary>
 internal sealed class ViewDocument
 {
+    public const string Extension = ".iris.json";
+
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
@@ -125,6 +127,21 @@ internal sealed class ViewNode
     public Dictionary<string, string> Styles { get; set; } = [];
 
     public List<ViewNode> Children { get; set; } = [];
+
+    [JsonIgnore]
+    public bool IsAbsolute => Styles.GetValueOrDefault("Position.Position") == "Absolute";
+
+    /// <summary>
+    /// The name shown in the editor and its messages, a default per kind when unnamed.
+    /// </summary>
+    [JsonIgnore]
+    public string DisplayName => Kind switch
+    {
+        NodeKind.Screen => Strings.NameScreen,
+        _ when !string.IsNullOrWhiteSpace(Name) => Name,
+        NodeKind.Text => Strings.NameText,
+        _ => Strings.NameBox,
+    };
 
     public ViewNode? FindParent(ViewNode child)
     {

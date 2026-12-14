@@ -15,6 +15,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         L.Load();
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
 
         if (args is ["--export", { } path])
             return Export(path);
@@ -22,7 +23,57 @@ internal static class Program
         if (args is ["--to-percent", string view])
             return ToPercent(view);
 
+        if (args is ["--scale-px", string factor, string target])
+            return ScalePixels(factor, target);
+
         return Run(args.FirstOrDefault(arg => !arg.StartsWith("--")), toPercent: false, args);
+    }
+
+    // Multiplies every pixel value of a saved view, or of every view under a folder, then saves and regenerates it.
+    // Running it twice scales twice.
+    private static int ScalePixels(string factorText, string target)
+    {
+        if (!StyleCatalog.TryParseNumber(factorText, out float factor) || factor <= 0 || factor == 1)
+        {
+            Console.Error.WriteLine($"error: the factor must be a number above 0 and other than 1, got '{factorText}'");
+            return 1;
+        }
+
+        List<string> files = Directory.Exists(target) ? IrisProject.ViewsUnder(target) : [target];
+        int failed = 0;
+
+        foreach (string file in files)
+        {
+            try
+            {
+                ViewDocument document = ViewDocument.Load(file);
+                int count = PixelScaler.Scale(document, factor);
+                List<string> errors = CodeGenerator.Validate(document);
+
+                if (errors.Count > 0)
+                {
+                    foreach (string error in errors)
+                        Console.Error.WriteLine($"error: {file}: {error}");
+
+                    failed++;
+                    continue;
+                }
+
+                document.Save(file);
+
+                foreach (string written in CodeGenerator.Export(document, Path.GetDirectoryName(Path.GetFullPath(file))!))
+                    Console.WriteLine(L.F(Strings.FormatWrote, written));
+
+                Console.WriteLine($"{file}: {count} values scaled by {factor.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or InvalidOperationException)
+            {
+                Console.Error.WriteLine($"error: {file}: {exception.Message}");
+                failed++;
+            }
+        }
+
+        return failed == 0 ? 0 : 1;
     }
 
     private static int Run(string? path, bool toPercent, string[] args)
@@ -37,8 +88,6 @@ internal static class Program
     // of the preview, so the editor window opens for the time it takes.
     private static int ToPercent(string path)
     {
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
-
         try
         {
             ViewDocument.Load(path);
@@ -55,9 +104,6 @@ internal static class Program
     // Regenerates the code of a saved view without opening the editor, for scripts and CI.
     private static int Export(string path)
     {
-        // Messages are translated: accented letters must survive the console.
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
-
         try
         {
             if (Directory.Exists(path))
@@ -102,7 +148,6 @@ internal sealed class App(string? path, bool toPercent) : Application
     public override void Initialize()
     {
         RequestedThemeVariant = ThemeVariant.Dark;
-        // One accent for the whole editor: Fluent's controls take it instead of the system color.
         Styles.Add(new FluentTheme
         {
             Palettes = { [ThemeVariant.Dark] = new ColorPaletteResources { Accent = Color.Parse("#4FA3FF") } },
