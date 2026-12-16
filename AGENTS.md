@@ -13,7 +13,7 @@ A view is three files side by side, one partial class:
 
 - `<Class>.iris.json`: the whole layout and every visual style. Edit it in the editor, never by hand.
 - `<Class>.g.cs`: exported from the `.iris.json`. Never edit it: every export overwrites it.
-- `<Class>.cs`: behavior only (`OnUpdate`, `IsVisibleTo`, `SortOrder`, public methods, content updates of the
+- `<Class>.cs`: behavior only (`OnUpdate`, `Audience`, `SortOrder`, public methods, content updates of the
   exposed `_name` fields).
 
 Views may be grouped in subfolders of `Views/`. The namespace follows the folder: `Views/Hud/` is

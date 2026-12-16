@@ -5,6 +5,7 @@ using DisplayKit.Enums;
 using LabApi.Features.Console;
 using LabApi.Features.Wrappers;
 using Mirror;
+using PlayerRoles;
 
 namespace Iris;
 
@@ -12,9 +13,8 @@ namespace Iris;
 /// A UI element on its own <see cref="DisplayCanvas"/>, added with <see cref="IrisCollection.Add{T}"/> or
 /// <see cref="IrisCollection.GetOrAdd{T}()"/>.
 /// <para>
-/// In a player's collection, it is shown to that player and to those spectating them. In
-/// <see cref="IrisCollection.Global"/>, it is shown to everyone. In both cases, <see cref="IsVisibleTo"/> filters who
-/// sees it.
+/// In a player's collection, <see cref="Audience"/> picks who sees it among that player and those spectating them. In
+/// <see cref="IrisCollection.Global"/>, it is shown to everyone.
 /// </para>
 /// <para>An instance belongs to one collection only and cannot be added again once removed.</para>
 /// </summary>
@@ -38,7 +38,7 @@ public abstract class IrisElement
     public DisplayCanvas Canvas { get; private set; } = null!;
 
     /// <summary>
-    /// True on creation. False hides the element from everyone, whatever <see cref="IsVisibleTo"/> says. Changed with
+    /// True on creation. False hides the element from everyone, whatever <see cref="Audience"/> says. Changed with
     /// <see cref="Show"/>, <see cref="Hide"/> and <see cref="SetVisible"/>.
     /// </summary>
     public bool IsVisible { get; private set; } = true;
@@ -49,23 +49,29 @@ public abstract class IrisElement
     public bool IsDestroyed { get; private set; }
 
     /// <summary>
-    /// True to keep the element shown to its owner while they spectate someone. False by default: they then see the
-    /// elements of the spectated player instead of their own.
+    /// Who sees the element of a player's collection. Re-evaluated when the viewer joins, changes role or spectated
+    /// target, and on every <see cref="SetVisible"/>. Call <see cref="Refresh()"/> when the value changes. Must stay
+    /// cheap. Ignored for an element of <see cref="IrisCollection.Global"/>.
+    /// <para>Example, to keep an element private: <c>IrisAudience.Owner</c>.</para>
     /// </summary>
+    public virtual IrisAudience Audience => IrisAudience.Owner | IrisAudience.Overwatch;
+
+    /// <summary>
+    /// No longer called.
+    /// </summary>
+    [Obsolete("IsVisibleWhileSpectating is no longer used and has no effect. Use Audience instead.")]
     public virtual bool IsVisibleWhileSpectating => false;
+
+    /// <summary>
+    /// No longer called.
+    /// </summary>
+    [Obsolete("IsVisibleTo is no longer called and has no effect. Use Audience instead.")]
+    public virtual bool IsVisibleTo(Player viewer) => true;
 
     /// <summary>
     /// Sort order of the canvas, read once on creation. Null lets DisplayKit decide.
     /// </summary>
     public virtual int? SortOrder => null;
-
-    /// <summary>
-    /// Filters who sees the element, among those who would already see it. Re-evaluated when the viewer joins,
-    /// changes role or spectated target, and on every <see cref="SetVisible"/>. Call <see cref="Refresh()"/> when any
-    /// other data read here changes. Must stay cheap.
-    /// <para>Example, to keep an element private: <c>viewer == Owner</c>.</para>
-    /// </summary>
-    public virtual bool IsVisibleTo(Player viewer) => true;
 
     /// <summary>
     /// Builds the canvas content. Called once, before the canvas is sent to anyone.
@@ -107,7 +113,7 @@ public abstract class IrisElement
     public void Hide() => SetVisible(false);
 
     /// <summary>
-    /// Shows or hides the element for everyone, then re-evaluates <see cref="IsVisibleTo"/>.
+    /// Shows or hides the element for everyone, then re-evaluates <see cref="Audience"/>.
     /// </summary>
     public void SetVisible(bool visible)
     {
@@ -248,32 +254,43 @@ public abstract class IrisElement
                 element.Refresh(viewer);
         }
     }
-
-    // --- Visibility ---
-
-    // Routing is checked before IsVisibleTo, which is user code.
+    
+    // Routing is checked before Audience, which is user code.
     private bool ShouldShow(Player viewer)
     {
         if (!IsVisible)
             return false;
 
-        if (Owner != null)
-        {
-            Player? target = IrisPlugin.TargetOf(viewer);
-            bool routed = viewer == Owner ? IsVisibleWhileSpectating || target == null : target == Owner;
-            if (!routed)
-                return false;
-        }
+        if (Owner == null)
+            return true;
+
+        IrisAudience role = RoleOf(viewer);
+        if (role is IrisAudience.None)
+            return false;
 
         try
         {
-            return IsVisibleTo(viewer);
+            return (Audience & role) != IrisAudience.None;
         }
         catch (Exception exception)
         {
-            LogError(nameof(IsVisibleTo), exception);
+            LogError(nameof(Audience), exception);
             return false;
         }
+    }
+
+    // How the viewer relates to the owner. Only the owner is routed while not spectating.
+    private IrisAudience RoleOf(Player viewer)
+    {
+        Player? target = IrisPlugin.TargetOf(viewer);
+
+        if (viewer == Owner)
+            return target is null ? IrisAudience.Owner : IrisAudience.None;
+
+        if (target != Owner)
+            return IrisAudience.None;
+
+        return viewer.Role is RoleTypeId.Overwatch ? IrisAudience.Overwatch : IrisAudience.Spectators;
     }
 
     // DisplayKit has no per-player despawn: a viewer is spawned on first show, then only toggled.

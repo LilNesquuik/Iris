@@ -27,8 +27,7 @@ public sealed class IrisCollection
     }
 
     /// <summary>
-    /// Elements shown to every player, late joiners included. Filter with <see cref="IrisElement.IsVisibleTo"/> for a
-    /// team or group element.
+    /// Elements shown to every player, late joiners included.
     /// </summary>
     public static IrisCollection Global { get; } = new(null);
 
