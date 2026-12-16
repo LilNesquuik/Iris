@@ -122,6 +122,8 @@ layout in `.iris.json`, exported to `.g.cs`, and only its behavior in the `.cs` 
 
 `tools/Iris.Editor` is a desktop editor (Avalonia) to design views visually and export them as C#.
 
+![Iris.Editor showing a real view](docs/editor.png)
+
 ```
 dotnet run --project tools/Iris.Editor
 dotnet run --project tools/Iris.Editor -- src/MyPlugin/Views/MyView.iris.json
