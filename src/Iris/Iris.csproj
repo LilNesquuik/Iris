@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Version>1.0.0</Version>
+    <Version>0.3.0</Version>
   </PropertyGroup>
 
   <!-- NuGet package: Iris.dll only. DisplayKit comes with the game, in Northwood.SCPSL. -->
