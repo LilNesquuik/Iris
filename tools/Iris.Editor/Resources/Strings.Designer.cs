@@ -184,6 +184,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to DisplayKit.
+        /// </summary>
+        internal static string ChoiceDisplayKit {
+            get {
+                return ResourceManager.GetString("ChoiceDisplayKit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ellipsis.
         /// </summary>
         internal static string ChoiceEllipsis {
@@ -216,6 +225,15 @@ namespace Iris.Editor {
         internal static string ChoiceHidden {
             get {
                 return ResourceManager.GetString("ChoiceHidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Iris.
+        /// </summary>
+        internal static string ChoiceIris {
+            get {
+                return ResourceManager.GetString("ChoiceIris", resourceCulture);
             }
         }
         
@@ -1066,6 +1084,15 @@ namespace Iris.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to What the generated class is built on. Iris: an IrisElement, shown and updated by Iris. DisplayKit: a plain class whose Create() returns the canvas, to spawn and show yourself; the plugin does not need Iris. Changing it leaves the hand-written .cs file as is: adapt it by hand..
+        /// </summary>
+        internal static string HintTarget {
+            get {
+                return ResourceManager.GetString("HintTarget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Where the text sits inside its own box. Only visible when the box is bigger than the text, for example with a fixed width. Set on a box or the screen, the texts inside inherit it..
         /// </summary>
         internal static string HintTextAlign {
@@ -1485,6 +1512,15 @@ namespace Iris.Editor {
         internal static string LabelSizeWidth {
             get {
                 return ResourceManager.GetString("LabelSizeWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base.
+        /// </summary>
+        internal static string LabelTarget {
+            get {
+                return ResourceManager.GetString("LabelTarget", resourceCulture);
             }
         }
         

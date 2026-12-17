@@ -191,6 +191,12 @@ folder, two halves of a partial class:
 Tick **Expose as field** on an element to get a typed `_name` field (`DisplayText` or `DisplayElement`) and update it
 from your half. `partial void OnBuilt()` runs at the end of `Build`.
 
+The plugin does not need Iris to use the editor. Set **Base** to **DisplayKit** on the Screen, under **Generated
+code**, and the export becomes a plain class with no `using Iris;`: `public DisplayCanvas Create()` builds a new
+canvas with the layout, sets the fields, calls `OnBuilt()` and returns it unspawned; spawn, show and hide it yourself.
+The default, **Iris**, is not written to the `.iris.json`. Changing the base never rewrites an existing `<Class>.cs`:
+remove its `IrisElement` overrides by hand when moving to DisplayKit.
+
 Keep the split strict: the `.iris.json` holds the whole layout and every visual style, so the editor shows exactly
 what the game builds, and `<Class>.cs` holds only behavior (updates, visibility, public methods). Runtime state, such
 as an element hidden until an event shows it, is the only visual change that belongs in `<Class>.cs`.

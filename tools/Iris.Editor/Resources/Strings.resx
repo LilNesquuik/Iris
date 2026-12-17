@@ -54,6 +54,9 @@
   <data name="ChoiceDefault" xml:space="preserve">
     <value>Default</value>
   </data>
+  <data name="ChoiceDisplayKit" xml:space="preserve">
+    <value>DisplayKit</value>
+  </data>
   <data name="ChoiceEllipsis" xml:space="preserve">
     <value>Ellipsis</value>
   </data>
@@ -65,6 +68,9 @@
   </data>
   <data name="ChoiceHidden" xml:space="preserve">
     <value>Hidden</value>
+  </data>
+  <data name="ChoiceIris" xml:space="preserve">
+    <value>Iris</value>
   </data>
   <data name="ChoiceItalic" xml:space="preserve">
     <value>Italic</value>
@@ -348,6 +354,9 @@
   <data name="HintSizeWidth" xml:space="preserve">
     <value>Pixels (240), percent of the parent (50%) or auto. Percent scales with the screen; the resize handles write percents when the parent has a set size. Empty: as wide as the content, or stretched by the parent.</value>
   </data>
+  <data name="HintTarget" xml:space="preserve">
+    <value>What the generated class is built on. Iris: an IrisElement, shown and updated by Iris. DisplayKit: a plain class whose Create() returns the canvas, to spawn and show yourself; the plugin does not need Iris. Changing it leaves the hand-written .cs file as is: adapt it by hand.</value>
+  </data>
   <data name="HintTextAlign" xml:space="preserve">
     <value>Where the text sits inside its own box. Only visible when the box is bigger than the text, for example with a fixed width. Set on a box or the screen, the texts inside inherit it.</value>
   </data>
@@ -488,6 +497,9 @@
   </data>
   <data name="LabelSizeWidth" xml:space="preserve">
     <value>Width</value>
+  </data>
+  <data name="LabelTarget" xml:space="preserve">
+    <value>Base</value>
   </data>
   <data name="LabelTextAlign" xml:space="preserve">
     <value>Alignment</value>
