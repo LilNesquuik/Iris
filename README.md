@@ -122,6 +122,10 @@ view file, your code only holds behavior.
 > Never edit `.g.cs`. Keep the split strict so the preview shows exactly what the game builds. The only visual
 > change that belongs in `<Class>.cs` is runtime state, such as an element hidden until an event shows it.
 
+The editor also works without Iris: set **Base** to **DisplayKit** on the Screen and the export is a plain class whose
+`Create()` returns the DisplayKit canvas, to spawn and show yourself. See
+[Plain DisplayKit](docs/editor.md#plain-displaykit).
+
 Full guide: [docs/editor.md](docs/editor.md). Members and lifecycle: [docs/api.md](docs/api.md).
 
 ## Releases

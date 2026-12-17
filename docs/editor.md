@@ -19,7 +19,8 @@ dotnet run --project tools/Iris.Editor -- src/MyPlugin
 | Preview (center) | The view drawn over a graduated grid (by default, rulers in layout pixels) or in-game screenshots, with or without the vanilla HUD. Same flexbox rules as UI Toolkit. The **Code** tab, next to **Preview**, shows what is exported. |
 | Inspector (right) | Every DisplayKit style of the selection, grouped by Layout, Placement, Size, Margin, Padding, Appearance and Text. Rarely needed ones (grow, shrink, min width, opacity, rotation, outline...) are folded under **More options**. Hover a field for its explanation. Invalid values are outlined in red and explained in the status bar. |
 
-Select the Screen to name the generated class and its namespace.
+Select the Screen to name the generated class and its namespace, and to pick its base (see
+[Plain DisplayKit](#plain-displaykit)).
 
 Texts accept Unity rich text tags (`<b>`, `<color=#FF0000>`, `<size=24>`...). The game parses them and the preview
 draws them.
@@ -77,6 +78,14 @@ what the game builds. `<Class>.cs` holds only behavior (updates, visibility, pub
 an element hidden until an event shows it, is the only visual change that belongs in `<Class>.cs`.
 
 `src/Iris.Example/Views/DayCycle.iris.json` and `ServerBrand.iris.json` are complete examples.
+
+### Plain DisplayKit
+
+The plugin does not need Iris to use the editor. Set **Base** to **DisplayKit** on the Screen, under **Generated
+code**, and the export becomes a plain class with no `using Iris;`: `public DisplayCanvas Create()` builds a new
+canvas with the layout, sets the fields, calls `OnBuilt()` and returns it unspawned. Spawn, show and hide it yourself.
+The default, **Iris**, is not written to the `.iris.json`. Changing the base never rewrites an existing `<Class>.cs`:
+remove its `IrisElement` overrides by hand when moving to DisplayKit.
 
 ## Matching the game
 

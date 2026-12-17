@@ -29,6 +29,12 @@ internal sealed class ViewDocument
     public string Namespace { get; set; } = "MyPlugin.Views";
 
     /// <summary>
+    /// What the generated class is built on. Left out of the file when <see cref="ExportTarget.Iris"/>.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ExportTarget Target { get; set; }
+
+    /// <summary>
     /// The screen: the DisplayKit canvas, parent of every element.
     /// </summary>
     public ViewNode Root { get; set; } = new() { Kind = NodeKind.Screen };
@@ -95,6 +101,22 @@ internal sealed class ViewDocument
 
         return node;
     }
+}
+
+/// <summary>
+/// The base of the generated class.
+/// </summary>
+internal enum ExportTarget
+{
+    /// <summary>
+    /// An IrisElement that builds its canvas in Build.
+    /// </summary>
+    Iris = 0,
+
+    /// <summary>
+    /// A plain class whose Create returns a DisplayKit canvas, without Iris.
+    /// </summary>
+    DisplayKit = 1,
 }
 
 /// <summary>

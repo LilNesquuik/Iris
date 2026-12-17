@@ -59,6 +59,11 @@ internal sealed partial class MainWindow
         StackPanel rows = new() { Spacing = 8 };
         rows.Children.Add(Row(Strings.FieldClass, Strings.FieldClassTip, TextField(_document.ClassName, "", "class", text => _document.ClassName = text)));
         rows.Children.Add(Row(Strings.FieldNamespace, Strings.FieldNamespaceTip, TextField(_document.Namespace, "", "namespace", text => _document.Namespace = text)));
+        rows.Children.Add(Row(Strings.LabelTarget, Strings.HintTarget, Segment([Strings.ChoiceIris, Strings.ChoiceDisplayKit], (int)_document.Target, false, index =>
+        {
+            if ((ExportTarget)index != _document.Target)
+                Change(null, () => _document.Target = (ExportTarget)index);
+        })));
         return Section("Code", rows);
     }
 
