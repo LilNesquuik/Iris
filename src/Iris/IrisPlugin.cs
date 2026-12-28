@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LabApi.Events.Arguments.PlayerEvents;
+using LabApi.Events.Attributes;
 using LabApi.Events.Handlers;
 using LabApi.Features;
 using LabApi.Features.Wrappers;
@@ -80,12 +81,14 @@ public sealed class IrisPlugin : Plugin
         IrisElement.RefreshViewer(ev.Player);
     }
 
+    [EventPriority(LoadPriority.Lowest)]
     private static void OnLeft(PlayerLeftEventArgs ev)
     {
         IrisCollection.Destroy(ev.Player);
         SpectatorTargets.Remove(ev.Player);
     }
 
+    [EventPriority(LoadPriority.Lowest)]
     private static void OnChangedRole(PlayerChangedRoleEventArgs ev)
     {
         SpectatorTargets.Remove(ev.Player);
